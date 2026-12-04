@@ -311,6 +311,8 @@ Router::post('/configuracoes/upload-logo', [SettingsController::class, 'uploadLo
 
 // FASE 22: Gestão do Sistema, Atualizações, Histórico e Diagnóstico (Exclusivo dev)
 Router::get('/sistema', [SystemController::class, 'index']);
+Router::get('/sistema/pendencias', [SystemController::class, 'pendingUpdatesJson']);
+Router::get('/sistema/diagnostico', [SystemController::class, 'diagnosticsJson']);
 Router::post('/sistema/atualizar', [SystemController::class, 'authorizeUpdate']);
 Router::post('/sistema/executar-migracoes', [SystemController::class, 'runMigrations']);
 Router::get('/sistema/github-actions/status', [SystemController::class, 'githubActionStatus']);

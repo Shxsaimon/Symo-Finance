@@ -22,6 +22,9 @@ class SystemController extends Controller
 
     /**
      * Exibe o painel de Gestão do Sistema (/sistema).
+     * Carrega apenas os dados locais necessários para a aba ativa; consultas
+     * externas (GitHub API e Diagnóstico ativo) são carregadas de forma
+     * assíncrona via AJAX para manter a abertura e a troca de abas instantâneas.
      */
     public function index(): void
     {
@@ -32,46 +35,86 @@ class SystemController extends Controller
             $activeTab = 'atualizacoes';
         }
 
-        $migrationsStatus = $this->settingModel->checkMigrationsStatus();
-        $executedMigrations = array_values(array_map(
-            static fn(array $m): string => (string) $m['versao'],
-            array_filter($migrationsStatus, static fn(array $m): bool => !empty($m['executada']))
-        ));
-        $pendingMigrationsCount = count(array_filter($migrationsStatus, static fn(array $m): bool => !$m['executada']));
-
         $currentVersion = SystemUpdate::getCurrentVersion();
         $currentSha = SystemUpdate::getCurrentCommitSha();
-        $pendingUpdates = $activeTab === 'atualizacoes'
-            ? GitHubActionsHelper::getPendingUpdates($currentSha, $executedMigrations)
-            : null;
-
-        $updateWorkflow = trim((string) (getenv('GITHUB_SYSTEM_UPDATE_WORKFLOW') ?: 'system-update.yml'));
-        $githubExecution = GitHubActionsHelper::latestRun(null, $updateWorkflow);
-        if (empty($githubExecution['run'])) {
-            $githubExecution = GitHubActionsHelper::latestRun();
-        }
-
-        $historyTableReady = $this->systemUpdateModel->tableExists();
-        $updateHistory = $historyTableReady ? $this->systemUpdateModel->listRecent(30) : [];
-        $activeUpdate = $historyTableReady ? $this->systemUpdateModel->findActive() : null;
         $maintenanceState = $this->systemUpdateModel->getMaintenanceState();
-        $diagnostics = $activeTab === 'diagnostico' ? SystemDiagnosticsHelper::runAll() : null;
+
+        // Carrega migrations apenas quando necessário (aba Atualizações e badge da aba)
+        $migrationsStatus = $this->settingModel->checkMigrationsStatus();
+        $pendingMigrationsCount = count(array_filter($migrationsStatus, static fn(array $m): bool => !$m['executada']));
+
+        $historyTableReady = false;
+        $updateHistory = [];
+        if ($activeTab === 'atualizacoes') {
+            $historyTableReady = $this->systemUpdateModel->tableExists();
+        } elseif ($activeTab === 'historico') {
+            $historyTableReady = $this->systemUpdateModel->tableExists();
+            $updateHistory = $historyTableReady ? $this->systemUpdateModel->listRecent(30) : [];
+        }
 
         $this->render('system/index', [
             'title'                  => 'Sistema — Symo',
             'activeTab'              => $activeTab,
             'currentVersion'         => $currentVersion,
             'currentSha'             => $currentSha,
-            'migrationsStatus'       => $migrationsStatus,
+            'migrationsStatus'       => $activeTab === 'atualizacoes' ? $migrationsStatus : [],
             'pendingMigrationsCount' => $pendingMigrationsCount,
-            'pendingUpdates'         => $pendingUpdates,
-            'githubExecution'        => $githubExecution,
             'historyTableReady'      => $historyTableReady,
             'updateHistory'          => $updateHistory,
-            'activeUpdate'           => $activeUpdate,
             'maintenanceState'       => $maintenanceState,
-            'diagnostics'            => $diagnostics,
         ], 'layouts/main');
+    }
+
+    /**
+     * Retorna em JSON o comparativo de commits pendentes e migrations da branch main.
+     */
+    public function pendingUpdatesJson(): void
+    {
+        AuthHelper::requireDev();
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+
+        $currentSha = SystemUpdate::getCurrentCommitSha();
+        $migrationsStatus = $this->settingModel->checkMigrationsStatus();
+        $executedMigrations = array_values(array_map(
+            static fn(array $m): string => (string) $m['versao'],
+            array_filter($migrationsStatus, static fn(array $m): bool => !empty($m['executada']))
+        ));
+        $localPendingCount = count(array_filter($migrationsStatus, static fn(array $m): bool => !$m['executada']));
+
+        $pending = GitHubActionsHelper::getPendingUpdates($currentSha, $executedMigrations);
+        if (!empty($pending['commits']) && is_array($pending['commits'])) {
+            foreach ($pending['commits'] as &$commit) {
+                $rawDate = (string) ($commit['date'] ?? '');
+                $commit['date_formatted'] = $rawDate !== '' && strtotime($rawDate) !== false
+                    ? FormatHelper::datetime(date('Y-m-d H:i:s', strtotime($rawDate)))
+                    : '—';
+            }
+            unset($commit);
+        }
+
+        $pending['local_pending_migrations'] = $localPendingCount;
+        $pending['history_table_ready'] = $this->systemUpdateModel->tableExists();
+        $pending['current_sha'] = $currentSha;
+
+        echo json_encode(['success' => true, 'data' => $pending], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    /**
+     * Executa os testes ativos de Diagnóstico e Ambiente e retorna em JSON.
+     */
+    public function diagnosticsJson(): void
+    {
+        AuthHelper::requireDev();
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+
+        $diagnostics = SystemDiagnosticsHelper::runAll();
+        $diagnostics['checked_at_formatted'] = FormatHelper::datetime((string) $diagnostics['checked_at']);
+
+        echo json_encode(['success' => true, 'data' => $diagnostics], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
     }
 
     /**

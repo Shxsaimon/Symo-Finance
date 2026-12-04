@@ -17,6 +17,18 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.6.2] — 2026-12-04 — Carregamento Assíncrono e Isolamento de Consultas por Aba em `/sistema`
+
+### Modificado
+- **Abertura e troca de abas instantâneas em `/sistema` (`SystemController`, `system/index.php`, `index.php`):**
+  - Removidas as chamadas bloqueantes à API do GitHub (`getPendingUpdates` e `latestRun`) e consultas de abas inativas durante a renderização inicial do PHP.
+  - Adicionados endpoints exclusivos do perfil `dev` (`GET /sistema/pendencias` e `GET /sistema/diagnostico`) com `Cache-Control: private, no-store`.
+  - A aba **Histórico de Atualizações** passa a consultar exclusivamente o banco Neon (sem chamadas externas ao GitHub).
+  - As abas **Atualizações e Migrations** e **Diagnóstico e Ambiente** abrem imediatamente exibindo spinners e mensagens de carregamento em cada card enquanto aguardam as respostas assíncronas, e os botões **Verificar agora** e **Reexecutar Diagnóstico** atualizam os cards sem recarregar a página.
+  - A tabela **Status das Migrations** passa a exibir os registros em ordem **decrescente** por padrão (da mais recente para a mais antiga), com ordenação interativa crescente/decrescente ao clicar nos cabeçalhos das colunas (**Arquivo / Versão**, **Status** e **Lote**).
+
+---
+
 ## [2.6.1] — 2026-12-04 — Blindagem do Modo Atualização em Falhas Pós-Migration
 
 ### Segurança

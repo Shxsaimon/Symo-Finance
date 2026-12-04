@@ -8,11 +8,9 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
  * Exclusiva do perfil técnico 'dev' (Fase 22).
  */
 $csrfToken = CsrfHelper::generateToken();
-$githubRun = $githubExecution['run'] ?? null;
-$githubJobs = $githubExecution['jobs'] ?? [];
-$githubStatus = $githubRun['status'] ?? 'never';
-$githubConclusion = $githubRun['conclusion'] ?? null;
 $shortSha = $currentSha ? substr($currentSha, 0, 7) : null;
+$configuredBranch = trim((string) (getenv('GITHUB_MIGRATIONS_BRANCH') ?: 'main'));
+$migrationsSortedDesc = array_reverse($migrationsStatus);
 
 $statusBadgeMap = [
     'solicitada'  => ['label' => 'Solicitada',  'class' => 'bg-secondary-subtle text-secondary border-secondary-subtle'],
@@ -83,22 +81,15 @@ $statusBadgeMap = [
 </ul>
 
 <?php if ($activeTab === 'atualizacoes'): ?>
-<?php
-$pending = is_array($pendingUpdates ?? null) ? $pendingUpdates : [];
-$latestSha = !empty($pending['latest_sha']) ? (string) $pending['latest_sha'] : null;
-$shortLatestSha = $latestSha ? substr($latestSha, 0, 7) : null;
-$targetVersion = !empty($pending['target_version']) ? (string) $pending['target_version'] : null;
-$pendingCommits = is_array($pending['commits'] ?? null) ? $pending['commits'] : [];
-$remotePendingMigrations = is_array($pending['pending_migrations'] ?? null) ? $pending['pending_migrations'] : [];
-$hasPendingWork = !empty($pendingCommits) || !empty($remotePendingMigrations) || $pendingMigrationsCount > 0;
-$canAuthorize = $historyTableReady && $latestSha !== null && empty($pending['error']) && $hasPendingWork;
-?>
-<!-- Painel Principal de Atualizações na Branch Main -->
-<div class="symo-card shadow-sm border-0 p-4 mb-4">
+<!-- Painel Principal de Atualizações na Branch Main (carregamento assíncrono) -->
+<div class="symo-card shadow-sm border-0 p-4 mb-4"
+     id="pending-updates-panel"
+     data-pending-url="<?= htmlspecialchars(BASE_URL . '/sistema/pendencias', ENT_QUOTES, 'UTF-8') ?>"
+     data-local-pending="<?= (int) $pendingMigrationsCount ?>">
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-3">
         <div>
             <h5 class="fw-bold mb-1" style="color: var(--symo-primary-brand);">
-                <i class="bi bi-rocket-takeoff me-2"></i>Central de Atualizações (<?= htmlspecialchars((string) ($pending['branch'] ?? 'main'), ENT_QUOTES, 'UTF-8') ?>)
+                <i class="bi bi-rocket-takeoff me-2"></i>Central de Atualizações (<span id="pending-branch-name"><?= htmlspecialchars($configuredBranch, ENT_QUOTES, 'UTF-8') ?></span>)
             </h5>
             <p class="text-muted small mb-0">
                 Migrations são executadas primeiro no Neon sob Modo Atualização; o deploy na Vercel só dispara após 100% de sucesso.
@@ -106,13 +97,13 @@ $canAuthorize = $historyTableReady && $latestSha !== null && empty($pending['err
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="<?= BASE_URL ?>/sistema?tab=atualizacoes" class="btn btn-outline-secondary btn-sm">
+            <button type="button" id="btn-refresh-pending" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-clockwise me-1"></i>Verificar agora
-            </a>
+            </button>
             <form action="<?= BASE_URL ?>/sistema/atualizar" method="POST" onsubmit="return confirmarAtualizacaoSistema(this);">
                 <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                <input type="hidden" name="target_sha" value="<?= htmlspecialchars((string) $latestSha, ENT_QUOTES, 'UTF-8') ?>">
-                <button type="submit" class="btn btn-symo-primary btn-sm" <?= $canAuthorize ? '' : 'disabled' ?>>
+                <input type="hidden" name="target_sha" id="input-target-sha" value="">
+                <button type="submit" id="btn-authorize-update" class="btn btn-symo-primary btn-sm" disabled>
                     <i class="bi bi-shield-check me-1"></i>Autorizar e Atualizar Sistema
                 </button>
             </form>
@@ -132,93 +123,42 @@ $canAuthorize = $historyTableReady && $latestSha !== null && empty($pending['err
         <div class="col-md-3 col-sm-6">
             <div class="p-3 rounded border bg-light h-100">
                 <div class="text-muted mb-1">Última na Branch</div>
-                <div class="fw-bold fs-6"><?= htmlspecialchars($targetVersion ?? '—', ENT_QUOTES, 'UTF-8') ?></div>
-                <div class="font-monospace text-muted" style="font-size: 0.75rem;">
-                    <?= $shortLatestSha !== null ? 'SHA: ' . htmlspecialchars($shortLatestSha, ENT_QUOTES, 'UTF-8') : 'Indisponível' ?>
+                <div class="fw-bold fs-6" id="pending-target-version">
+                    <span class="spinner-border spinner-border-sm text-secondary me-1" role="status" aria-hidden="true"></span>
+                    <span class="text-muted fw-normal small">Consultando...</span>
                 </div>
+                <div class="font-monospace text-muted" id="pending-latest-sha" style="font-size: 0.75rem;">Aguardando GitHub...</div>
             </div>
         </div>
         <div class="col-md-3 col-sm-6">
             <div class="p-3 rounded border bg-light h-100">
                 <div class="text-muted mb-1">Commits Pendentes</div>
-                <div class="fw-bold fs-6 tabular-nums"><?= (int) ($pending['ahead_by'] ?? 0) ?></div>
-                <div class="text-muted" style="font-size: 0.75rem;">
-                    <?= !empty($pending['up_to_date']) ? 'Ambiente atualizado' : ($hasPendingWork ? 'Aguardando autorização' : 'Sem pendências') ?>
+                <div class="fw-bold fs-6 tabular-nums" id="pending-commits-count">
+                    <span class="spinner-border spinner-border-sm text-secondary me-1" role="status" aria-hidden="true"></span>
                 </div>
+                <div class="text-muted" id="pending-commits-subtitle" style="font-size: 0.75rem;">Consultando GitHub...</div>
             </div>
         </div>
         <div class="col-md-3 col-sm-6">
             <div class="p-3 rounded border bg-light h-100">
                 <div class="text-muted mb-1">Migrations Pendentes</div>
-                <div class="fw-bold fs-6 tabular-nums <?= (!empty($remotePendingMigrations) || $pendingMigrationsCount > 0) ? 'text-warning' : 'text-success' ?>">
-                    <?= max($pendingMigrationsCount, count($remotePendingMigrations)) ?>
+                <div class="fw-bold fs-6 tabular-nums <?= $pendingMigrationsCount > 0 ? 'text-warning' : 'text-success' ?>" id="pending-migrations-count">
+                    <?= (int) $pendingMigrationsCount ?>
                 </div>
-                <div class="text-muted" style="font-size: 0.75rem;">
-                    <?= (!empty($remotePendingMigrations) || $pendingMigrationsCount > 0) ? 'Serão aplicadas antes do deploy' : 'Banco sincronizado' ?>
+                <div class="text-muted" id="pending-migrations-subtitle" style="font-size: 0.75rem;">
+                    <?= $pendingMigrationsCount > 0 ? 'Serão aplicadas antes do deploy' : 'Verificando branch...' ?>
                 </div>
             </div>
         </div>
     </div>
 
-    <?php if (!empty($pending['error'])): ?>
-        <div class="alert alert-warning small mb-0">
-            <i class="bi bi-exclamation-triangle me-1"></i>
-            <?= htmlspecialchars((string) $pending['error'], ENT_QUOTES, 'UTF-8') ?>
+    <div id="pending-updates-alert" class="d-none"></div>
+    <div id="pending-updates-body">
+        <div class="d-flex align-items-center gap-2 text-muted small py-2">
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <span>Consultando commits pendentes e versões do CHANGELOG.md no GitHub...</span>
         </div>
-    <?php elseif (!empty($remotePendingMigrations)): ?>
-        <div class="alert alert-warning small mb-3">
-            <strong><i class="bi bi-database-exclamation me-1"></i>Migrations pendentes na branch:</strong>
-            <?php foreach ($remotePendingMigrations as $pm): ?>
-                <code class="ms-1"><?= htmlspecialchars((string) $pm, ENT_QUOTES, 'UTF-8') ?></code>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-
-    <?php if (!empty($pendingCommits)): ?>
-        <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
-                <thead>
-                    <tr class="table-light">
-                        <th>Commit</th>
-                        <th>Versão</th>
-                        <th>Mensagem</th>
-                        <th>Autor</th>
-                        <th>Data / Hora</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($pendingCommits as $c): ?>
-                        <tr>
-                            <td class="font-monospace text-nowrap">
-                                <?php if (!empty($c['html_url'])): ?>
-                                    <a href="<?= htmlspecialchars((string) $c['html_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><?= htmlspecialchars((string) $c['short_sha'], ENT_QUOTES, 'UTF-8') ?></a>
-                                <?php else: ?>
-                                    <?= htmlspecialchars((string) $c['short_sha'], ENT_QUOTES, 'UTF-8') ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="text-nowrap">
-                                <?php if (!empty($c['version'])): ?>
-                                    <span class="badge bg-light text-dark border"><?= htmlspecialchars((string) $c['version'], ENT_QUOTES, 'UTF-8') ?></span>
-                                <?php else: ?>
-                                    <span class="text-muted">—</span>
-                                <?php endif; ?>
-                            </td>
-                            <td><?= htmlspecialchars((string) $c['message'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td class="text-nowrap text-muted"><?= htmlspecialchars((string) $c['author'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td class="text-nowrap text-muted tabular-nums">
-                                <?= !empty($c['date']) ? FormatHelper::datetime(date('Y-m-d H:i:s', strtotime((string) $c['date']))) : '—' ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php elseif (empty($pending['error'])): ?>
-        <div class="text-muted small">
-            <i class="bi bi-check-circle text-success me-1"></i>
-            <?= $currentSha === null ? 'SHA do commit atual não identificado no ambiente; compare o status das migrations abaixo.' : 'Nenhum commit pendente na branch ' . htmlspecialchars((string) ($pending['branch'] ?? 'main'), ENT_QUOTES, 'UTF-8') . '.' ?>
-        </div>
-    <?php endif; ?>
+    </div>
 </div>
 
 <div class="row g-4">
@@ -251,31 +191,13 @@ $canAuthorize = $historyTableReady && $latestSha !== null && empty($pending['err
             <div id="github-action-status" class="border rounded p-3 small" data-status-url="<?= htmlspecialchars(BASE_URL . '/sistema/github-actions/status', ENT_QUOTES, 'UTF-8') ?>">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <strong>Última execução no GitHub</strong>
-                    <span id="github-run-badge" class="badge <?= $githubStatus === 'completed' && $githubConclusion === 'success' ? 'bg-success' : ($githubStatus === 'never' ? 'bg-secondary' : 'bg-warning text-dark') ?>">
-                        <?= htmlspecialchars($githubStatus === 'never' ? 'Ainda não executado' : (string) $githubStatus, ENT_QUOTES, 'UTF-8') ?>
-                    </span>
+                    <span id="github-run-badge" class="badge bg-secondary">Carregando...</span>
                 </div>
                 <div id="github-run-details" class="text-muted">
-                    <?php if ($githubRun): ?>
-                        Operação: <span class="fw-semibold"><?= htmlspecialchars((string) ($githubRun['display_title'] ?? 'Workflow manual'), ENT_QUOTES, 'UTF-8') ?></span>
-                        <?php if (!empty($githubRun['html_url'])): ?>
-                            <a href="<?= htmlspecialchars((string) $githubRun['html_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Abrir no GitHub</a>
-                        <?php endif; ?>
-                    <?php else: ?>
-                        Nenhuma execução encontrada.
-                    <?php endif; ?>
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Consultando última execução no GitHub Actions...
                 </div>
-                <div id="github-job-list" class="mt-2">
-                    <?php foreach ($githubJobs as $job): ?>
-                        <div>
-                            <?= htmlspecialchars((string) ($job['name'] ?? 'Job'), ENT_QUOTES, 'UTF-8') ?>:
-                            <?= htmlspecialchars((string) ($job['status'] ?? 'desconhecido'), ENT_QUOTES, 'UTF-8') ?><?= isset($job['conclusion']) && $job['conclusion'] ? ' (' . htmlspecialchars((string) $job['conclusion'], ENT_QUOTES, 'UTF-8') . ')' : '' ?>
-                            <?php if (!empty($job['id'])): ?>
-                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline js-github-log" data-log-url="<?= htmlspecialchars(BASE_URL . '/sistema/github-actions/logs/' . (int) $job['id'], ENT_QUOTES, 'UTF-8') ?>">Ver log</button>
-                            <?php endif; ?>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                <div id="github-job-list" class="mt-2"></div>
             </div>
         </div>
     </div>
@@ -291,22 +213,30 @@ $canAuthorize = $historyTableReady && $latestSha !== null && empty($pending['err
             </div>
 
             <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
-                <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <table class="table table-sm table-hover align-middle mb-0" id="migrations-status-table" style="font-size: 0.85rem;">
                     <thead>
                         <tr class="table-light">
-                            <th>Arquivo / Versão</th>
-                            <th>Status</th>
-                            <th>Lote</th>
+                            <th role="button" tabindex="0" class="user-select-none js-sort-migration" data-sort-key="versao" title="Ordenar por Arquivo / Versão" style="cursor: pointer;">
+                                Arquivo / Versão <i class="bi bi-arrow-down small ms-1 js-sort-icon" style="color: var(--symo-primary-brand);"></i>
+                            </th>
+                            <th role="button" tabindex="0" class="user-select-none js-sort-migration" data-sort-key="status" title="Ordenar por Status" style="cursor: pointer;">
+                                Status <i class="bi bi-arrow-down-up small ms-1 text-muted opacity-50 js-sort-icon"></i>
+                            </th>
+                            <th role="button" tabindex="0" class="user-select-none js-sort-migration" data-sort-key="lote" title="Ordenar por Lote" style="cursor: pointer;">
+                                Lote <i class="bi bi-arrow-down-up small ms-1 text-muted opacity-50 js-sort-icon"></i>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($migrationsStatus)): ?>
+                        <?php if (empty($migrationsSortedDesc)): ?>
                             <tr>
                                 <td colspan="3" class="text-center py-3 text-muted">Nenhuma migração encontrada.</td>
                             </tr>
                         <?php else: ?>
-                            <?php foreach ($migrationsStatus as $m): ?>
-                                <tr>
+                            <?php foreach ($migrationsSortedDesc as $m): ?>
+                                <tr data-versao="<?= htmlspecialchars($m['versao'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-status="<?= $m['executada'] ? '1' : '0' ?>"
+                                    data-lote="<?= $m['lote'] !== null ? (int) $m['lote'] : -1 ?>">
                                     <td>
                                         <code class="text-dark"><?= htmlspecialchars($m['arquivo'], ENT_QUOTES, 'UTF-8') ?></code>
                                         <?php if ($m['executada'] && !empty($m['executada_em'])): ?>
@@ -416,130 +346,80 @@ $canAuthorize = $historyTableReady && $latestSha !== null && empty($pending['err
 </div>
 
 <?php else: ?>
-<?php
-$diag = is_array($diagnostics ?? null) ? $diagnostics : [];
-$diagBadge = static function (string $status): string {
-    return match ($status) {
-        'ok'      => 'bg-success-subtle text-success border-success-subtle',
-        'warning' => 'bg-warning-subtle text-warning border-warning-subtle',
-        default   => 'bg-danger-subtle text-danger border-danger-subtle',
-    };
-};
-$dbDiag     = $diag['database'] ?? [];
-$blobDiag   = $diag['blob'] ?? [];
-$githubDiag = $diag['github'] ?? [];
-$phpDiag    = $diag['php'] ?? [];
-?>
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-    <div class="text-muted small">
-        <?php if (!empty($diag['checked_at'])): ?>
-            Última verificação: <span class="fw-semibold tabular-nums"><?= htmlspecialchars(FormatHelper::datetime((string) $diag['checked_at']), ENT_QUOTES, 'UTF-8') ?></span>
-        <?php endif; ?>
-    </div>
-    <a href="<?= BASE_URL ?>/sistema?tab=diagnostico" class="btn btn-outline-primary btn-sm">
-        <i class="bi bi-arrow-clockwise me-1"></i>Reexecutar Diagnóstico
-    </a>
-</div>
-
-<div class="row g-4">
-    <!-- 1. PostgreSQL / Neon -->
-    <div class="col-lg-6">
-        <div class="symo-card shadow-sm border-0 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
-                    <i class="bi bi-database me-2"></i>Banco de Dados
-                </h5>
-                <span class="badge border rounded-pill px-2 py-1 <?= $diagBadge((string) ($dbDiag['status'] ?? 'error')) ?>">
-                    <?= htmlspecialchars((string) ($dbDiag['label'] ?? 'Indisponível'), ENT_QUOTES, 'UTF-8') ?>
-                </span>
-            </div>
-            <dl class="row small mb-2">
-                <dt class="col-sm-4 text-muted">Driver</dt>
-                <dd class="col-sm-8 mb-1"><?= htmlspecialchars((string) ($dbDiag['driver'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
-                <dt class="col-sm-4 text-muted">Latência</dt>
-                <dd class="col-sm-8 mb-1 tabular-nums"><?= isset($dbDiag['latency_ms']) ? (int) $dbDiag['latency_ms'] . ' ms' : '—' ?></dd>
-                <dt class="col-sm-4 text-muted">SSL</dt>
-                <dd class="col-sm-8 mb-1"><?= htmlspecialchars((string) ($dbDiag['ssl'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
-                <?php if (!empty($dbDiag['version'])): ?>
-                <dt class="col-sm-4 text-muted">Servidor</dt>
-                <dd class="col-sm-8 mb-1 text-break"><?= htmlspecialchars((string) $dbDiag['version'], ENT_QUOTES, 'UTF-8') ?></dd>
-                <?php endif; ?>
-            </dl>
-            <p class="small text-muted mb-0"><?= htmlspecialchars((string) ($dbDiag['detail'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
+<!-- Aba Diagnóstico e Ambiente (carregamento assíncrono com indicador por card) -->
+<div id="diagnostics-panel" data-diagnostics-url="<?= htmlspecialchars(BASE_URL . '/sistema/diagnostico', ENT_QUOTES, 'UTF-8') ?>">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div class="text-muted small" id="diagnostics-checked-at">
+            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+            Executando testes de conectividade e ambiente...
         </div>
+        <button type="button" id="btn-rerun-diagnostics" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reexecutar Diagnóstico
+        </button>
     </div>
 
-    <!-- 2. Vercel Blob -->
-    <div class="col-lg-6">
-        <div class="symo-card shadow-sm border-0 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
-                    <i class="bi bi-cloud-check me-2"></i>Vercel Blob (Proxy Privado)
-                </h5>
-                <span class="badge border rounded-pill px-2 py-1 <?= $diagBadge((string) ($blobDiag['status'] ?? 'error')) ?>">
-                    <?= htmlspecialchars((string) ($blobDiag['label'] ?? 'Indisponível'), ENT_QUOTES, 'UTF-8') ?>
-                </span>
+    <div class="row g-4">
+        <!-- 1. PostgreSQL / Neon -->
+        <div class="col-lg-6">
+            <div class="symo-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
+                        <i class="bi bi-database me-2"></i>Banco de Dados
+                    </h5>
+                    <span id="diag-db-badge" class="badge border rounded-pill px-2 py-1 bg-secondary-subtle text-secondary border-secondary-subtle">Testando...</span>
+                </div>
+                <div id="diag-db-body" class="text-muted small py-2">
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Testando conexão ativa e latência do PostgreSQL (Neon)...
+                </div>
             </div>
-            <dl class="row small mb-2">
-                <dt class="col-sm-5 text-muted">BLOB_PROXY_SECRET</dt>
-                <dd class="col-sm-7 mb-1"><?= !empty($blobDiag['proxy_secret']) ? '<span class="text-success fw-semibold">Configurado</span>' : '<span class="text-danger">Ausente</span>' ?></dd>
-                <dt class="col-sm-5 text-muted">BLOB_READ_WRITE_TOKEN</dt>
-                <dd class="col-sm-7 mb-1"><?= !empty($blobDiag['blob_token']) ? '<span class="text-success fw-semibold">Ativo</span>' : '<span class="text-warning">Não confirmado</span>' ?></dd>
-                <dt class="col-sm-5 text-muted">Latência do Proxy</dt>
-                <dd class="col-sm-7 mb-1 tabular-nums"><?= isset($blobDiag['latency_ms']) && $blobDiag['latency_ms'] !== null ? (int) $blobDiag['latency_ms'] . ' ms' : '—' ?></dd>
-            </dl>
-            <p class="small text-muted mb-0"><?= htmlspecialchars((string) ($blobDiag['detail'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
-    </div>
 
-    <!-- 3. GitHub Actions API -->
-    <div class="col-lg-6">
-        <div class="symo-card shadow-sm border-0 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
-                    <i class="bi bi-github me-2"></i>GitHub Actions API
-                </h5>
-                <span class="badge border rounded-pill px-2 py-1 <?= $diagBadge((string) ($githubDiag['status'] ?? 'error')) ?>">
-                    <?= htmlspecialchars((string) ($githubDiag['label'] ?? 'Indisponível'), ENT_QUOTES, 'UTF-8') ?>
-                </span>
+        <!-- 2. Vercel Blob -->
+        <div class="col-lg-6">
+            <div class="symo-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
+                        <i class="bi bi-cloud-check me-2"></i>Vercel Blob (Proxy Privado)
+                    </h5>
+                    <span id="diag-blob-badge" class="badge border rounded-pill px-2 py-1 bg-secondary-subtle text-secondary border-secondary-subtle">Testando...</span>
+                </div>
+                <div id="diag-blob-body" class="text-muted small py-2">
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Validando credenciais e proxy autenticado do Vercel Blob...
+                </div>
             </div>
-            <dl class="row small mb-2">
-                <dt class="col-sm-4 text-muted">Repositório</dt>
-                <dd class="col-sm-8 mb-1 font-monospace"><?= htmlspecialchars((string) ($githubDiag['repository'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
-                <dt class="col-sm-4 text-muted">Latência</dt>
-                <dd class="col-sm-8 mb-1 tabular-nums"><?= isset($githubDiag['latency_ms']) && $githubDiag['latency_ms'] !== null ? (int) $githubDiag['latency_ms'] . ' ms' : '—' ?></dd>
-            </dl>
-            <p class="small text-muted mb-0"><?= htmlspecialchars((string) ($githubDiag['detail'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
-    </div>
 
-    <!-- 4. Runtime PHP -->
-    <div class="col-lg-6">
-        <div class="symo-card shadow-sm border-0 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
-                    <i class="bi bi-filetype-php me-2"></i>Runtime PHP
-                </h5>
-                <span class="badge border rounded-pill px-2 py-1 <?= $diagBadge((string) ($phpDiag['status'] ?? 'warning')) ?>">
-                    <?= htmlspecialchars((string) ($phpDiag['label'] ?? '—'), ENT_QUOTES, 'UTF-8') ?>
-                </span>
+        <!-- 3. GitHub Actions API -->
+        <div class="col-lg-6">
+            <div class="symo-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
+                        <i class="bi bi-github me-2"></i>GitHub Actions API
+                    </h5>
+                    <span id="diag-github-badge" class="badge border rounded-pill px-2 py-1 bg-secondary-subtle text-secondary border-secondary-subtle">Testando...</span>
+                </div>
+                <div id="diag-github-body" class="text-muted small py-2">
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Validando token e conectividade com a API do GitHub...
+                </div>
             </div>
-            <dl class="row small mb-3">
-                <dt class="col-sm-5 text-muted">Versão / SAPI</dt>
-                <dd class="col-sm-7 mb-1 tabular-nums"><?= htmlspecialchars((string) ($phpDiag['version'] ?? '—'), ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars((string) ($phpDiag['sapi'] ?? '—'), ENT_QUOTES, 'UTF-8') ?>)</dd>
-                <dt class="col-sm-5 text-muted">Timezone Ativo</dt>
-                <dd class="col-sm-7 mb-1"><?= htmlspecialchars((string) ($phpDiag['timezone'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
-                <dt class="col-sm-5 text-muted">Memória / Tempo Máx.</dt>
-                <dd class="col-sm-7 mb-1 tabular-nums"><?= htmlspecialchars((string) ($phpDiag['memory_limit'] ?? '—'), ENT_QUOTES, 'UTF-8') ?> / <?= htmlspecialchars((string) ($phpDiag['max_execution_time'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
-                <dt class="col-sm-5 text-muted">Limite de Upload / POST</dt>
-                <dd class="col-sm-7 mb-1 tabular-nums"><?= htmlspecialchars((string) ($phpDiag['upload_max_size'] ?? '—'), ENT_QUOTES, 'UTF-8') ?> / <?= htmlspecialchars((string) ($phpDiag['post_max_size'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
-            </dl>
-            <div class="d-flex flex-wrap gap-1">
-                <?php foreach (($phpDiag['extensions'] ?? []) as $ext => $loaded): ?>
-                    <span class="badge border <?= $loaded ? 'bg-success-subtle text-success border-success-subtle' : 'bg-danger-subtle text-danger border-danger-subtle' ?>">
-                        <i class="bi <?= $loaded ? 'bi-check2' : 'bi-x-lg' ?> me-1"></i><?= htmlspecialchars((string) $ext, ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                <?php endforeach; ?>
+        </div>
+
+        <!-- 4. Runtime PHP -->
+        <div class="col-lg-6">
+            <div class="symo-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
+                        <i class="bi bi-filetype-php me-2"></i>Runtime PHP
+                    </h5>
+                    <span id="diag-php-badge" class="badge border rounded-pill px-2 py-1 bg-secondary-subtle text-secondary border-secondary-subtle">Testando...</span>
+                </div>
+                <div id="diag-php-body" class="text-muted small py-2">
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Verificando versão do PHP, limites e extensões essenciais...
+                </div>
             </div>
         </div>
     </div>
@@ -583,87 +463,513 @@ function confirmarAcaoBanco(formulario) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const painel = document.getElementById('github-action-status');
-    if (!painel) return;
-
     const textoSeguro = (valor) => document.createTextNode(String(valor ?? ''));
 
-    const atualizar = () => fetch(painel.dataset.statusUrl, { credentials: 'same-origin' })
-        .then((resposta) => resposta.ok ? resposta.json() : null)
-        .then((dados) => {
-            if (!dados || !dados.run) return;
-            const run = dados.run;
-            const badge = document.getElementById('github-run-badge');
-            const detalhes = document.getElementById('github-run-details');
-            const jobs = document.getElementById('github-job-list');
-            badge.textContent = run.status === 'completed' ? (run.conclusion || 'completed') : run.status;
-            badge.className = 'badge ' + (run.status === 'completed' && run.conclusion === 'success' ? 'bg-success' : run.status === 'completed' ? 'bg-danger' : 'bg-warning text-dark');
-            detalhes.replaceChildren(textoSeguro('Operação: '));
-            const titulo = document.createElement('span');
-            titulo.className = 'fw-semibold';
-            titulo.appendChild(textoSeguro(run.display_title || 'Workflow manual'));
-            detalhes.appendChild(titulo);
-            if (run.html_url) {
-                const link = document.createElement('a');
-                link.href = run.html_url;
-                link.target = '_blank';
-                link.rel = 'noopener';
-                link.appendChild(textoSeguro(' Abrir no GitHub'));
-                detalhes.appendChild(link);
-            }
-            jobs.replaceChildren(...(dados.jobs || []).map((job) => {
-                const linha = document.createElement('div');
-                linha.appendChild(textoSeguro(job.name + ': ' + job.status + (job.conclusion ? ' (' + job.conclusion + ')' : '') + ' '));
-                if (job.id) {
-                    const botao = document.createElement('button');
-                    botao.type = 'button';
-                    botao.className = 'btn btn-link btn-sm p-0 align-baseline js-github-log';
-                    botao.dataset.logUrl = painel.dataset.statusUrl.replace('/status', '/logs/' + Number(job.id));
-                    botao.appendChild(textoSeguro('Ver log'));
-                    linha.appendChild(botao);
-                    botao.addEventListener('click', () => window.carregarLogGitHub(botao));
+    const criarSpinnerTexto = (mensagem) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'd-flex align-items-center gap-2 text-muted small py-2';
+        const sp = document.createElement('span');
+        sp.className = 'spinner-border spinner-border-sm';
+        sp.setAttribute('role', 'status');
+        sp.setAttribute('aria-hidden', 'true');
+        const txt = document.createElement('span');
+        txt.textContent = mensagem;
+        wrap.append(sp, txt);
+        return wrap;
+    };
+
+    // =========================================================================
+    // 1. ABA ATUALIZAÇÕES: Carregamento assíncrono da Central de Atualizações
+    // =========================================================================
+    const pendingPanel = document.getElementById('pending-updates-panel');
+    if (pendingPanel) {
+        const pendingUrl = pendingPanel.dataset.pendingUrl;
+        const branchEl = document.getElementById('pending-branch-name');
+        const targetVerEl = document.getElementById('pending-target-version');
+        const latestShaEl = document.getElementById('pending-latest-sha');
+        const commitsCountEl = document.getElementById('pending-commits-count');
+        const commitsSubEl = document.getElementById('pending-commits-subtitle');
+        const migCountEl = document.getElementById('pending-migrations-count');
+        const migSubEl = document.getElementById('pending-migrations-subtitle');
+        const alertEl = document.getElementById('pending-updates-alert');
+        const bodyEl = document.getElementById('pending-updates-body');
+        const inputTargetSha = document.getElementById('input-target-sha');
+        const btnAuthorize = document.getElementById('btn-authorize-update');
+        const btnRefresh = document.getElementById('btn-refresh-pending');
+
+        const setLoadingPending = () => {
+            btnRefresh.disabled = true;
+            btnAuthorize.disabled = true;
+            targetVerEl.replaceChildren(criarSpinnerTexto('Consultando...'));
+            latestShaEl.textContent = 'Aguardando GitHub...';
+            commitsCountEl.replaceChildren(criarSpinnerTexto(''));
+            commitsSubEl.textContent = 'Consultando GitHub...';
+            alertEl.className = 'd-none';
+            alertEl.replaceChildren();
+            bodyEl.replaceChildren(criarSpinnerTexto('Consultando commits pendentes e versões do CHANGELOG.md no GitHub...'));
+        };
+
+        const carregarPendencias = () => {
+            setLoadingPending();
+            fetch(pendingUrl, { credentials: 'same-origin' })
+                .then((res) => res.ok ? res.json() : Promise.reject(new Error('Falha ao consultar pendências.')))
+                .then((payload) => {
+                    if (!payload || !payload.success || !payload.data) {
+                        throw new Error('Resposta inválida do servidor.');
+                    }
+                    const d = payload.data;
+                    const commits = Array.isArray(d.commits) ? d.commits : [];
+                    const remoteMigs = Array.isArray(d.pending_migrations) ? d.pending_migrations : [];
+                    const localMigs = Number(d.local_pending_migrations || 0);
+                    const totalMigs = Math.max(localMigs, remoteMigs.length);
+                    const hasPendingWork = commits.length > 0 || remoteMigs.length > 0 || localMigs > 0;
+                    const canAuthorize = Boolean(d.history_table_ready && d.latest_sha && !d.error && hasPendingWork);
+
+                    branchEl.textContent = d.branch || 'main';
+                    targetVerEl.textContent = d.target_version || '—';
+                    latestShaEl.textContent = d.latest_sha ? ('SHA: ' + String(d.latest_sha).slice(0, 7)) : 'Indisponível';
+                    commitsCountEl.textContent = String(Number(d.ahead_by || 0));
+                    commitsSubEl.textContent = d.up_to_date ? 'Ambiente atualizado' : (hasPendingWork ? 'Aguardando autorização' : 'Sem pendências');
+
+                    migCountEl.textContent = String(totalMigs);
+                    migCountEl.className = 'fw-bold fs-6 tabular-nums ' + (totalMigs > 0 ? 'text-warning' : 'text-success');
+                    migSubEl.textContent = totalMigs > 0 ? 'Serão aplicadas antes do deploy' : 'Banco sincronizado';
+
+                    inputTargetSha.value = d.latest_sha || '';
+                    btnAuthorize.disabled = !canAuthorize;
+
+                    if (d.error) {
+                        alertEl.className = 'alert alert-warning small mb-0';
+                        const icon = document.createElement('i');
+                        icon.className = 'bi bi-exclamation-triangle me-1';
+                        alertEl.replaceChildren(icon, textoSeguro(d.error));
+                        bodyEl.replaceChildren();
+                        return;
+                    }
+
+                    if (remoteMigs.length > 0) {
+                        alertEl.className = 'alert alert-warning small mb-3';
+                        const strong = document.createElement('strong');
+                        const icon = document.createElement('i');
+                        icon.className = 'bi bi-database-exclamation me-1';
+                        strong.append(icon, textoSeguro('Migrations pendentes na branch:'));
+                        alertEl.replaceChildren(strong);
+                        remoteMigs.forEach((pm) => {
+                            const code = document.createElement('code');
+                            code.className = 'ms-1';
+                            code.textContent = pm;
+                            alertEl.appendChild(code);
+                        });
+                    } else {
+                        alertEl.className = 'd-none';
+                        alertEl.replaceChildren();
+                    }
+
+                    if (commits.length === 0) {
+                        const msg = document.createElement('div');
+                        msg.className = 'text-muted small';
+                        const icon = document.createElement('i');
+                        icon.className = 'bi bi-check-circle text-success me-1';
+                        msg.append(
+                            icon,
+                            textoSeguro(d.current_sha ? ('Nenhum commit pendente na branch ' + (d.branch || 'main') + '.') : 'SHA do commit atual não identificado no ambiente; compare o status das migrations abaixo.')
+                        );
+                        bodyEl.replaceChildren(msg);
+                        return;
+                    }
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'table-responsive';
+                    const table = document.createElement('table');
+                    table.className = 'table table-sm table-hover align-middle mb-0';
+                    table.style.fontSize = '0.85rem';
+
+                    const thead = document.createElement('thead');
+                    const headTr = document.createElement('tr');
+                    headTr.className = 'table-light';
+                    ['Commit', 'Versão', 'Mensagem', 'Autor', 'Data / Hora'].forEach((label) => {
+                        const th = document.createElement('th');
+                        th.textContent = label;
+                        headTr.appendChild(th);
+                    });
+                    thead.appendChild(headTr);
+
+                    const tbody = document.createElement('tbody');
+                    commits.forEach((c) => {
+                        const tr = document.createElement('tr');
+
+                        const tdSha = document.createElement('td');
+                        tdSha.className = 'font-monospace text-nowrap';
+                        if (c.html_url && String(c.html_url).startsWith('https://')) {
+                            const a = document.createElement('a');
+                            a.href = c.html_url;
+                            a.target = '_blank';
+                            a.rel = 'noopener';
+                            a.textContent = c.short_sha || '';
+                            tdSha.appendChild(a);
+                        } else {
+                            tdSha.textContent = c.short_sha || '';
+                        }
+
+                        const tdVer = document.createElement('td');
+                        tdVer.className = 'text-nowrap';
+                        if (c.version) {
+                            const sp = document.createElement('span');
+                            sp.className = 'badge bg-light text-dark border';
+                            sp.textContent = c.version;
+                            tdVer.appendChild(sp);
+                        } else {
+                            const sp = document.createElement('span');
+                            sp.className = 'text-muted';
+                            sp.textContent = '—';
+                            tdVer.appendChild(sp);
+                        }
+
+                        const tdMsg = document.createElement('td');
+                        tdMsg.textContent = c.message || '';
+
+                        const tdAuthor = document.createElement('td');
+                        tdAuthor.className = 'text-nowrap text-muted';
+                        tdAuthor.textContent = c.author || '';
+
+                        const tdDate = document.createElement('td');
+                        tdDate.className = 'text-nowrap text-muted tabular-nums';
+                        tdDate.textContent = c.date_formatted || '—';
+
+                        tr.append(tdSha, tdVer, tdMsg, tdAuthor, tdDate);
+                        tbody.appendChild(tr);
+                    });
+
+                    table.append(thead, tbody);
+                    wrap.appendChild(table);
+                    bodyEl.replaceChildren(wrap);
+                })
+                .catch((err) => {
+                    targetVerEl.textContent = '—';
+                    latestShaEl.textContent = 'Erro na consulta';
+                    commitsCountEl.textContent = '—';
+                    commitsSubEl.textContent = 'Falha ao consultar GitHub';
+                    alertEl.className = 'alert alert-danger small mb-0';
+                    alertEl.textContent = err.message || 'Não foi possível consultar atualizações pendentes.';
+                    bodyEl.replaceChildren();
+                })
+                .finally(() => {
+                    btnRefresh.disabled = false;
+                });
+        };
+
+        btnRefresh.addEventListener('click', carregarPendencias);
+        carregarPendencias();
+    }
+
+    // =========================================================================
+    // 2. ABA ATUALIZAÇÕES: Polling da última execução do GitHub Actions
+    // =========================================================================
+    const painelGithub = document.getElementById('github-action-status');
+    if (painelGithub) {
+        const atualizarGithub = () => fetch(painelGithub.dataset.statusUrl, { credentials: 'same-origin' })
+            .then((resposta) => resposta.ok ? resposta.json() : null)
+            .then((dados) => {
+                const badge = document.getElementById('github-run-badge');
+                const detalhes = document.getElementById('github-run-details');
+                const jobs = document.getElementById('github-job-list');
+
+                if (!dados || !dados.success) {
+                    badge.textContent = 'Indisponível';
+                    badge.className = 'badge bg-secondary';
+                    detalhes.textContent = (dados && dados.message) ? dados.message : 'Integração com GitHub Actions não configurada.';
+                    jobs.replaceChildren();
+                    return;
                 }
-                return linha;
-            }));
-        })
-        .catch(() => undefined);
+                if (!dados.run) {
+                    badge.textContent = 'Ainda não executado';
+                    badge.className = 'badge bg-secondary';
+                    detalhes.textContent = 'Nenhuma execução encontrada.';
+                    jobs.replaceChildren();
+                    return;
+                }
 
-    atualizar();
-    window.setInterval(atualizar, 10000);
-});
+                const run = dados.run;
+                badge.textContent = run.status === 'completed' ? (run.conclusion || 'completed') : run.status;
+                badge.className = 'badge ' + (run.status === 'completed' && run.conclusion === 'success' ? 'bg-success' : run.status === 'completed' ? 'bg-danger' : 'bg-warning text-dark');
+                detalhes.replaceChildren(textoSeguro('Operação: '));
+                const titulo = document.createElement('span');
+                titulo.className = 'fw-semibold';
+                titulo.appendChild(textoSeguro(run.display_title || 'Workflow manual'));
+                detalhes.appendChild(titulo);
+                if (run.html_url && String(run.html_url).startsWith('https://')) {
+                    const link = document.createElement('a');
+                    link.href = run.html_url;
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    link.appendChild(textoSeguro(' Abrir no GitHub'));
+                    detalhes.appendChild(link);
+                }
+                jobs.replaceChildren(...(dados.jobs || []).map((job) => {
+                    const linha = document.createElement('div');
+                    linha.appendChild(textoSeguro(job.name + ': ' + job.status + (job.conclusion ? ' (' + job.conclusion + ')' : '') + ' '));
+                    if (job.id) {
+                        const botao = document.createElement('button');
+                        botao.type = 'button';
+                        botao.className = 'btn btn-link btn-sm p-0 align-baseline js-github-log';
+                        botao.dataset.logUrl = painelGithub.dataset.statusUrl.replace('/status', '/logs/' + Number(job.id));
+                        botao.appendChild(textoSeguro('Ver log'));
+                        linha.appendChild(botao);
+                        botao.addEventListener('click', () => window.carregarLogGitHub(botao));
+                    }
+                    return linha;
+                }));
+            })
+            .catch(() => undefined);
 
-document.addEventListener('DOMContentLoaded', () => {
+        atualizarGithub();
+        window.setInterval(atualizarGithub, 10000);
+    }
+
+    // =========================================================================
+    // 2.1. ABA ATUALIZAÇÕES: Ordenação interativa da tabela de Migrations
+    // =========================================================================
+    const migrationsTable = document.getElementById('migrations-status-table');
+    if (migrationsTable) {
+        const tbody = migrationsTable.querySelector('tbody');
+        const headers = migrationsTable.querySelectorAll('.js-sort-migration');
+        let currentSortKey = 'versao';
+        let currentSortDir = 'desc';
+
+        const ordenarTabela = (key) => {
+            if (currentSortKey === key) {
+                currentSortDir = currentSortDir === 'desc' ? 'asc' : 'desc';
+            } else {
+                currentSortKey = key;
+                currentSortDir = key === 'status' ? 'asc' : 'desc';
+            }
+
+            const rows = Array.from(tbody.querySelectorAll('tr[data-versao]'));
+            if (rows.length <= 1) return;
+
+            rows.sort((a, b) => {
+                let cmp = 0;
+                if (key === 'lote') {
+                    cmp = Number(a.dataset.lote) - Number(b.dataset.lote);
+                } else if (key === 'status') {
+                    cmp = Number(a.dataset.status) - Number(b.dataset.status);
+                } else {
+                    cmp = String(a.dataset.versao).localeCompare(String(b.dataset.versao));
+                }
+                if (cmp === 0) {
+                    cmp = String(a.dataset.versao).localeCompare(String(b.dataset.versao));
+                }
+                return currentSortDir === 'asc' ? cmp : -cmp;
+            });
+
+            tbody.replaceChildren(...rows);
+
+            headers.forEach((th) => {
+                const icon = th.querySelector('.js-sort-icon');
+                if (!icon) return;
+                if (th.dataset.sortKey === currentSortKey) {
+                    icon.className = 'bi ' + (currentSortDir === 'desc' ? 'bi-arrow-down' : 'bi-arrow-up') + ' small ms-1 js-sort-icon';
+                    icon.style.color = 'var(--symo-primary-brand)';
+                } else {
+                    icon.className = 'bi bi-arrow-down-up small ms-1 text-muted opacity-50 js-sort-icon';
+                    icon.style.color = '';
+                }
+            });
+        };
+
+        headers.forEach((th) => {
+            th.addEventListener('click', () => ordenarTabela(th.dataset.sortKey));
+            th.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    ordenarTabela(th.dataset.sortKey);
+                }
+            });
+        });
+    }
+
+    // =========================================================================
+    // 3. ABA DIAGNÓSTICO: Carregamento assíncrono dos 4 cards
+    // =========================================================================
+    const diagPanel = document.getElementById('diagnostics-panel');
+    if (diagPanel) {
+        const diagUrl = diagPanel.dataset.diagnosticsUrl;
+        const checkedAtEl = document.getElementById('diagnostics-checked-at');
+        const btnRerun = document.getElementById('btn-rerun-diagnostics');
+
+        const badgeClassByStatus = (status) => {
+            if (status === 'ok') return 'badge border rounded-pill px-2 py-1 bg-success-subtle text-success border-success-subtle';
+            if (status === 'warning') return 'badge border rounded-pill px-2 py-1 bg-warning-subtle text-warning border-warning-subtle';
+            return 'badge border rounded-pill px-2 py-1 bg-danger-subtle text-danger border-danger-subtle';
+        };
+
+        const criarDl = (rows, dtColClass, ddColClass) => {
+            const dl = document.createElement('dl');
+            dl.className = 'row small mb-2';
+            rows.forEach(([label, value, extraClass]) => {
+                const dt = document.createElement('dt');
+                dt.className = dtColClass + ' text-muted';
+                dt.textContent = label;
+                const dd = document.createElement('dd');
+                dd.className = ddColClass + ' mb-1 ' + (extraClass || '');
+                if (value instanceof Node) {
+                    dd.appendChild(value);
+                } else {
+                    dd.textContent = String(value ?? '—');
+                }
+                dl.append(dt, dd);
+            });
+            return dl;
+        };
+
+        const setLoadingDiag = () => {
+            btnRerun.disabled = true;
+            checkedAtEl.replaceChildren(criarSpinnerTexto('Executando testes de conectividade e ambiente...'));
+            const cards = [
+                ['diag-db-badge', 'diag-db-body', 'Testando conexão ativa e latência do PostgreSQL (Neon)...'],
+                ['diag-blob-badge', 'diag-blob-body', 'Validando credenciais e proxy autenticado do Vercel Blob...'],
+                ['diag-github-badge', 'diag-github-body', 'Validando token e conectividade com a API do GitHub...'],
+                ['diag-php-badge', 'diag-php-body', 'Verificando versão do PHP, limites e extensões essenciais...'],
+            ];
+            cards.forEach(([badgeId, bodyId, msg]) => {
+                const b = document.getElementById(badgeId);
+                b.className = 'badge border rounded-pill px-2 py-1 bg-secondary-subtle text-secondary border-secondary-subtle';
+                b.textContent = 'Testando...';
+                document.getElementById(bodyId).replaceChildren(criarSpinnerTexto(msg));
+            });
+        };
+
+        const executarDiagnostico = () => {
+            setLoadingDiag();
+            fetch(diagUrl, { credentials: 'same-origin' })
+                .then((res) => res.ok ? res.json() : Promise.reject(new Error('Falha ao executar diagnóstico.')))
+                .then((payload) => {
+                    if (!payload || !payload.success || !payload.data) {
+                        throw new Error('Resposta inválida do diagnóstico.');
+                    }
+                    const d = payload.data;
+
+                    const checkedStrong = document.createElement('span');
+                    checkedStrong.className = 'fw-semibold tabular-nums';
+                    checkedStrong.textContent = d.checked_at_formatted || d.checked_at || '—';
+                    checkedAtEl.replaceChildren(textoSeguro('Última verificação: '), checkedStrong);
+
+                    // 1. Banco de Dados
+                    const db = d.database || {};
+                    const dbBadge = document.getElementById('diag-db-badge');
+                    dbBadge.className = badgeClassByStatus(db.status);
+                    dbBadge.textContent = db.label || 'Indisponível';
+                    const dbRows = [
+                        ['Driver', db.driver || '—', ''],
+                        ['Latência', db.latency_ms != null ? (Number(db.latency_ms) + ' ms') : '—', 'tabular-nums'],
+                        ['SSL', db.ssl || '—', ''],
+                    ];
+                    if (db.version) dbRows.push(['Servidor', db.version, 'text-break']);
+                    const dbDetail = document.createElement('p');
+                    dbDetail.className = 'small text-muted mb-0';
+                    dbDetail.textContent = db.detail || '';
+                    document.getElementById('diag-db-body').replaceChildren(criarDl(dbRows, 'col-sm-4', 'col-sm-8'), dbDetail);
+
+                    // 2. Vercel Blob
+                    const blob = d.blob || {};
+                    const blobBadge = document.getElementById('diag-blob-badge');
+                    blobBadge.className = badgeClassByStatus(blob.status);
+                    blobBadge.textContent = blob.label || 'Indisponível';
+                    const secSpan = document.createElement('span');
+                    secSpan.className = blob.proxy_secret ? 'text-success fw-semibold' : 'text-danger';
+                    secSpan.textContent = blob.proxy_secret ? 'Configurado' : 'Ausente';
+                    const tokSpan = document.createElement('span');
+                    tokSpan.className = blob.blob_token ? 'text-success fw-semibold' : 'text-warning';
+                    tokSpan.textContent = blob.blob_token ? 'Ativo' : 'Não confirmado';
+                    const blobRows = [
+                        ['BLOB_PROXY_SECRET', secSpan, ''],
+                        ['BLOB_READ_WRITE_TOKEN', tokSpan, ''],
+                        ['Latência do Proxy', blob.latency_ms != null ? (Number(blob.latency_ms) + ' ms') : '—', 'tabular-nums'],
+                    ];
+                    const blobDetail = document.createElement('p');
+                    blobDetail.className = 'small text-muted mb-0';
+                    blobDetail.textContent = blob.detail || '';
+                    document.getElementById('diag-blob-body').replaceChildren(criarDl(blobRows, 'col-sm-5', 'col-sm-7'), blobDetail);
+
+                    // 3. GitHub Actions API
+                    const gh = d.github || {};
+                    const ghBadge = document.getElementById('diag-github-badge');
+                    ghBadge.className = badgeClassByStatus(gh.status);
+                    ghBadge.textContent = gh.label || 'Indisponível';
+                    const ghRows = [
+                        ['Repositório', gh.repository || '—', 'font-monospace'],
+                        ['Latência', gh.latency_ms != null ? (Number(gh.latency_ms) + ' ms') : '—', 'tabular-nums'],
+                    ];
+                    const ghDetail = document.createElement('p');
+                    ghDetail.className = 'small text-muted mb-0';
+                    ghDetail.textContent = gh.detail || '';
+                    document.getElementById('diag-github-body').replaceChildren(criarDl(ghRows, 'col-sm-4', 'col-sm-8'), ghDetail);
+
+                    // 4. Runtime PHP
+                    const php = d.php || {};
+                    const phpBadge = document.getElementById('diag-php-badge');
+                    phpBadge.className = badgeClassByStatus(php.status);
+                    phpBadge.textContent = php.label || '—';
+                    const phpRows = [
+                        ['Versão / SAPI', (php.version || '—') + ' (' + (php.sapi || '—') + ')', 'tabular-nums'],
+                        ['Timezone Ativo', php.timezone || '—', ''],
+                        ['Memória / Tempo Máx.', (php.memory_limit || '—') + ' / ' + (php.max_execution_time || '—'), 'tabular-nums'],
+                        ['Limite de Upload / POST', (php.upload_max_size || '—') + ' / ' + (php.post_max_size || '—'), 'tabular-nums'],
+                    ];
+                    const extWrap = document.createElement('div');
+                    extWrap.className = 'd-flex flex-wrap gap-1 mt-2';
+                    Object.entries(php.extensions || {}).forEach(([ext, loaded]) => {
+                        const sp = document.createElement('span');
+                        sp.className = 'badge border ' + (loaded ? 'bg-success-subtle text-success border-success-subtle' : 'bg-danger-subtle text-danger border-danger-subtle');
+                        const ic = document.createElement('i');
+                        ic.className = 'bi ' + (loaded ? 'bi-check2' : 'bi-x-lg') + ' me-1';
+                        sp.append(ic, textoSeguro(ext));
+                        extWrap.appendChild(sp);
+                    });
+                    document.getElementById('diag-php-body').replaceChildren(criarDl(phpRows, 'col-sm-5', 'col-sm-7'), extWrap);
+                })
+                .catch((err) => {
+                    checkedAtEl.textContent = err.message || 'Erro ao executar diagnóstico.';
+                })
+                .finally(() => {
+                    btnRerun.disabled = false;
+                });
+        };
+
+        btnRerun.addEventListener('click', executarDiagnostico);
+        executarDiagnostico();
+    }
+
+    // =========================================================================
+    // 4. Modal de Logs do GitHub Actions
+    // =========================================================================
     const modalElement = document.getElementById('githubLogModal');
     const feedback = document.getElementById('github-log-feedback');
     const content = document.getElementById('github-log-content');
-    if (!modalElement || !feedback || !content || typeof bootstrap === 'undefined') return;
+    if (modalElement && feedback && content && typeof bootstrap !== 'undefined') {
+        const modal = new bootstrap.Modal(modalElement);
+        window.carregarLogGitHub = (botao) => {
+            feedback.textContent = 'Carregando log...';
+            content.textContent = '';
+            modal.show();
 
-    const modal = new bootstrap.Modal(modalElement);
-    window.carregarLogGitHub = (botao) => {
-        feedback.textContent = 'Carregando log...';
-        content.textContent = '';
-        modal.show();
-
-        fetch(botao.dataset.logUrl, { credentials: 'same-origin' })
-            .then(async (resposta) => {
-                const dados = await resposta.json();
-                if (!resposta.ok || !dados.success) {
-                    throw new Error(dados.message || 'Não foi possível carregar o log.');
-                }
-                return dados;
-            })
-            .then((dados) => {
-                feedback.textContent = 'Log carregado com sucesso.';
-                content.textContent = dados.log || '(O log está vazio.)';
-            })
-            .catch((erro) => {
-                feedback.textContent = erro.message;
-                content.textContent = '';
-            });
-    };
-
-    document.querySelectorAll('.js-github-log').forEach((botao) => {
-        botao.addEventListener('click', () => window.carregarLogGitHub(botao));
-    });
+            fetch(botao.dataset.logUrl, { credentials: 'same-origin' })
+                .then(async (resposta) => {
+                    const dados = await resposta.json();
+                    if (!resposta.ok || !dados.success) {
+                        throw new Error(dados.message || 'Não foi possível carregar o log.');
+                    }
+                    return dados;
+                })
+                .then((dados) => {
+                    feedback.textContent = 'Log carregado com sucesso.';
+                    content.textContent = dados.log || '(O log está vazio.)';
+                })
+                .catch((erro) => {
+                    feedback.textContent = erro.message;
+                    content.textContent = '';
+                });
+        };
+    }
 });
 </script>
