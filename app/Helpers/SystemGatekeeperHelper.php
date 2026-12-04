@@ -119,14 +119,6 @@ class SystemGatekeeperHelper
         $rawActive = $map['sistema_modo_atualizacao'] ?? '0';
         $active = ($rawActive === '1' || strtolower((string) $rawActive) === 'true');
 
-        if ($active && !empty($map['sistema_atualizacao_expira_em'])) {
-            $expTs = strtotime((string) $map['sistema_atualizacao_expira_em']);
-            if ($expTs !== false && $expTs <= time()) {
-                // Expiração de segurança atingida: não mantém o site travado indefinidamente
-                $active = false;
-            }
-        }
-
         return [
             'ativo'     => $active,
             'sha_alvo'  => !empty($map['sistema_atualizacao_sha_alvo']) ? (string) $map['sistema_atualizacao_sha_alvo'] : null,

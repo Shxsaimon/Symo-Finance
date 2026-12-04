@@ -25,8 +25,8 @@ $options = getopt('', [
     'update-id::',
     'target-sha::',
     'run-id::',
-    'ttl::',
     'applied-migrations::',
+    'keep-maintenance::',
     'message::',
 ]);
 
@@ -34,8 +34,8 @@ $action = trim((string) ($options['action'] ?? ''));
 $updateId = isset($options['update-id']) ? (int) $options['update-id'] : 0;
 $targetSha = trim((string) ($options['target-sha'] ?? ''));
 $runId = isset($options['run-id']) && (string) $options['run-id'] !== '' ? (int) $options['run-id'] : null;
-$ttl = max(120, min(3600, (int) ($options['ttl'] ?? 900)));
 $appliedRaw = trim((string) ($options['applied-migrations'] ?? ''));
+$keepMaintenance = in_array(strtolower(trim((string) ($options['keep-maintenance'] ?? '0'))), ['1', 'true', 'yes'], true);
 $message = trim((string) ($options['message'] ?? ''));
 
 try {
@@ -107,9 +107,8 @@ switch ($action) {
         exit(0);
 
     case 'start':
-        $expiresAt = date('Y-m-d H:i:s', time() + $ttl);
-        $setMaintenance(true, $targetSha, $updateId, $expiresAt);
-        echo "[OK] Modo Atualização ativado (expira em {$expiresAt}).\n";
+        $setMaintenance(true, $targetSha, $updateId, null);
+        echo "[OK] Modo Atualização ativado (permanece ativo até o novo SHA entrar no ar ou desativação manual pelo dev).\n";
 
         if ($updateId > 0 && $updatesTableExists($pdo, $driver)) {
             $stmt = $pdo->prepare(
@@ -144,8 +143,12 @@ switch ($action) {
         exit(0);
 
     case 'fail':
-        $setMaintenance(false, '', 0, null);
-        echo "[OK] Modo Atualização desativado após falha.\n";
+        if ($keepMaintenance) {
+            echo "[!] Modo Atualização MANTIDO ATIVO porque migrations já foram aplicadas neste lote. Desative manualmente em /sistema após corrigir o deploy.\n";
+        } else {
+            $setMaintenance(false, '', 0, null);
+            echo "[OK] Modo Atualização desativado após falha (nenhuma migration aplicada).\n";
+        }
 
         if ($updateId > 0 && $updatesTableExists($pdo, $driver)) {
             $errMsg = $message !== '' ? mb_substr($message, 0, 500) : 'Falha durante o pipeline de atualização.';

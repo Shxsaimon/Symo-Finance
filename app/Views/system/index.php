@@ -45,12 +45,9 @@ $statusBadgeMap = [
     <div>
         <div class="fw-bold"><i class="bi bi-cone-striped me-1"></i>Modo Atualização Ativo</div>
         <div class="small">
-            Usuários comuns estão sendo direcionados para a página de manutenção (HTTP 503).
+            Usuários comuns estão sendo direcionados para a página de manutenção (HTTP 503) até que o novo deploy entre no ar ou você desative manualmente.
             <?php if (!empty($maintenanceState['sha_alvo'])): ?>
                 SHA alvo: <code><?= htmlspecialchars(substr((string) $maintenanceState['sha_alvo'], 0, 7), ENT_QUOTES, 'UTF-8') ?></code>.
-            <?php endif; ?>
-            <?php if (!empty($maintenanceState['expira_em'])): ?>
-                Expiração automática: <?= htmlspecialchars(FormatHelper::datetime((string) $maintenanceState['expira_em']), ENT_QUOTES, 'UTF-8') ?>.
             <?php endif; ?>
         </div>
     </div>

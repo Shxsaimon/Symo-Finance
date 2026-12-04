@@ -24,12 +24,27 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
       VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+      TARGET_SHA: ${{ inputs.target_sha }}
+      UPDATE_ID: ${{ inputs.update_id }}
+      GITHUB_RUN_ID_SAFE: ${{ github.run_id }}
       APP_ENV: production
       APP_DEBUG: "false"
       APP_TIMEZONE: America/Sao_Paulo
       APP_SESSION_TTL: "3600"
 
     steps:
+      - name: Validar formato dos parâmetros de entrada
+        shell: bash
+        run: |
+          if [[ ! "$TARGET_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
+            echo "Erro: parâmetro target_sha inválido."
+            exit 1
+          fi
+          if [[ ! "$UPDATE_ID" =~ ^[0-9]+$ ]]; then
+            echo "Erro: parâmetro update_id inválido."
+            exit 1
+          fi
+
       - name: Baixar código no SHA autorizado
         uses: actions/checkout@v4
         with:
@@ -61,9 +76,9 @@ jobs:
         shell: bash
         run: |
           MAIN_SHA=$(git ls-remote origin refs/heads/main | awk '{print $1}')
-          echo "SHA autorizado: ${{ inputs.target_sha }}"
+          echo "SHA autorizado: $TARGET_SHA"
           echo "SHA atual da main: $MAIN_SHA"
-          if [ "$MAIN_SHA" != "${{ inputs.target_sha }}" ]; then
+          if [ "$MAIN_SHA" != "$TARGET_SHA" ]; then
             echo "Erro: a branch main avançou para outro commit ($MAIN_SHA). Revise e autorize novamente pelo painel /sistema."
             exit 1
           fi
@@ -78,10 +93,9 @@ jobs:
         run: |
           php scripts/system-update.php \
             --action=start \
-            --update-id="${{ inputs.update_id }}" \
-            --target-sha="${{ inputs.target_sha }}" \
-            --run-id="${{ github.run_id }}" \
-            --ttl=900
+            --update-id="$UPDATE_ID" \
+            --target-sha="$TARGET_SHA" \
+            --run-id="$GITHUB_RUN_ID_SAFE"
 
       - name: Executar migrations no Neon PostgreSQL
         env:
@@ -95,10 +109,11 @@ jobs:
         run: |
           php scripts/system-update.php --action=snapshot-migrations > /tmp/migrations_after.txt
           APPLIED=$(comm -13 <(sort /tmp/migrations_before.txt) <(sort /tmp/migrations_after.txt) | paste -sd ',' -)
+          echo "APPLIED_MIGRATIONS=$APPLIED" >> "$GITHUB_ENV"
           echo "Migrations aplicadas neste lote: ${APPLIED:-nenhuma}"
           php scripts/system-update.php \
             --action=mark-deploying \
-            --update-id="${{ inputs.update_id }}" \
+            --update-id="$UPDATE_ID" \
             --applied-migrations="$APPLIED"
 
       - name: Disparar Deploy Hook na Vercel
@@ -112,11 +127,20 @@ jobs:
           fi
           echo "Deploy disparado com sucesso! O Modo Atualização será desativado automaticamente assim que o código novo entrar no ar."
 
-      - name: Reverter Modo Atualização e registrar falha em caso de erro
+      - name: Tratar falha no pipeline e proteger estado do Modo Atualização
         if: failure()
         shell: bash
         run: |
-          php scripts/system-update.php \
-            --action=fail \
-            --update-id="${{ inputs.update_id }}" \
-            --message="Pipeline interrompido com falha no GitHub Actions (Run #${{ github.run_id }}). O deploy não foi publicado."
+          if [ -n "${APPLIED_MIGRATIONS:-}" ]; then
+            php scripts/system-update.php \
+              --action=fail \
+              --update-id="$UPDATE_ID" \
+              --keep-maintenance=1 \
+              --message="Migrations aplicadas (${APPLIED_MIGRATIONS}), mas o deploy na Vercel falhou (Run #${GITHUB_RUN_ID_SAFE}). Modo Atualização mantido ativo para proteção."
+          else
+            php scripts/system-update.php \
+              --action=fail \
+              --update-id="$UPDATE_ID" \
+              --keep-maintenance=0 \
+              --message="Pipeline interrompido antes de alterar o banco (Run #${GITHUB_RUN_ID_SAFE}). Modo Atualização desativado e produção mantida na versão anterior."
+          fi

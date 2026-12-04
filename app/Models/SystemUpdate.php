@@ -255,21 +255,12 @@ class SystemUpdate extends Model
             $rawActive = $map[self::KEY_MAINTENANCE_ACTIVE] ?? '0';
             $isActive = ($rawActive === '1' || strtolower((string) $rawActive) === 'true');
             $expiresAt = !empty($map[self::KEY_MAINTENANCE_EXPIRES]) ? (string) $map[self::KEY_MAINTENANCE_EXPIRES] : null;
-            $isExpired = false;
-
-            if ($isActive && $expiresAt !== null) {
-                $expiresTs = strtotime($expiresAt);
-                if ($expiresTs !== false && $expiresTs <= time()) {
-                    $isExpired = true;
-                    $isActive = false;
-                }
-            }
 
             $state['ativo']     = $isActive;
             $state['sha_alvo']  = !empty($map[self::KEY_MAINTENANCE_SHA]) ? (string) $map[self::KEY_MAINTENANCE_SHA] : null;
             $state['update_id'] = !empty($map[self::KEY_MAINTENANCE_ID]) ? (int) $map[self::KEY_MAINTENANCE_ID] : null;
             $state['expira_em'] = $expiresAt;
-            $state['expirado']  = $isExpired;
+            $state['expirado']  = false;
         } catch (Throwable $e) {
             return $state;
         }

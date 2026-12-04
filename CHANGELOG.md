@@ -17,6 +17,15 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.6.1] — 2026-12-04 — Blindagem do Modo Atualização em Falhas Pós-Migration
+
+### Segurança
+- **Prevenção contra Command Injection no workflow (`.github/workflows/system-update.yml`):** Parâmetros `target_sha` e `update_id` passaram a ser repassados exclusivamente via variáveis de ambiente (`env:`) com validação estrita por expressão regular antes de qualquer operação no runner.
+- **Remoção da expiração automática de 15 minutos (`SystemGatekeeperHelper`, `SystemUpdate`, `scripts/system-update.php`):** O Modo Atualização não expira mais automaticamente por tempo, encerrando-se exclusivamente quando o novo SHA entra no ar na Vercel ou por desativação manual do perfil `dev` em `/sistema`.
+- **Proteção contra falha no Deploy Hook após migration aplicada (`.github/workflows/system-update.yml`, `scripts/system-update.php`):** Caso ocorra erro antes ou durante as migrations (sem alteração no banco), o Modo Atualização é desativado automaticamente. Se uma ou mais migrations já tiverem sido aplicadas e o Deploy Hook falhar, o Modo Atualização é mantido ativo (`--keep-maintenance=1`) protegendo usuários comuns na tela 503 até intervenção do `dev`.
+
+---
+
 ## [2.6.0] — 2026-12-04 — Gestão do Sistema (`/sistema`), Histórico de Atualizações, Diagnóstico de Ambiente e Pipeline Seguro de Migrations (Fase 22)
 
 ### Adicionado
