@@ -21,6 +21,24 @@ Sempre que um erro for identificado e resolvido, adicione uma nova entrada segui
 
 ## Registros de Ocorrências
 
+## 2026-11-09 - Erro de FOR UPDATE no lado anulável de outer join no PostgreSQL ao restaurar movimento de investimento
+
+- **Sintoma:** Ao restaurar uma movimentação de investimento pela lixeira (`/lixeira`), o sistema disparava `SQLSTATE[0A000]: Feature not supported: 7 ERROR: FOR UPDATE cannot be applied to the nullable side of an outer join`.
+- **Causa:** O método `Trash::restoreInvestmentMovement` utilizava uma query unificada contendo `LEFT JOIN contas c` com cláusula genérica `FOR UPDATE`. No PostgreSQL, não é permitido aplicar `FOR UPDATE` sem qualificação de tabelas quando há junções externas (outer join / LEFT JOIN), pois a tabela no lado opcional (nullable side) pode produzir linhas nulas que não admitem lock exclusivo.
+- **Solução aplicada:** A restauração da movimentação foi refatorada para realizar o bloqueio transacional (`FOR UPDATE`) em consultas isoladas por tabela (`investimento_movimentos`, `investimentos` e, condicionalmente, `contas`), eliminando o `LEFT JOIN` com locking e preservando a integridade atômica e concorrência tanto em PostgreSQL quanto em MySQL.
+- **Como evitar no futuro:** Nunca utilizar `FOR UPDATE` global em consultas com `LEFT JOIN` ou `RIGHT JOIN`. Para operações atômicas complexas envolvendo múltiplas entidades, bloquear cada registro individualmente em queries dedicadas com chave primária dentro da transação.
+
+## 2026-10-20 - Ajustes preventivos identificados na revisão de segurança
+
+- **Sintoma:** Na auditoria preventiva de segurança, identificaram-se pontos de endurecimento em redirecionamentos pós-ação (`redirect_to`), verificação de propriedade na rota de avatar, tratamento de exceções inesperadas em alertas, proteção de fórmulas em exportação CSV, detecção de HTTPS atrás de proxy reverso e arquivos `.htaccess` internos vazios.
+- **Causa:** Algumas rotas e tratadores assumiam entradas ou exceções já filtradas na camada anterior, e arquivos `.htaccess` de subpastas haviam sido criados sem diretivas de bloqueio.
+- **Solução aplicada:**
+  1. Validação centralizada em `Controller::redirect()` para permitir apenas caminhos internos da aplicação.
+  2. Restrição de acesso em `BlobController::avatar()` ao próprio usuário autenticado ou ao perfil `dev`, somada aos cabeçalhos `Content-Security-Policy` e `X-Content-Type-Options` na entrega de mídias.
+  3. Separação entre exceções de validação de negócio (`InvalidArgumentException` e `DomainException`) e falhas técnicas inesperadas (`Throwable`), registrando detalhes apenas no log interno e exibindo o diagnóstico técnico da tela 500 para o perfil `dev` mesmo quando `APP_DEBUG=false`.
+  4. Neutralização de caracteres iniciais de fórmula na exportação CSV, comparação em tempo constante e validação de host no proxy `api/blob.js`, detecção de `HTTP_X_FORWARDED_PROTO` em `index.php`, padronização da regra de senha mínima de 8 caracteres com letras e números e preenchimento dos `.htaccess` internos.
+- **Como evitar no futuro:** Manter validação de destino em redirecionamentos dinâmicos, restringir mensagens de exceção exibidas na interface às classes de domínio e revisar controles de autorização em rotas de mídia privada.
+
 ## 2026-10-12 - Erro 404 ao consultar fatura na listagem de compromissos pendentes do dashboard
 
 - **Sintoma:** Ao clicar no botão "Fatura" de uma despesa com cartão no widget de compromissos pendentes do dashboard, a aplicação retornava erro 404 na rota `/cartoes/ver/{id}`.
@@ -133,21 +151,26 @@ Sempre que um erro for identificado e resolvido, adicione uma nova entrada segui
 - **Solução aplicada:** Criado `api/index.php` como adaptador que inclui o front controller existente, atualizado o padrão de `functions` para `api/*.php` e direcionado o rewrite global para `/api/index.php`.
 - **Como evitar no futuro:** Manter os entrypoints PHP destinados à Vercel dentro de `api/` e validar o deploy com a versão do runtime compatível com a versão de PHP requerida.
 
-## 2026-09-01 - SQLSTATE[HY093]: Invalid parameter number com placeholders duplicados em PDO nativo
+## 2026-09-09 - Log RESTORE da lixeira sem tabela auditada
 
-- **Sintoma:** Erro `PDOException: SQLSTATE[HY093]: Invalid parameter number` ao executar query preparada com o mesmo placeholder `:id` utilizado mais de uma vez na cláusula `WHERE (conta_origem_id = :id OR conta_destino_id = :id)`.
-- **Causa:** Com `PDO::ATTR_EMULATE_PREPARES => false`, o driver nativo do MySQL não permite a reutilização do mesmo identificador nomeado de parâmetro mais de uma vez na mesma query preparada.
-- **Solução aplicada:** Utilizar identificadores nomeados distintos para cada parâmetro (ex: `:id_origem` e `:id_destino`) com seus respectivos `bindValue()`.
-- **Como evitar no futuro:** Sempre atribuir nomes únicos a todos os placeholders nomeados em queries com múltiplas condições comparativas.
+- **Sintoma:** Ao restaurar itens da lixeira, o registro `RESTORE` era criado com a coluna `tabela` vazia.
+- **Causa:** O model `Trash` não inicializava a propriedade `$tabela`; a restauração de transações nunca a definia, deixando o contrato usado por `Model::logAudit()` vazio.
+- **Solução aplicada:** O método `restore()` passou a mapear cada entidade aceita para sua tabela (`transacoes`, `contas` ou `categorias`) antes de executar a restauração e o log.
+- **Como evitar no futuro:** Todo model que utilizar `logAudit()` deve manter sua tabela definida antes de qualquer operação auditável.
 
-## 2026-09-01 - TypeError em handlers de rota com parâmetros dinâmicos sob declare(strict_types=1)
+## 2026-09-09 - PHP fora do PATH durante a validação
 
-- **Sintoma:** Erro `TypeError: AccountController::update(): Argument #1 ($id) must be of type int, string given` ao disparar ações com parâmetros de rota dinâmicos (ex: `/contas/atualizar/3`, `/contas/status/3`, `/categorias/excluir/20`).
-- **Causa:** O método `Router::dispatch()` extrai os parâmetros da URI via `preg_match()`, o que sempre produz valores do tipo `string`. Devido ao modo estrito do PHP (`declare(strict_types=1)`), a chamada via `call_user_func_array()` rejeitava passar strings para métodos declarados com `int $id`.
-- **Solução aplicada:** 
-  1. Em `Router::dispatch()`, adicionada verificação com `ctype_digit()` para fazer o casting automático de parâmetros estritamente inteiros para `(int)`.
-  2. Nos métodos de controllers que recebem IDs de rota (`update`, `toggle`, `delete`), a assinatura foi flexibilizada para `int|string $id` com sanitização interna via `(int) $id`.
-- **Como evitar no futuro:** Sempre configurar roteadores para converter parâmetros numéricos e projetar handlers de rotas com tipo composto `int|string` em projetos com tipagem estrita ativa.
+- **Sintoma:** O comando `php -l` não foi reconhecido no PowerShell.
+- **Causa:** O executável do PHP não estava disponível no `PATH` da sessão.
+- **Solução aplicada:** As validações foram executadas com o interpretador PHP configurado no ambiente local.
+- **Como evitar no futuro:** Configurar o PHP no `PATH` ou usar o executável local configurado para as validações.
+
+## 2026-09-09 - MySQL indisponível durante a homologação final
+
+- **Sintoma:** `php migrate.php --status` terminou com `SQLSTATE[HY000] [2002]`, recusando a conexão ao banco.
+- **Causa:** O serviço MySQL local não estava aceitando conexões na última validação.
+- **Solução aplicada:** O endpoint `/api/health` confirmou estado `degraded` sem expor a mensagem técnica; nenhuma alteração destrutiva foi executada.
+- **Como evitar no futuro:** Iniciar o MySQL antes de executar migrations e repetir a validação de status antes de concluir a homologação.
 
 ## 2026-09-03 - Ausência de validação de saldo suficiente na conta de origem em transferências
 
@@ -167,48 +190,18 @@ Sempre que um erro for identificado e resolvido, adicione uma nova entrada segui
   2. O Dashboard e as ações correspondentes passaram a usar o vencimento da fatura.
 - **Como evitar no futuro:** Em modelos financeiros com cartões de crédito, sempre desacoplar a data de competência/compra da data de vencimento da obrigação financeira (fatura).
 
+## 2026-09-01 - SQLSTATE[HY093]: Invalid parameter number com placeholders duplicados em PDO nativo
 
-## 2026-09-09 - Log RESTORE da lixeira sem tabela auditada
+- **Sintoma:** Erro `PDOException: SQLSTATE[HY093]: Invalid parameter number` ao executar query preparada com o mesmo placeholder `:id` utilizado mais de uma vez na cláusula `WHERE (conta_origem_id = :id OR conta_destino_id = :id)`.
+- **Causa:** Com `PDO::ATTR_EMULATE_PREPARES => false`, o driver nativo do MySQL não permite a reutilização do mesmo identificador nomeado de parâmetro mais de uma vez na mesma query preparada.
+- **Solução aplicada:** Utilizar identificadores nomeados distintos para cada parâmetro (ex: `:id_origem` e `:id_destino`) com seus respectivos `bindValue()`.
+- **Como evitar no futuro:** Sempre atribuir nomes únicos a todos os placeholders nomeados em queries com múltiplas condições comparativas.
 
-- **Sintoma:** Ao restaurar itens da lixeira, o registro `RESTORE` era criado com a coluna `tabela` vazia.
-- **Causa:** O model `Trash` não inicializava a propriedade `$tabela`; a restauração de transações nunca a definia, deixando o contrato usado por `Model::logAudit()` vazio.
-- **Solução aplicada:** O método `restore()` passou a mapear cada entidade aceita para sua tabela (`transacoes`, `contas` ou `categorias`) antes de executar a restauração e o log.
-- **Como evitar no futuro:** Todo model que utilizar `logAudit()` deve manter sua tabela definida antes de qualquer operação auditável.
+## 2026-09-01 - TypeError em handlers de rota com parâmetros dinâmicos sob declare(strict_types=1)
 
-## 2026-09-09 - PHP fora do PATH durante a validação
-
-- **Sintoma:** O comando `php -l` não foi reconhecido no PowerShell.
-- **Causa:** O executável do PHP não estava disponível no `PATH` da sessão.
-- **Solução aplicada:** As validações foram executadas com o interpretador PHP configurado no ambiente local.
-- **Como evitar no futuro:** Configurar o PHP no `PATH` ou usar o executável local configurado para as validações.
-
----
-
-## 2026-09-09 - MySQL indisponível durante a homologação final
-
-- **Sintoma:** `php migrate.php --status` terminou com `SQLSTATE[HY000] [2002]`, recusando a conexão ao banco.
-- **Causa:** O serviço MySQL local não estava aceitando conexões na última validação.
-- **Solução aplicada:** O endpoint `/api/health` confirmou estado `degraded` sem expor a mensagem técnica; nenhuma alteração destrutiva foi executada.
-- **Como evitar no futuro:** Iniciar o MySQL antes de executar migrations e repetir a validação de status antes de concluir a homologação.
-
----
-
-## 2026-10-20 - Ajustes preventivos identificados na revisão de segurança
-
-- **Sintoma:** Na auditoria preventiva de segurança, identificaram-se pontos de endurecimento em redirecionamentos pós-ação (`redirect_to`), verificação de propriedade na rota de avatar, tratamento de exceções inesperadas em alertas, proteção de fórmulas em exportação CSV, detecção de HTTPS atrás de proxy reverso e arquivos `.htaccess` internos vazios.
-- **Causa:** Algumas rotas e tratadores assumiam entradas ou exceções já filtradas na camada anterior, e arquivos `.htaccess` de subpastas haviam sido criados sem diretivas de bloqueio.
-- **Solução aplicada:**
-  1. Validação centralizada em `Controller::redirect()` para permitir apenas caminhos internos da aplicação.
-  2. Restrição de acesso em `BlobController::avatar()` ao próprio usuário autenticado ou ao perfil `dev`, somada aos cabeçalhos `Content-Security-Policy` e `X-Content-Type-Options` na entrega de mídias.
-  3. Separação entre exceções de validação de negócio (`InvalidArgumentException` e `DomainException`) e falhas técnicas inesperadas (`Throwable`), registrando detalhes apenas no log interno e exibindo o diagnóstico técnico da tela 500 para o perfil `dev` mesmo quando `APP_DEBUG=false`.
-  4. Neutralização de caracteres iniciais de fórmula na exportação CSV, comparação em tempo constante e validação de host no proxy `api/blob.js`, detecção de `HTTP_X_FORWARDED_PROTO` em `index.php`, padronização da regra de senha mínima de 8 caracteres com letras e números e preenchimento dos `.htaccess` internos.
-- **Como evitar no futuro:** Manter validação de destino em redirecionamentos dinâmicos, restringir mensagens de exceção exibidas na interface às classes de domínio e revisar controles de autorização em rotas de mídia privada.
-
----
-
-## 2026-11-09 - Erro de FOR UPDATE no lado anulável de outer join no PostgreSQL ao restaurar movimento de investimento
-
-- **Sintoma:** Ao restaurar uma movimentação de investimento pela lixeira (`/lixeira`), o sistema disparava `SQLSTATE[0A000]: Feature not supported: 7 ERROR: FOR UPDATE cannot be applied to the nullable side of an outer join`.
-- **Causa:** O método `Trash::restoreInvestmentMovement` utilizava uma query unificada contendo `LEFT JOIN contas c` com cláusula genérica `FOR UPDATE`. No PostgreSQL, não é permitido aplicar `FOR UPDATE` sem qualificação de tabelas quando há junções externas (outer join / LEFT JOIN), pois a tabela no lado opcional (nullable side) pode produzir linhas nulas que não admitem lock exclusivo.
-- **Solução aplicada:** A restauração da movimentação foi refatorada para realizar o bloqueio transacional (`FOR UPDATE`) em consultas isoladas por tabela (`investimento_movimentos`, `investimentos` e, condicionalmente, `contas`), eliminando o `LEFT JOIN` com locking e preservando a integridade atômica e concorrência tanto em PostgreSQL quanto em MySQL.
-- **Como evitar no futuro:** Nunca utilizar `FOR UPDATE` global em consultas com `LEFT JOIN` ou `RIGHT JOIN`. Para operações atômicas complexas envolvendo múltiplas entidades, bloquear cada registro individualmente em queries dedicadas com chave primária dentro da transação.
+- **Sintoma:** Erro `TypeError: AccountController::update(): Argument #1 ($id) must be of type int, string given` ao disparar ações com parâmetros de rota dinâmicos (ex: `/contas/atualizar/3`, `/contas/status/3`, `/categorias/excluir/20`).
+- **Causa:** O método `Router::dispatch()` extrai os parâmetros da URI via `preg_match()`, o que sempre produz valores do tipo `string`. Devido ao modo estrito do PHP (`declare(strict_types=1)`), a chamada via `call_user_func_array()` rejeitava passar strings para métodos declarados com `int $id`.
+- **Solução aplicada:** 
+  1. Em `Router::dispatch()`, adicionada verificação com `ctype_digit()` para fazer o casting automático de parâmetros estritamente inteiros para `(int)`.
+  2. Nos métodos de controllers que recebem IDs de rota (`update`, `toggle`, `delete`), a assinatura foi flexibilizada para `int|string $id` com sanitização interna via `(int) $id`.
+- **Como evitar no futuro:** Sempre configurar roteadores para converter parâmetros numéricos e projetar handlers de rotas com tipo composto `int|string` em projetos com tipagem estrita ativa.
