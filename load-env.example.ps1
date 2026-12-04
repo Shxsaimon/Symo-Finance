@@ -30,6 +30,11 @@ if (-not $env:APP_BASE_URL) { $env:APP_BASE_URL = 'http://localhost:8000' }
 # $env:RESEND_API_KEY       = 're_SEU_TOKEN_AQUI'
 # $env:RESEND_FROM_EMAIL    = 'Symo Finance <onboarding@resend.dev>'
 
+# --- GitHub Actions API (Gestão do Sistema / Atualizações - Fase 22) ---------
+# Token Fine-grained com permissões Contents (Read-only) e Actions (Read and write).
+# ATENÇÃO: disparar workflows a partir do localhost aciona o GitHub Actions contra a produção.
+# $env:GITHUB_ACTIONS_TOKEN = 'github_pat_SEU_TOKEN_AQUI'
+
 # Opcional: trecho do host de PRODUÇÃO do Neon para bloquear execução acidental.
 # $env:SYMO_PROD_HOST = 'ep-xxxxxxxx'
 

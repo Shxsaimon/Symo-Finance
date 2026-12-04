@@ -115,6 +115,10 @@ $appName = 'Symo';
                                 <i class="bi bi-chat-left-text-fill"></i>
                                 <span>Feedbacks Recebidos</span>
                             </a>
+                            <a href="<?= BASE_URL ?>/sistema" class="sidebar-nav-link <?= str_starts_with($currentUri, '/sistema') ? 'active' : '' ?>">
+                                <i class="bi bi-cpu-fill"></i>
+                                <span>Sistema</span>
+                            </a>
                         <?php endif; ?>
                         <a href="<?= BASE_URL ?>/configuracoes" class="sidebar-nav-link <?= str_starts_with($currentUri, '/configuracoes') ? 'active' : '' ?>">
                             <i class="bi bi-gear-fill"></i>

@@ -159,6 +159,9 @@ register_shutdown_function(function () use ($config): void {
 // 8. Checagem Global de Inatividade de Sessão (60 minutos)
 AuthHelper::checkSessionTimeout();
 
+// 8.1. Guardião de Contingência (Fase 22: Modo Atualização / Descompasso de Migrations)
+SystemGatekeeperHelper::check();
+
 // 9. Definição das Rotas da Aplicação
 
 // Rota raiz (redireciona para /dashboard se autenticado ou /login)
@@ -301,13 +304,18 @@ Router::get('/lixeira', [TrashController::class, 'index']);
 Router::post('/lixeira/restaurar', [TrashController::class, 'restore']);
 Router::post('/lixeira/expurgar', [TrashController::class, 'purge']);
 
-// Preferências pessoais; identidade visual e banco exclusivos do dev
+// Preferências pessoais; identidade visual exclusiva do dev
 Router::get('/configuracoes', [SettingsController::class, 'index']);
 Router::post('/configuracoes/salvar', [SettingsController::class, 'update']);
 Router::post('/configuracoes/upload-logo', [SettingsController::class, 'uploadLogo']);
-Router::post('/configuracoes/executar-migracoes', [SettingsController::class, 'runMigrations']);
-Router::get('/configuracoes/github-actions/status', [SettingsController::class, 'githubActionStatus']);
-Router::get('/configuracoes/github-actions/logs/{id}', [SettingsController::class, 'githubActionLog']);
+
+// FASE 22: Gestão do Sistema, Atualizações, Histórico e Diagnóstico (Exclusivo dev)
+Router::get('/sistema', [SystemController::class, 'index']);
+Router::post('/sistema/atualizar', [SystemController::class, 'authorizeUpdate']);
+Router::post('/sistema/executar-migracoes', [SystemController::class, 'runMigrations']);
+Router::get('/sistema/github-actions/status', [SystemController::class, 'githubActionStatus']);
+Router::get('/sistema/github-actions/logs/{id}', [SystemController::class, 'githubActionLog']);
+Router::post('/sistema/modo-atualizacao/desativar', [SystemController::class, 'disableMaintenance']);
 
 // Perfil Pessoal (Qualquer Usuário Autenticado)
 Router::get('/perfil', [ProfileController::class, 'index']);

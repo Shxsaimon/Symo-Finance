@@ -93,6 +93,10 @@ $isActive = function (string $path) use ($currentUri): string {
                 <i class="bi bi-chat-left-text-fill"></i>
                 <span>Feedbacks Recebidos</span>
             </a>
+            <a href="<?= BASE_URL ?>/sistema" class="sidebar-nav-link <?= $isActive('/sistema') ?>">
+                <i class="bi bi-cpu-fill"></i>
+                <span>Sistema</span>
+            </a>
             <?php endif; ?>
             <a href="<?= BASE_URL ?>/configuracoes" class="sidebar-nav-link <?= $isActive('/configuracoes') ?>">
                 <i class="bi bi-gear-fill"></i>

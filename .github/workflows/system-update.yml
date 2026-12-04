@@ -1,0 +1,122 @@
+name: Symo System Update Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: "SHA exato do commit autorizado para atualização"
+        required: true
+        type: string
+      update_id:
+        description: "ID do registro em atualizacoes_sistema"
+        required: false
+        type: string
+        default: "0"
+
+concurrency:
+  group: symo-system-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Migrations Atômicas e Deploy Vercel
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_TIMEZONE: America/Sao_Paulo
+      APP_SESSION_TTL: "3600"
+
+    steps:
+      - name: Baixar código no SHA autorizado
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_sha }}
+
+      - name: Configurar PHP 8.2 com PostgreSQL
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo, pdo_pgsql
+          coverage: none
+
+      - name: Validar pré-requisitos e segredos
+        shell: bash
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Erro: secret NEON_DATABASE_URL não configurado."
+            exit 1
+          fi
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "Erro: secret VERCEL_DEPLOY_HOOK_URL não configurado."
+            exit 1
+          fi
+          php -m | grep -E '^pdo_pgsql$'
+          php -l migrate.php
+          php -l scripts/system-update.php
+
+      - name: Conferir se a branch main corresponde ao SHA autorizado
+        shell: bash
+        run: |
+          MAIN_SHA=$(git ls-remote origin refs/heads/main | awk '{print $1}')
+          echo "SHA autorizado: ${{ inputs.target_sha }}"
+          echo "SHA atual da main: $MAIN_SHA"
+          if [ "$MAIN_SHA" != "${{ inputs.target_sha }}" ]; then
+            echo "Erro: a branch main avançou para outro commit ($MAIN_SHA). Revise e autorize novamente pelo painel /sistema."
+            exit 1
+          fi
+
+      - name: Capturar snapshot das migrations antes da execução
+        shell: bash
+        run: |
+          php scripts/system-update.php --action=snapshot-migrations > /tmp/migrations_before.txt
+
+      - name: Ativar Modo Atualização (HTTP 503) e registrar início
+        shell: bash
+        run: |
+          php scripts/system-update.php \
+            --action=start \
+            --update-id="${{ inputs.update_id }}" \
+            --target-sha="${{ inputs.target_sha }}" \
+            --run-id="${{ github.run_id }}" \
+            --ttl=900
+
+      - name: Executar migrations no Neon PostgreSQL
+        env:
+          SYSTEM_DEV_NAME: ${{ secrets.SYSTEM_DEV_NAME }}
+          SYSTEM_DEV_EMAIL: ${{ secrets.SYSTEM_DEV_EMAIL }}
+          SYSTEM_DEV_PASSWORD: ${{ secrets.SYSTEM_DEV_PASSWORD }}
+        run: php migrate.php
+
+      - name: Registrar migrations aplicadas e avançar status para implantando
+        shell: bash
+        run: |
+          php scripts/system-update.php --action=snapshot-migrations > /tmp/migrations_after.txt
+          APPLIED=$(comm -13 <(sort /tmp/migrations_before.txt) <(sort /tmp/migrations_after.txt) | paste -sd ',' -)
+          echo "Migrations aplicadas neste lote: ${APPLIED:-nenhuma}"
+          php scripts/system-update.php \
+            --action=mark-deploying \
+            --update-id="${{ inputs.update_id }}" \
+            --applied-migrations="$APPLIED"
+
+      - name: Disparar Deploy Hook na Vercel
+        shell: bash
+        run: |
+          HTTP_CODE=$(curl -sS -o /tmp/vercel_hook_resp.txt -w "%{http_code}" -X POST "$VERCEL_DEPLOY_HOOK_URL")
+          echo "Resposta HTTP do Deploy Hook: $HTTP_CODE"
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Erro ao acionar o Deploy Hook da Vercel (HTTP $HTTP_CODE)."
+            exit 1
+          fi
+          echo "Deploy disparado com sucesso! O Modo Atualização será desativado automaticamente assim que o código novo entrar no ar."
+
+      - name: Reverter Modo Atualização e registrar falha em caso de erro
+        if: failure()
+        shell: bash
+        run: |
+          php scripts/system-update.php \
+            --action=fail \
+            --update-id="${{ inputs.update_id }}" \
+            --message="Pipeline interrompido com falha no GitHub Actions (Run #${{ github.run_id }}). O deploy não foi publicado."

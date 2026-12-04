@@ -41,6 +41,14 @@ export default async function handler(request, response) {
   try {
     const { action, pathname, contentType, data, url } = request.body || {};
 
+    if (action === 'health') {
+      response.status(200).json({
+        ok: true,
+        hasToken: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      });
+      return;
+    }
+
     if (action === 'upload') {
       if (!pathname || !contentType || !data || String(pathname).includes('..')) {
         response.status(400).json({ error: 'Dados de upload incompletos.' });

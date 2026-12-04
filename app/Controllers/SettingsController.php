@@ -29,15 +29,11 @@ class SettingsController extends Controller
 
         $isDev = AuthHelper::isDev();
         $settings = $isDev ? $this->settingModel->getAll() : $this->settingModel->getUserPreferences((int) AuthHelper::id());
-        $migrationsStatus = $isDev ? $this->settingModel->checkMigrationsStatus() : [];
-        $githubExecution = $isDev ? GitHubActionsHelper::latestRun() : [];
 
         $this->render('settings/index', [
-            'title'            => 'Configurações do Sistema — Symo',
-            'settings'         => $settings,
-            'migrationsStatus' => $migrationsStatus,
-            'githubExecution'  => $githubExecution,
-            'isDev'            => $isDev,
+            'title'    => 'Configurações — Symo',
+            'settings' => $settings,
+            'isDev'    => $isDev,
         ], 'layouts/main');
     }
 
@@ -128,65 +124,5 @@ class SettingsController extends Controller
 
         FlashHelper::set('success', 'Logotipo da aplicação atualizado com sucesso.');
         $this->redirect('/configuracoes');
-    }
-
-    /**
-     * Executa migrações pendentes no banco de dados.
-     *
-     * @return void
-     */
-    public function runMigrations(): void
-    {
-        AuthHelper::requireDev();
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('/configuracoes');
-        }
-
-        if (!CsrfHelper::validateToken($_POST['csrf_token'] ?? null)) {
-            FlashHelper::set('error', 'Token de segurança expirado.');
-            $this->redirect('/configuracoes');
-        }
-
-        $action = (string) ($_POST['database_action'] ?? 'status');
-        $result = GitHubActionsHelper::dispatch($action);
-        if ($result['success']) {
-            FlashHelper::set('success', $result['message']);
-        } else {
-            FlashHelper::set('error', $result['message']);
-        }
-
-        $this->redirect('/configuracoes');
-    }
-
-    public function githubActionStatus(): void
-    {
-        AuthHelper::requireDev();
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(GitHubActionsHelper::latestRun(), JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    public function githubActionLog(int|string $id): void
-    {
-        AuthHelper::requireDev();
-        $log = GitHubActionsHelper::jobLog((int) $id);
-        header('Content-Type: application/json; charset=utf-8');
-        header('Cache-Control: private, no-store');
-
-        if ($log === null) {
-            http_response_code(404);
-            echo json_encode([
-                'success' => false,
-                'message' => 'O log ainda não está disponível ou não pôde ser baixado do GitHub.',
-            ], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-
-        echo json_encode([
-            'success' => true,
-            'log' => $log,
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        exit;
     }
 }
