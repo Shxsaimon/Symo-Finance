@@ -55,7 +55,7 @@ O **Symo Finance** é uma aplicação web completa de gestão financeira pessoal
 | **Ponto de Entrada** | `index.php` raiz | `api/index.php` (adaptador que entrega assets e chama `index.php`) |
 | **Banco de Dados** | Branch de desenvolvimento no Neon PostgreSQL | Endpoint principal no Neon PostgreSQL com SSL |
 | **Armazenamento Mídia** | Proxy Vercel Blob já implantado ou fallback `storage/uploads/` | Vercel Blob privado (`@vercel/blob`) via `api/blob.js` |
-| **Migrations** | CLI local: `php migrate.php` | GitHub Actions: workflow manual `.github/workflows/database-migrations.yml` |
+| **Migrations e Deploy** | CLI local: `php migrate.php` | Pipeline autorizado via `/sistema` (`.github/workflows/system-update.yml` ➔ migrations no Neon ➔ Deploy Hook da Vercel); auto-deploy da `main` desativado no `vercel.json` |
 | **Variáveis de Ambiente** | Script PowerShell local `load-env.ps1` (ignorado pelo Git) | Environment Variables na Vercel e Secrets no GitHub Actions |
 
 ### 2.3. Comandos principais do projeto
@@ -235,7 +235,7 @@ $pdo->exec($sql);
 
 ### 5.2. Execução de migrações
 - **Localmente:** `php migrate.php` aplica migrations pendentes; `php migrate.php --status` lista o estado atual.
-- **Produção:** Acionado manualmente via GitHub Actions no workflow `Symo Database Migrations` (`.github/workflows/database-migrations.yml`), ou disparado pelo perfil `dev` através do painel `/configuracoes`.
+- **Produção:** Atualizações de versão e migrations são acionadas exclusivamente pelo perfil `dev` no painel `/sistema` (**Autorizar e Atualizar Sistema**), que executa `.github/workflows/system-update.yml` (ativa Modo Atualização, roda `php migrate.php` no Neon e só chama o Deploy Hook da Vercel após sucesso). O workflow `.github/workflows/database-migrations.yml` permanece disponível apenas para operações auxiliares manuais (`status`, `seed`, `seed_demo`).
 - **Comando `--fresh`:** O comando `php migrate.php --fresh --confirmar` apaga todo o schema `public` do banco conectado (`DROP SCHEMA public CASCADE`). **Nunca execute este comando contra o banco de produção.**
 
 ### 5.3. Seeds de dados

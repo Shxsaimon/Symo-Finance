@@ -10,7 +10,7 @@ O documento deve permanecer rigorosamente coerente com o `docs/FSD.md` e o `docs
 
 - **Idioma obrigatório:** responder e documentar sempre em **português do Brasil**.
 - Código, variáveis, nomes de funções, comentários e mensagens de negócio devem seguir o idioma e os padrões já adotados no código. Preserve nomes técnicos e nomes físicos de tabelas existentes quando a compatibilidade exigir.
-- Não apresentar como entregue um recurso descrito no FSD como roadmap (atualmente, as Fases 21 e 22 são itens de roadmap planejados e ainda não implementados).
+- Não apresentar como entregue um recurso descrito no FSD como roadmap (atualmente, apenas a Fase 21 é um item de roadmap planejado e ainda não implementado).
 
 ---
 
@@ -226,8 +226,8 @@ Trate `docs/FSD.md`, `docs/PLANO.md`, `docs/STATUS.md` e `docs/ERROS.md` como do
 
 ## 11. Banco de Dados e Migrations
 
-- Tabelas atuais: `usuarios`, `contas`, `categorias`, `meios_pagamento`, `meios_pagamento_usuario`, `transacoes`, `transferencias`, `cartoes_credito`, `faturas_cartao`, `auditoria_logs`, `seguranca_logs`, `erros_logs`, `configuracoes`, `migracoes`, `sessoes`, `configuracoes_usuario`, `feedback`, `investimentos`, `investimento_movimentos`, `tokens_verificacao`, `compartilhamentos` e `compartilhamento_periodos`.
-- Migrations 013 a 016 introduzem `dev`, `google_id`, senha anulável para OAuth, `usuario_id` nas entidades financeiras, preferências por usuário e feedback. A migration 018 globaliza o catálogo de meios de pagamento e cria disponibilidade individual; a 019 adiciona a preferência de exibição da conta; as migrations 020 e 021 criam e expandem as tabelas da aba Investimentos com soft delete; a 022 cria `tokens_verificacao` e `email_verificado_em`; a 023 remove definitivamente o perfil legado `operador`; a 024 renomeia `contas.incluir_saldo_atual` para `contas.exibir_dashboard`, adiciona `investimentos.exibir_dashboard` e cria as tabelas `compartilhamentos` e `compartilhamento_periodos` para o compartilhamento multi-período de contas bancárias e investimentos.
+- Tabelas atuais: `usuarios`, `contas`, `categorias`, `meios_pagamento`, `meios_pagamento_usuario`, `transacoes`, `transferencias`, `cartoes_credito`, `faturas_cartao`, `auditoria_logs`, `seguranca_logs`, `erros_logs`, `configuracoes`, `migracoes`, `sessoes`, `configuracoes_usuario`, `feedback`, `investimentos`, `investimento_movimentos`, `tokens_verificacao`, `compartilhamentos`, `compartilhamento_periodos` e `atualizacoes_sistema`.
+- Migrations 013 a 016 introduzem `dev`, `google_id`, senha anulável para OAuth, `usuario_id` nas entidades financeiras, preferências por usuário e feedback. A migration 018 globaliza o catálogo de meios de pagamento e cria disponibilidade individual; a 019 adiciona a preferência de exibição da conta; as migrations 020 e 021 criam e expandem as tabelas da aba Investimentos com soft delete; a 022 cria `tokens_verificacao` e `email_verificado_em`; a 023 remove definitivamente o perfil legado `operador`; a 024 renomeia `contas.incluir_saldo_atual` para `contas.exibir_dashboard`, adiciona `investimentos.exibir_dashboard` e cria as tabelas `compartilhamentos` e `compartilhamento_periodos` para o compartilhamento multi-período de contas bancárias e investimentos; a 025 cria a tabela `atualizacoes_sistema` para o histórico consolidado de releases e pipeline seguro da tela `/sistema` (Fase 22).
 - PostgreSQL é o banco oficial. Ao escrever SQL compatível, verificar diferenças de `NOW()`, `CURRENT_DATE`, `EXTRACT`, tipos identity, `RETURNING`, `INTERVAL`, `ENUM/CHECK`, quoting e `lastInsertId()`.
 - A classe `SymoPostgresConnection` normaliza somente compatibilidades conhecidas; não usar essa normalização como justificativa para escrever SQL ambíguo.
 - Migrations destrutivas ou que assumam tabelas vazias devem documentar essa condição e exigir fluxo `fresh` autorizado.

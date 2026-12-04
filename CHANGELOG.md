@@ -17,6 +17,27 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.6.0] — 2026-12-04 — Gestão do Sistema (`/sistema`), Histórico de Atualizações, Diagnóstico de Ambiente e Pipeline Seguro de Migrations (Fase 22)
+
+### Adicionado
+- **Migration 025 (`025_criar_tabela_atualizacoes_sistema.php`):** Cria a tabela `atualizacoes_sistema` (compatível com PostgreSQL e MySQL legado) para registro consolidado de releases, armazenando versão anterior/alvo, SHA anterior/alvo, status (`solicitada`, `migrando`, `implantando`, `concluida`, `falhou`), commits e migrations do lote em JSON, autor da autorização, ID da execução no GitHub Actions e timestamps.
+- **Módulo de Gestão do Sistema (`/sistema`, exclusivo `dev`):**
+  - Novos `SystemController`, `SystemUpdate` e view dedicada `app/Views/system/index.php` com item **Sistema** na barra lateral (desktop e mobile) protegido por `AuthHelper::requireDev()`.
+  - **Aba Atualizações e Migrations:** Exibe versão em execução (`CHANGELOG.md`), SHA ativo (`VERCEL_GIT_COMMIT_SHA`), comparativo com a branch `main` via API do GitHub (commits pendentes com versão correspondente no `CHANGELOG.md` em paralelo via `curl_multi`), indicador de migrations pendentes na `main`, botão **"Autorizar e Atualizar Sistema"** e painel de logs do GitHub Actions.
+  - **Aba Histórico de Atualizações:** Lista o histórico consolidado de releases da tabela `atualizacoes_sistema` com data/hora, versões, SHA alvo, status, autor, contagem de commits/migrations e eventuais mensagens de falha.
+  - **Aba Diagnóstico e Ambiente (`SystemDiagnosticsHelper`):** Testes ativos de conectividade e saúde do PostgreSQL/Neon (`SELECT 1`, latência em ms e SSL), proxy autenticado do Vercel Blob (nova ação `health` em `api/blob.js`), API do GitHub e Runtime PHP (versão, SAPI, timezone, limites e extensões essenciais), sem expor segredos ou tokens.
+- **Pipeline Seguro de Atualização (`.github/workflows/system-update.yml` e `scripts/system-update.php`):**
+  - Workflow exclusivo acionado apenas por autorização do `dev` em `/sistema`, com controle de concorrência (`concurrency`), checkout no SHA exato autorizado, validação de integridade da `main`, ativação do Modo Atualização, execução atômica de `php migrate.php` no Neon e disparo do Deploy Hook da Vercel (`VERCEL_DEPLOY_HOOK_URL`) somente após 100% de sucesso. Em caso de falha, aborta o deploy, desativa o Modo Atualização e registra o erro.
+- **Guardião de Contingência e Modo Atualização (`SystemGatekeeperHelper`, `app/Views/errors/503.php`):**
+  - Verificação no bootstrap (`index.php`): durante o Modo Atualização ou quando o código contiver migrations à frente do banco, usuários comuns recebem página amigável HTTP 503 (*"O Symo está sendo atualizado. Voltamos em alguns instantes."*, com `Retry-After`), enquanto o perfil `dev` mantém acesso livre e botão de desativação manual de emergência.
+  - Na primeira requisição do código novo (SHA alvo em produção), o Modo Atualização é encerrado automaticamente e a atualização é marcada como `concluida`.
+
+### Modificado
+- **Desativação do auto-deploy na `main` (`vercel.json`):** Adicionado `git.deploymentEnabled.main = false` para impedir publicações automáticas em push direto na `main`; o deploy de produção passa a ocorrer exclusivamente via Deploy Hook autorizado pelo pipeline seguro.
+- **Separação de `/configuracoes` e `/sistema` (`SettingsController`, `settings/index.php`):** Os controles e logs de migrations e GitHub Actions foram transferidos para `/sistema`, deixando `/configuracoes` dedicada às preferências de formatação, paginação e identidade visual, com layout ajustado para largura total (`col-12`).
+
+---
+
 ## [2.5.0] — 2026-11-23 — Compartilhamento de Contas Bancárias e Investimentos, Notificações de Convites e Controle de Exibição no Dashboard (Fase 18)
 
 ### Adicionado

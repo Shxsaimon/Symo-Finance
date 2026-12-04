@@ -455,7 +455,7 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
 ---
 
 ### Fase 22 — Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations
-- **Estado:** Planejada (Roadmap).
+- **Estado:** Concluída (`v2.6.0`).
 - **Objetivo:** Estabelecer um ciclo de atualização seguro e controlado internamente pelo perfil `dev`, integrando autorização de commits da branch `main`, aplicação atômica de migrations no banco antes do deploy na Vercel, histórico detalhado de releases e contingência em tempo de execução para prevenir indisponibilidade por descompasso de schema.
 - **Regras já alinhadas:**
   - **Fluxo de Deploy e Git:**
@@ -487,13 +487,13 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
       - Usuários comuns: redirecionamento para página amigável HTTP 503 ("O Symo está sendo atualizado. Voltamos em alguns instantes."), prevenindo erros 500 ou quebras de tela;
       - Usuário `dev`: acesso mantido ou tela de contingência para execução emergencial direta das migrations pendentes.
 - **Checklist de implementação:**
-  - [ ] Desativar o auto-deploy de produção na `main` na Vercel e configurar o Deploy Hook como segredo do repositório.
-  - [ ] Criar workflow dedicado no GitHub Actions (`system-update.yml`) orquestrando: migrations no Neon ➔ validação de sucesso ➔ chamada do Deploy Hook da Vercel.
-  - [ ] Criar controller, rota `/sistema`, view dedicada e navegação administrativa exclusiva para o perfil `dev`.
-  - [ ] Migrar controles e visualizador de logs de migrations de `/configuracoes` para `/sistema`.
-  - [ ] Implementar integração com a API do GitHub para buscar commits pendentes na `main` e parsear a versão associada no `CHANGELOG.md`.
-  - [ ] Criar tabela/modelo para registrar o histórico consolidado de atualizações (versão, commits, migrations, data e autor).
-  - [ ] Desenvolver a aba de Diagnóstico e Ambiente com testes de conectividade ativa do Neon, Blob, GitHub API e PHP.
-  - [ ] Implementar o guardião de contingência no `index.php` com tela amigável 503 para usuários comuns quando houver descompasso de migrations.
-  - [ ] Testar o ciclo completo de ponta a ponta: commit na `main` ➔ detecção na tela `/sistema` ➔ autorização ➔ migration atômica ➔ deploy na Vercel ➔ registro no histórico.
+  - [x] Desativar o auto-deploy de produção na `main` na Vercel (`vercel.json` com `git.deploymentEnabled.main = false`) e configurar o Deploy Hook como segredo do repositório (`VERCEL_DEPLOY_HOOK_URL`).
+  - [x] Criar workflow dedicado no GitHub Actions (`system-update.yml`) orquestrando: Modo Atualização ➔ migrations no Neon ➔ validação de sucesso ➔ chamada do Deploy Hook da Vercel.
+  - [x] Criar controller (`SystemController`), rota `/sistema`, view dedicada e navegação administrativa exclusiva para o perfil `dev`.
+  - [x] Migrar controles e visualizador de logs de migrations de `/configuracoes` para `/sistema`.
+  - [x] Implementar integração com a API do GitHub para buscar commits pendentes na `main` e parsear a versão associada no `CHANGELOG.md`.
+  - [x] Criar tabela/modelo (`atualizacoes_sistema` / Migration 025 / `SystemUpdate`) para registrar o histórico consolidado de atualizações (versão, commits, migrations, data e autor).
+  - [x] Desenvolver a aba de Diagnóstico e Ambiente (`SystemDiagnosticsHelper`) com testes de conectividade ativa do Neon, Blob, GitHub API e PHP.
+  - [x] Implementar o guardião de contingência (`SystemGatekeeperHelper`) no `index.php` com tela amigável 503 para usuários comuns quando houver Modo Atualização ou descompasso de migrations.
+  - [x] Preparar e validar o ciclo completo de ponta a ponta: commit na `main` ➔ detecção na tela `/sistema` ➔ autorização ➔ migration atômica ➔ deploy na Vercel ➔ conclusão automática no histórico.
 - **Critérios de aceite:** Pushes na `main` não atualizam a produção automaticamente; atualizações ocorrem somente por autorização do `dev` no Symo; o código novo nunca entra no ar antes da migration ter sido aplicada com sucesso; falhas em migrations abortam o deploy sem quebrar o sistema; usuários nunca visualizam erros de schema/SQL; a tela `/sistema` centraliza atualizações, histórico e diagnóstico do ambiente.

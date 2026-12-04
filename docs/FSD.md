@@ -971,11 +971,11 @@ A tabela `compartilhamento_periodos` registra cada janela `[aceito_em, encerrado
 
 ### 12.12. Módulo de Configurações Pessoais e do Sistema (`/configuracoes`)
 
-* **Objetivo:** Centralizar as preferências pessoais de exibição e os parâmetros operacionais da plataforma, mantendo o perfil do usuário na rota própria `/perfil`.
-* **Usuários:** Todos os usuários autenticados para preferências pessoais; perfil `dev` para parâmetros globais da plataforma.
+* **Objetivo:** Centralizar as preferências pessoais de exibição e os parâmetros de identidade visual, mantendo o perfil do usuário em `/perfil` e a gestão técnica de atualizações/migrations em `/sistema`.
+* **Usuários:** Todos os usuários autenticados para preferências pessoais; perfil `dev` para parâmetros globais de exibição e identidade visual.
 * **Informações e Componentes:**
   * **Preferências Pessoais (Todos os Usuários):** Símbolo da moeda usado apenas na exibição, separadores de milhar/decimal e quantidade padrão de itens por página nas listagens (`configuracoes_usuario`). Não há conversão cambial;
-  * **Configurações Globais da Plataforma (Exclusivo `dev`):** Ajuste do nome do sistema, upload do logotipo da aplicação e painel para disparar os workflows de status, migrations e seed pelo GitHub Actions. O painel pode exibir status e logs da execução, sem expor segredos ou credenciais.
+  * **Configurações Globais da Plataforma (Exclusivo `dev`):** Ajuste do nome do sistema e upload do logotipo da aplicação.
 * **Fuso horário:** Não é uma configuração editável neste módulo. O valor técnico usado pelo runtime PHP vem da variável de ambiente `APP_TIMEZONE`.
 
 ### 12.13. Módulo de Perfil do Usuário (`/perfil`)
@@ -994,6 +994,17 @@ A tabela `compartilhamento_periodos` registra cada janela `[aceito_em, encerrado
 * **Informações:** Tabela paginada em ordem cronológica decrescente com autor, data, tela de origem, tipo, mensagem, imagens, status e ações. Feedback novo recebe status `novo`; `concluido` é exibido como **Concluído**.
 * **Ações:** O `dev` pode mudar o status para `em_analise` (Em análise) ou `concluido` (Concluído) usando botões compactos lado a lado. A alteração exige CSRF e gera evento de auditoria. O texto e as imagens podem ser ampliados para leitura.
 * **Segurança:** A leitura das imagens passa por rota autenticada exclusiva do `dev`; URLs privadas e credenciais do Vercel Blob não são expostas à interface.
+
+### 12.15. Módulo de Gestão do Sistema (`/sistema`)
+
+* **Objetivo:** Centralizar o controle seguro de atualizações, execução atômica de migrations antes do deploy em produção, histórico consolidado de releases e diagnóstico do ambiente.
+* **Usuários:** Exclusivamente o perfil técnico `dev`, protegido por `AuthHelper::requireDev()` e exibido na seção Administração da navegação desktop e mobile.
+* **Fluxo de Deploy Controlado:** O auto-deploy de produção por push na branch `main` permanece desativado (`vercel.json` com `git.deploymentEnabled.main = false`). Novas versões são publicadas exclusivamente mediante autorização do `dev` no painel, acionando o workflow `.github/workflows/system-update.yml`, que ativa o Modo Atualização, aplica as migrations pendentes no PostgreSQL/Neon e, somente após 100% de sucesso, dispara o Deploy Hook da Vercel.
+* **Abas e Componentes:**
+  * **Atualizações e Migrations:** Exibe a versão atual (`CHANGELOG.md`), SHA ativo, comparativo de commits pendentes na `main` via API do GitHub (com versão associada no `CHANGELOG.md`), indicador de migrations pendentes, botão **"Autorizar e Atualizar Sistema"**, operações auxiliares de banco e modal de logs do GitHub Actions;
+  * **Histórico de Atualizações:** Consulta consolidada da tabela `atualizacoes_sistema` contendo data/hora, versão anterior/alvo, SHA alvo, status (`solicitada`, `migrando`, `implantando`, `concluida`, `falhou`), autor da autorização, commits e migrations do lote;
+  * **Diagnóstico e Ambiente:** Testes ativos de conectividade e latência para PostgreSQL/Neon (`SELECT 1` e SSL), proxy autenticado do Vercel Blob (`health`), GitHub Actions API e Runtime PHP (versão, timezone, limites e extensões essenciais), sem expor segredos ou tokens.
+* **Guardião de Contingência (HTTP 503):** No bootstrap (`index.php`), o `SystemGatekeeperHelper` verifica se o Modo Atualização está ativo ou se há migrations no código ainda não aplicadas no banco. Nesse caso, usuários comuns visualizam a página amigável HTTP 503 (*"O Symo está sendo atualizado. Voltamos em alguns instantes."*), enquanto o perfil `dev` mantém acesso livre e controle manual de emergência. Na primeira requisição do código novo (SHA alvo), o Modo Atualização é encerrado automaticamente e o registro no histórico é marcado como `concluida`.
 
 ---
 
@@ -1437,7 +1448,6 @@ Para que o sistema seja considerado homologado e pronto para entrega, os seguint
 
 1. **Compatibilidade MySQL:** Manter somente enquanto houver ambientes legados; toda nova funcionalidade deve ser testada primeiro no PostgreSQL/Neon.
 2. **Revisão Geral de UX/UI (Fase 21):** Reformulação visual e ergonômica da interface, com suporte a tema Claro/Escuro/Automático, substituição de caixas de diálogo nativas por modais próprios do Symo, sistema de Toasts flutuantes, tabelas mobile em cards empilhados, seletor de mês/ano unificado e gráficos adaptados para telas pequenas.
-3. **Gestão do Sistema e Atualizações (Fase 22):** Controle de versão e ciclo seguro de releases pelo perfil `dev` em nova tela `/sistema`, desativação do auto-deploy de produção na `main`, orquestração atômica de migrations via GitHub Actions antes de chamar o Deploy Hook da Vercel, histórico de atualizações e tela de contingência 503 no PHP.
 
 ### 27.1. Critérios Funcionais e Visuais para a Revisão de UX/UI (Fase 21)
 
@@ -1453,24 +1463,6 @@ Para que o sistema seja considerado homologado e pronto para entrega, os seguint
 6. **Formulários e Entradas:** Validação visual nos campos com destaque e mensagem descritiva logo abaixo do campo em caso de pendência ou erro; campos monetários e de datas com formatação e máscara automática em tempo real.
 7. **Listagens e Tabelas:** No desktop, tipografia mais leve e badges visuais modernos sem aparência de ERP contábil; no mobile, eliminação da rolagem horizontal em favor de cards compactos empilhados.
 8. **Dashboard e Gráficos:** Seletor de mês e ano unificado à navegação por setas e picker central já adotado em Investimentos; gráfico de evolução de 6 meses no mobile adaptado para visualização legível de 3 meses com navegação/paginação; tooltips customizados no Chart.js.
-
-### 27.2. Critérios Funcionais e Técnicos para a Gestão do Sistema e Atualizações (Fase 22)
-
-1. **Controle de Produção e Git:**
-   * O fluxo de desenvolvimento utiliza a branch única `main`, sem dependência de branches intermediárias;
-   * O deploy automático em produção por push na branch `main` fica desativado na Vercel;
-   * O deploy de produção na Vercel ocorre exclusivamente por Deploy Hook chamado pelo GitHub Actions após confirmação de sucesso na execução das migrations.
-2. **Módulo de Sistema (`/sistema`):**
-   * Rota dedicada e restrita exclusivamente ao perfil `dev` (`requireDev()`), integrada ao menu administrativo;
-   * As funcionalidades de disparo de migrations e visualização de logs do GitHub Actions são transferidas de `/configuracoes` para `/sistema`, restabelecendo `/configuracoes` como área de preferências do usuário;
-   * Painel unificado apresentando a versão atual, status do sistema, comparativo de commits pendentes na branch `main` com metadados (autor, data/hora, mensagem e versão derivada do `CHANGELOG.md`), além do indicador de migrations pendentes;
-   * Ação única de atualização ("Autorizar e Atualizar Sistema"), acionando workflow no GitHub Actions que executa atomicamente as migrations no PostgreSQL (Neon) e, apenas se bem-sucedidas, dispara o Deploy Hook da Vercel;
-   * Histórico consolidado de atualizações do sistema registrando versão alcançada, autor da autorização, data/hora, lista de commits e migrations executadas;
-   * Aba de Diagnóstico e Ambiente com testes de conectividade ativa do Neon (`SELECT 1` e latência), Vercel Blob, GitHub Actions API e ambiente PHP (versão, timezone, limites e extensões vitais).
-3. **Proteção em Tempo de Execução (Gatekeeper / Modo Manutenção):**
-   * O bootstrap da aplicação (`index.php`) valida se o conjunto de migrations do código é compatível com o schema do banco;
-   * Caso o código esteja à frente do banco, usuários comuns recebem página amigável HTTP 503 ("O Symo está sendo atualizado. Voltamos em alguns instantes."), impedindo erros fatais de SQL;
-   * O usuário `dev` mantém acesso ou recebe painel de contingência para execução direta das migrations.
 
 ---
 

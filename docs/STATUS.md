@@ -8,13 +8,13 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 
 ## 1. Informações Gerais
 
-- **Data da Última Atualização:** 23/11/2026
-- **Fase Prioritária Atual:** Fase 18 (Compartilhamento de Contas Bancárias e Investimentos) concluída (`v2.5.0`). Próximo foco nos épicos planejados de roadmap: Fase 21 (Revisão Geral de UX/UI) e Fase 22 (Gestão do Sistema e Atualizações).
+- **Data da Última Atualização:** 04/12/2026
+- **Fase Prioritária Atual:** Fase 22 (Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations) concluída (`v2.6.0`). Próximo foco no épico planejado de roadmap: Fase 21 (Revisão Geral de UX/UI, aguardando nova identidade visual).
 - **Histórico de Melhorias Contínuas:** Todas as melhorias visuais, novos campos pontuais, refinamentos de regras e correções de bugs que não constituem uma nova fase estrutural são registrados cronologicamente no [CHANGELOG.md](../CHANGELOG.md) sob o versionamento SemVer.
 - **Preparação do Repositório:** Revisão de `.gitignore`, criação de `.vercelignore`, adição de `LICENSE` sob GPL-3.0, atualização do `README.md` com badges e destaques de engenharia, reescrita do protótipo estático `docs/code.html` fiel ao layout real, estruturação de `docs/screenshots/` e higienização de `.gitkeep` e fontes duplicadas.
 - **Documentação de Manutenção:** Criados `docs/MANUTENCAO.md` (guia técnico para devs e IA), `docs/COMO-PEDIR-MUDANCAS.md` (guia para usuários leigos interagirem com IAs) e `CHANGELOG.md` (histórico cronológico no padrão Keep a Changelog). Arquivo `AGENTS.md` atualizado para Modo Manutenção com protocolo estrito de trabalho antes e depois de alterações.
 - **Revisão Técnica do FSD:** Escopo de Configurações e Perfil alinhado: preferências e operação do sistema ficam em `/configuracoes`; perfil permanece em `/perfil`, dentro da seção Administração e logo abaixo de Configurações, com edição própria de e-mail sem verificação.
-- **Próximo Passo Recomendado:** Fases planejadas de roadmap: Fase 21 (Revisão Geral de UX/UI e Design Tokens) e Fase 22 (Gestão do Sistema e Pipeline Seguro de Migrations).
+- **Próximo Passo Recomendado:** Fase planejada de roadmap: Fase 21 (Revisão Geral de UX/UI e Design Tokens) após definição da nova identidade visual.
 - **Iniciativa Multiusuário:** O Symo deixa de ser single-tenant colaborativo e passa a isolar dados por usuário (autocadastro aberto + login social via Google). Alinhamento de regras de negócio concluído; plano técnico em 6 etapas incrementais em execução.
 - **Ambiente local de testes:** `load-env.ps1` (ignorado pelo Git, modelo em `load-env.example.ps1`) centraliza as variáveis e sobe o PHP embutido com `-Run`, usando uma branch do Neon e o proxy Blob já implantado, sem XAMPP. O `index.php` serve `public/` no servidor embutido (`cli-server`) para que CSS/JS carreguem localmente.
 - **Deploy Vercel:** Configuração inicial adicionada em `vercel.json` usando o runtime comunitário `vercel-php`, com adaptador em `api/index.php`; persistência externa de banco, sessões, uploads e logs ainda deve ser configurada antes da produção.
@@ -65,7 +65,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 | **Fase 19** | Investimentos | Concluída |
 | **Fase 20** | Perfil do usuário e acesso pela navegação | Concluída |
 | **Fase 21** | Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend | Planejada (Roadmap) |
-| **Fase 22** | Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations | Planejada (Roadmap) |
+| **Fase 22** | Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations | Concluída |
 
 ---
 
@@ -322,13 +322,13 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 - **Estado:** Planejada (Roadmap); escopo e diretrizes alinhados integralmente.
 
 ### Fase 22 — Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations
-- [ ] Desativar o auto-deploy de produção na `main` na Vercel e configurar o Deploy Hook como segredo do repositório.
-- [ ] Criar workflow dedicado no GitHub Actions (`system-update.yml`) orquestrando: migrations no Neon ➔ validação de sucesso ➔ chamada do Deploy Hook da Vercel.
-- [ ] Criar controller, rota `/sistema`, view dedicada e navegação administrativa exclusiva para o perfil `dev`.
-- [ ] Migrar controles e visualizador de logs de migrations de `/configuracoes` para `/sistema`.
-- [ ] Implementar integração com a API do GitHub para buscar commits pendentes na `main` e parsear a versão associada no `CHANGELOG.md`.
-- [ ] Criar tabela/modelo para registrar o histórico consolidado de atualizações (versão, commits, migrations, data e autor).
-- [ ] Desenvolver a aba de Diagnóstico e Ambiente com testes de conectividade ativa do Neon, Blob, GitHub API e PHP.
-- [ ] Implementar o guardião de contingência no `index.php` com tela amigável 503 para usuários comuns quando houver descompasso de migrations.
-- [ ] Testar o ciclo completo de ponta a ponta: commit na `main` ➔ detecção na tela `/sistema` ➔ autorização ➔ migration atômica ➔ deploy na Vercel ➔ registro no histórico.
-- **Estado:** Planejada (Roadmap); escopo e diretrizes alinhados integralmente.
+- [x] Desativar o auto-deploy de produção na `main` na Vercel (`vercel.json` com `git.deploymentEnabled.main = false`) e configurar o Deploy Hook como segredo do repositório (`VERCEL_DEPLOY_HOOK_URL`).
+- [x] Criar workflow dedicado no GitHub Actions (`system-update.yml`) orquestrando: Modo Atualização ➔ migrations no Neon ➔ validação de sucesso ➔ chamada do Deploy Hook da Vercel.
+- [x] Criar controller (`SystemController`), rota `/sistema`, view dedicada e navegação administrativa exclusiva para o perfil `dev`.
+- [x] Migrar controles e visualizador de logs de migrations de `/configuracoes` para `/sistema`.
+- [x] Implementar integração com a API do GitHub para buscar commits pendentes na `main` e parsear a versão associada no `CHANGELOG.md`.
+- [x] Criar tabela/modelo (`atualizacoes_sistema` / Migration 025 / `SystemUpdate`) para registrar o histórico consolidado de atualizações (versão, commits, migrations, data e autor).
+- [x] Desenvolver a aba de Diagnóstico e Ambiente (`SystemDiagnosticsHelper`) com testes de conectividade ativa do Neon, Blob (`api/blob.js` ação `health`), GitHub API e PHP.
+- [x] Implementar o guardião de contingência (`SystemGatekeeperHelper`) no `index.php` com tela amigável 503 para usuários comuns quando houver Modo Atualização ou descompasso de migrations.
+- [x] Preparar e validar o ciclo completo de ponta a ponta: commit na `main` ➔ detecção na tela `/sistema` ➔ autorização ➔ migration atômica ➔ deploy na Vercel ➔ conclusão automática no histórico.
+- **Estado:** Concluída (`v2.6.0`).
