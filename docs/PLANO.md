@@ -436,20 +436,26 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
     - Personalizar tooltips e curvas do Chart.js com as cores da marca e contraste adaptado ao tema claro/escuro.
   - **Metodologia de Execução:**
     - A revisão será executada de forma minuciosa **tela a tela**, validando e adaptando cada módulo do sistema (Dashboard, Lançamentos, Contas, Categorias, Cartões/Faturas, Transferências, Investimentos, Relatórios, Lixeira, Configurações/Perfil).
-- **Checklist de implementação:**
-  - [ ] Implementar suporte a tema Claro, Escuro e Automático com seletor no menu do usuário e em `/configuracoes`.
-  - [ ] Padronizar cores de botões e ações de tabela (excluir, editar, visualizar) em todas as views.
-  - [ ] Integrar novo logotipo e identidade visual do Figma e remover configurações corporativas legadas.
-  - [ ] Implementar recolhimento/colapso da sidebar no desktop e limpar títulos internos das telas.
-  - [ ] Criar utilitário global de modais de confirmação customizados do Symo e substituir todos os `confirm()`.
-  - [ ] Implementar contêiner de Toasts flutuantes com integração ao `FlashHelper` e auto-dismiss.
-  - [ ] Implementar proteção anti-duplo clique e spinners de loading nos botões de submissão de formulários.
-  - [ ] Revisar e implementar empty states ilustrados com CTAs diretos em todas as listagens.
-  - [ ] Implementar validação visual com mensagens sob os campos e máscaras monetárias/datas fluidas.
-  - [ ] Redesenhar tabelas desktop com estilo moderno e implementar visualização em cards empilhados no mobile.
-  - [ ] Padronizar o seletor de Mês/Ano do Dashboard com setas e picker central.
-  - [ ] Adaptar o gráfico de evolução financeira de 6 meses para visualização em 3 meses paginados no mobile.
-  - [ ] Executar revisão e refinamento tela a tela em todo o sistema.
+- **Ordem de Execução (6 Etapas Incrementais):**
+  - **Etapa 21.1 — Novo Ícone, Logotipo e Limpeza de Legado:**
+    - [ ] Integrar novo logotipo e ícone do Symo (com suporte a fundo claro e escuro), atualizar `docs/DESIGN.md`, remover configurações corporativas legadas (ex.: "Nome da Empresa") e limpar o sufixo `" — Symo"` dos títulos internos das telas.
+  - **Etapa 21.2 — Fundação de Temas (Claro, Escuro e Automático):**
+    - [ ] Implementar suporte a tema Claro, Escuro e Automático com seletor no menu do usuário e em `/configuracoes` (persistido em `configuracoes_usuario`), mantendo a paleta principal da marca.
+  - **Etapa 21.3 — Layout Mestre e Navegação:**
+    - [ ] Implementar recolhimento/colapso da sidebar no desktop (modo ícones com preferência salva) e harmonizar cabeçalho/offcanvas nos dois temas.
+  - **Etapa 21.4 — Componentes Globais de Feedback e Ações:**
+    - [ ] Criar utilitário global de modais de confirmação customizados do Symo e substituir todos os `confirm()`.
+    - [ ] Implementar contêiner de Toasts flutuantes com integração ao `FlashHelper` e auto-dismiss.
+    - [ ] Implementar proteção anti-duplo clique e spinners de loading nos botões de submissão de formulários.
+    - [ ] Padronizar cores de botões e ações de tabela (excluir, editar, visualizar) em todas as views.
+  - **Etapa 21.5 — Formulários, Tabelas Modernas, Mobile e Empty States:**
+    - [ ] Implementar validação visual com mensagens sob os campos e máscaras monetárias/datas fluidas.
+    - [ ] Redesenhar tabelas desktop com estilo moderno e implementar visualização em cards empilhados no mobile.
+    - [ ] Revisar e implementar empty states ilustrados com CTAs diretos em todas as listagens.
+  - **Etapa 21.6 — Dashboard, Gráficos e Revisão Tela a Tela:**
+    - [ ] Padronizar o seletor de Mês/Ano do Dashboard com setas e picker central.
+    - [ ] Adaptar o gráfico de evolução financeira de 6 meses para visualização em 3 meses paginados no mobile e harmonizar tooltips/cores do Chart.js nos dois temas.
+    - [ ] Executar revisão e refinamento tela a tela em todo o sistema.
 - **Critérios de aceite:** 100% das telas harmonizadas; nenhum `confirm()` nativo em uso; alternância de tema fluida; mobile sem rolagem horizontal em tabelas; gráficos legíveis em telas pequenas; formulários com validação clara e proteção contra duplo clique.
 
 ---
