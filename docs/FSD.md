@@ -373,7 +373,7 @@ Os seguintes itens estão expressamente confirmados como **fora de escopo** dest
 5. **Integração Direta com APIs Bancárias (Open Finance):** Não haverá sincronização automática de saldos ou extratos bancários via webhooks ou APIs.
 6. **Emissão de Boletos, Cobranças ou Gateways de Pagamento:** Não haverá emissão de cobranças, links de pagamento, integração com Stripe, Asaas, Mercado Pago ou geração de boletos.
 7. **Conversão Multi-Moeda em Tempo Real:** A preferência de moeda/símbolo altera somente a exibição dos valores; não há conversão cambial nem moeda armazenada por lançamento.
-8. **Compartilhamento amplo de todo o perfil financeiro:** O estado atual é individual por usuário. A futura colaboração será restrita a contas financeiras selecionadas, por convite e permissão; não haverá compartilhamento automático de todas as entidades.
+8. **Compartilhamento amplo de todo o perfil financeiro:** O perfil financeiro permanece individual por padrão. A colaboração é estritamente seletiva por conta bancária ou posição de investimento, mediante convite e nível de permissão (`visualizar`, `proprios` ou `total`); não há compartilhamento automático de todas as entidades.
 9. **Exportação Nativa em PDF com Layout Gráfico:** Não haverá gerador interno de relatórios em formato PDF (apenas exportação em formato tabular CSV).
 10. **Envio Ativo de Notificações por E-mail (Lembretes de Vencimento):** Não haverá rotinas agendadas (Cron Jobs) para disparo de e-mails diários de contas a vencer.
 
@@ -551,7 +551,7 @@ Os seguintes itens estão expressamente confirmados como **fora de escopo** dest
 * `id`: INT UNSIGNED AUTO_INCREMENT PRIMARY KEY
 * `nome`: VARCHAR(120) NOT NULL
 * `email`: VARCHAR(150) NOT NULL UNIQUE
-* `senha`: VARCHAR(255) NULL, permitindo futura conta exclusivamente OAuth
+* `senha`: VARCHAR(255) NULL, permitindo conta exclusivamente OAuth (Google)
 * `google_id`: VARCHAR(255) UNIQUE NULL
 * `perfil`: CHECK em `admin` ou `dev`; autocadastro cria `admin`
 * `status`: ENUM('ativo', 'inativo') NOT NULL DEFAULT 'ativo'
@@ -923,7 +923,7 @@ A tabela `compartilhamento_periodos` registra cada janela `[aceito_em, encerrado
 ### 12.4. Módulo de Contas Bancárias (`/contas`)
 
 * **Objetivo:** Gestão de instituições financeiras, caixas e saldos.
-* **Usuários:** Proprietário da conta; compartilhamento de conta ainda não está implementado.
+* **Usuários:** Proprietário da conta e participantes ativos com compartilhamento concedido (`visualizar`, `proprios` ou `total`).
 * **Informações:** Cards de Saldo Atual e de Investimentos com textos explicativos sobre o valor exibido, seguidos da relação de contas com tipo, saldo individual e badge de status. O Saldo Atual exclui contas de investimento e contas desmarcadas; o card de Investimentos exibe o total investido (posições ativas da aba Investimentos mais contas legadas do tipo `investimento`). Novas contas não podem ser do tipo `investimento`; contas com posições ou movimentos de investimento vinculados não podem ser excluídas. Modal de criação e edição com seletor de cor personalizada.
 
 ### 12.5. Módulo de Cartões de Crédito e Faturas (`/cartoes`)
@@ -1012,7 +1012,7 @@ A tabela `compartilhamento_periodos` registra cada janela `[aceito_em, encerrado
 
 ### 13.1. Fluxo de Lançamento de Despesa Parcelada
 
-1. **Perfil:** Usuário autorizado no próprio escopo; regras futuras de conta compartilhada deverão validar a permissão de lançamento.
+1. **Perfil:** Usuário autorizado no próprio escopo ou participante ativo de conta bancária compartilhada com permissão de lançamento (`proprios` ou `total`). Compras no cartão de crédito permanecem restritas às contas e cartões próprios.
 2. **Pré-condições:** Estar autenticado; existirem categorias de despesa e contas/cartões cadastrados e ativos.
 3. **Passo a Passo:**
 * O utilizador clica em "+ Nova Despesa" no Dashboard ou na tela de Transações;
@@ -1095,7 +1095,7 @@ A tabela `compartilhamento_periodos` registra cada janela `[aceito_em, encerrado
 3. **Regra de Parcelamento:** O somatório de todas as $N$ parcelas geradas deve ser matematicamente idêntico ao valor total informado no formulário. Quaisquer frações residuais de centavos geradas pela divisão devem ser somadas à primeira parcela. Cada parcela avança um mês a partir da data ancorada, usando o último dia quando o mês não possuir o dia original.
 4. **Exclusão de Contas e Categorias com Histórico:** Não é permitida a exclusão física (*Hard Delete*) de contas bancárias ou categorias que possuam transações financeiras vinculadas. O sistema aplica inativação ou exclusão lógica, preservando a integridade dos relatórios históricos.
 5. **Transferência entre Mesma Conta:** É terminantemente proibido selecionar a mesma conta como Origem e Destino em uma transferência.
-6. **Isolamento de Dados:** Conta, categoria, meio de pagamento e cartão usados em um lançamento precisam pertencer ao usuário autenticado. A futura conta compartilhada deverá substituir essa regra por uma checagem explícita de participação e permissão.
+6. **Isolamento de Dados e Compartilhamento:** Conta, categoria, meio de pagamento e cartão usados em um lançamento precisam pertencer ao usuário autenticado ou, no caso de conta bancária compartilhada, passar por validação explícita de participação ativa e nível de permissão (`proprios` ou `total`), utilizando as categorias ativas do proprietário da conta. Transferências e cartões de crédito permanecem estritamente restritos às contas próprias.
 
 ---
 
@@ -1317,7 +1317,7 @@ return [
 
 * O núcleo financeiro é autocontido e não possui Open Finance, gateways de pagamento ou importação bancária.
 * A operação usa integrações de infraestrutura: Vercel Blob privado, API GitHub Actions para migrations e Neon PostgreSQL.
-* OAuth Google é uma integração planejada; as variáveis e colunas foram preparadas, mas não existem rotas ou fluxo OAuth ativos.
+* **Autenticação Social e E-mails Transacionais:** OAuth 2.0 com Google (`/auth/google` e `/auth/google/callback`) para login, vínculo de conta existente e autocadastro, além da API REST do Resend para verificação de e-mail por código de 6 dígitos, redefinição de senha e avisos informativos de convites de compartilhamento.
 
 ---
 
@@ -1335,7 +1335,7 @@ return [
 * `X-Content-Type-Options: nosniff`
 * `X-XSS-Protection: 1; mode=block`
 * `Referrer-Policy: strict-origin-when-cross-origin`
-7. **Isolamento e IDOR:** Models e controllers devem validar `usuario_id` e propriedade de entidades relacionadas antes de leitura, alteração ou exclusão. A futura participação em conta deverá passar por validação de permissão no servidor.
+7. **Isolamento e IDOR:** Models e controllers devem validar `usuario_id` e propriedade de entidades relacionadas antes de leitura, alteração ou exclusão. Recursos compartilhados passam por validação explícita de participação ativa, nível de permissão (`visualizar`, `proprios` ou `total`) e janela temporal (`compartilhamento_periodos`) no servidor.
 8. **Segredos Serverless:** `BLOB_READ_WRITE_TOKEN`, `BLOB_PROXY_SECRET`, credenciais do Neon e `GITHUB_ACTIONS_TOKEN` ficam apenas no ambiente de execução ou Secrets do GitHub.
 
 
