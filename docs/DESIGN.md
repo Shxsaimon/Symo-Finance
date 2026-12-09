@@ -112,9 +112,17 @@ spacing:
 ---
 
 ## Brand & Style
-The design system is engineered for high-stakes financial administration, where clarity, precision, and trust are paramount. The brand personality has evolved to be more tech-forward and sophisticated, utilizing a vibrant violet primary tone to signify modern innovation while removing visual friction to allow users to focus on complex data sets.
+O design system do **Symo** foi projetado para gestão financeira pessoal e compartilhada, equilibrando clareza, confiança e uma estética acolhedora e fluida. A personalidade da marca combina a energia moderna do **Electric Violet (`#6F02FF`)** com curvas macias, contrastes limpos e zero fricção visual.
 
-The aesthetic follows a **Modern Corporate** style with a focus on functional minimalism. It utilizes high-contrast navigation areas to provide clear structural anchoring, while the primary workspace remains light and expansive. The emotional response should be one of calm control and professional reliability.
+### Identidade Visual, Logotipo e Ícone (Seda Entrelaçada)
+- **Conceito do Símbolo:** Monograma **S** formado por duas ondas contínuas e entrelaçadas com curvas circulares concêntricas e margem interna rigorosamente uniforme, onde a fita superior (`#6F02FF` ➔ `#793CFE`) sobrepõe suavemente a fita inferior (`#A78BFA` ➔ `#6F02FF`). Representa equilíbrio financeiro, fluxo contínuo e colaboração compartilhada.
+- **Wordmark:** `Symo` em curvas vetoriais derivadas de Inter Bold, sem subtítulos corporativos.
+- **Arquivos Oficiais (`public/img/`):**
+  - `logo.svg`: Logotipo horizontal para fundos claros (símbolo gradiente + wordmark `#18181B`). Usado em autenticação (`/login`, `/registrar`) e páginas institucionais/503.
+  - `logo-dark.svg`: Logotipo horizontal para fundos escuros (símbolo gradiente idêntico + wordmark `#FAFAFA`).
+  - `logo-white.svg`: Logotipo horizontal monocromático branco (`#FAFAFA`). Usado na sidebar desktop e offcanvas mobile sobre o gradiente roxo.
+  - `favicon.svg`: Ícone de aplicativo em formato squircle (`rx="18"`) com fundo gradiente `#6F02FF` ➔ `#793CFE` e símbolo branco centralizado.
+  - `icon.svg` / `icon-white.svg`: Símbolo isolado colorido e monocromático branco para usos reduzidos e sidebar recolhida.
 
 ## Colors
 This design system utilizes a structured palette to denote hierarchy and functional meaning. The neutral palette has been adjusted to a more balanced grey to enhance universal legibility and interface neutrality.

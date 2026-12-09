@@ -47,7 +47,7 @@ class ReportController extends Controller
         $cartoes = $this->creditCardModel->getAllWithSummary();
 
         $this->render('reports/index', [
-            'title'           => 'Relatórios Analíticos — Symo',
+            'title'           => 'Relatórios Analíticos',
             'filters'         => $filters,
             'dadosAnaliticos' => $dadosAnaliticos,
             'resumo'          => $resumo,

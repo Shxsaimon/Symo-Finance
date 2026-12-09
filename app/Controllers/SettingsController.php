@@ -4,10 +4,10 @@ declare(strict_types=1);
 defined('APP_RUNNING') or die('Acesso direto proibido.');
 
 /**
- * Symo — Controlador de Configurações Globais (SettingsController)
+ * Symo — Controlador de Preferências Pessoais (SettingsController)
  *
- * Módulo exclusivo de Administradores. Permite parametrizar moeda, nome do sistema,
- * separadores numéricos, upload de logotipo da empresa e checagem de migrações.
+ * Permite a cada usuário autenticado parametrizar suas preferências de exibição
+ * (símbolo da moeda, separadores numéricos e paginação) em configuracoes_usuario.
  */
 class SettingsController extends Controller
 {
@@ -19,7 +19,7 @@ class SettingsController extends Controller
     }
 
     /**
-     * Exibe o painel de configurações do sistema.
+     * Exibe o painel de preferências do usuário.
      *
      * @return void
      */
@@ -27,18 +27,16 @@ class SettingsController extends Controller
     {
         AuthHelper::requireLogin();
 
-        $isDev = AuthHelper::isDev();
-        $settings = $isDev ? $this->settingModel->getAll() : $this->settingModel->getUserPreferences((int) AuthHelper::id());
+        $settings = $this->settingModel->getUserPreferences((int) AuthHelper::id());
 
         $this->render('settings/index', [
-            'title'    => 'Configurações — Symo',
+            'title'    => 'Configurações',
             'settings' => $settings,
-            'isDev'    => $isDev,
         ], 'layouts/main');
     }
 
     /**
-     * Atualiza as preferências gerais do sistema.
+     * Atualiza as preferências pessoais de exibição do usuário autenticado.
      *
      * @return void
      */
@@ -56,73 +54,19 @@ class SettingsController extends Controller
         }
 
         $currentUserId = (int) AuthHelper::id();
-        if (!AuthHelper::isDev()) {
-            $this->settingModel->updateUserPreferences([
-                'simbolo_moeda' => trim((string) ($_POST['simbolo_moeda'] ?? 'R$')),
-                'separador_decimal' => trim((string) ($_POST['separador_decimal'] ?? ',')),
-                'separador_milhar' => trim((string) ($_POST['separador_milhar'] ?? '.')),
-                'registros_por_pagina' => max(10, min(100, (int) ($_POST['registros_por_pagina'] ?? 25))),
-            ], $currentUserId);
-            FlashHelper::set('success', 'Preferências pessoais salvas com sucesso.');
-            $this->redirect('/configuracoes');
-            return;
-        }
-
-        $nomeApp = trim((string) ($_POST['nome_aplicacao'] ?? 'Symo'));
         $simboloMoeda = trim((string) ($_POST['simbolo_moeda'] ?? 'R$'));
         $separadorDecimal = trim((string) ($_POST['separador_decimal'] ?? ','));
         $separadorMilhar = trim((string) ($_POST['separador_milhar'] ?? '.'));
         $registrosPorPagina = max(10, min(100, (int) ($_POST['registros_por_pagina'] ?? 25)));
 
-        $novasConfiguracoes = [
-            'nome_aplicacao'       => !empty($nomeApp) ? $nomeApp : 'Symo',
-            'simbolo_moeda'        => !empty($simboloMoeda) ? $simboloMoeda : 'R$',
-            'separador_decimal'    => !empty($separadorDecimal) ? $separadorDecimal : ',',
-            'separador_milhar'     => !empty($separadorMilhar) ? $separadorMilhar : '.',
+        $this->settingModel->updateUserPreferences([
+            'simbolo_moeda'        => $simboloMoeda !== '' ? mb_substr($simboloMoeda, 0, 5, 'UTF-8') : 'R$',
+            'separador_decimal'    => in_array($separadorDecimal, [',', '.'], true) ? $separadorDecimal : ',',
+            'separador_milhar'     => in_array($separadorMilhar, ['.', ',', ' '], true) ? $separadorMilhar : '.',
             'registros_por_pagina' => $registrosPorPagina,
-        ];
+        ], $currentUserId);
 
-        $this->settingModel->updateBatch($novasConfiguracoes, $currentUserId);
-
-        FlashHelper::set('success', 'Configurações globais salvas com sucesso.');
-        $this->redirect('/configuracoes');
-    }
-
-    /**
-     * Realiza o upload do logotipo da aplicação.
-     *
-     * @return void
-     */
-    public function uploadLogo(): void
-    {
-        AuthHelper::requireDev();
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('/configuracoes');
-        }
-
-        if (!CsrfHelper::validateToken($_POST['csrf_token'] ?? null)) {
-            FlashHelper::set('error', 'Token de segurança expirado.');
-            $this->redirect('/configuracoes');
-        }
-
-        if (empty($_FILES['logotipo']) || ($_FILES['logotipo']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-            FlashHelper::set('error', 'Selecione um arquivo de imagem para o logotipo.');
-            $this->redirect('/configuracoes');
-        }
-
-        $logoAtual = $this->settingModel->get('logotipo_aplicacao');
-        $uploadResult = UploadHelper::uploadImage($_FILES['logotipo'], 'logos', $logoAtual ? (string)$logoAtual : null);
-
-        if (!$uploadResult['success']) {
-            FlashHelper::set('error', $uploadResult['error'] ?? 'Falha no upload do logotipo.');
-            $this->redirect('/configuracoes');
-        }
-
-        $currentUserId = (int) AuthHelper::id();
-        $this->settingModel->set('logotipo_aplicacao', $uploadResult['filename'], 'string', 'Caminho do Logotipo da Aplicação', $currentUserId);
-
-        FlashHelper::set('success', 'Logotipo da aplicação atualizado com sucesso.');
+        FlashHelper::set('success', 'Preferências salvas com sucesso.');
         $this->redirect('/configuracoes');
     }
 }

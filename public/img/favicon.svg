@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none">
-  <!-- Símbolo / Ícone do Symo (sem o texto "Symo"), usado como favicon -->
-  <rect x="2" y="4" width="36" height="36" rx="10" fill="url(#symo-grad)" />
-  <path d="M14 26C14 21.5817 17.5817 18 22 18H26C27.1046 18 28 17.1046 28 16C28 14.8954 27.1046 14 26 14H16" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
-  <path d="M26 18C26 22.4183 22.4183 26 18 26H14C12.8954 26 12 26.8954 12 28C12 29.1046 12.8954 30 14 30H24" stroke="#3BD7D7" stroke-width="3" stroke-linecap="round" />
-
-  <!-- Gradiente de Marca -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" fill="none">
   <defs>
-    <linearGradient id="symo-grad" x1="2" y1="4" x2="38" y2="40" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6F02FF" />
-      <stop offset="1" stop-color="#793CFE" />
+    <linearGradient id="symo-app-bg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6F02FF"/>
+      <stop offset="1" stop-color="#793CFE"/>
     </linearGradient>
   </defs>
+  <rect width="80" height="80" rx="18" fill="url(#symo-app-bg)"/>
+  <g transform="translate(-90.6666 -769)">
+    <path d="M134.74 799.721C144.363 799.721 152.165 806.729 152.165 815.375C152.165 824.021 144.363 831.029 134.74 831.029H114.517C111.935 831.029 109.842 828.936 109.842 826.354C109.842 823.772 111.935 821.679 114.517 821.679H134.74C139.2 821.679 142.815 818.064 142.815 813.604C142.815 809.144 139.2 805.529 134.74 805.529H124.823C123.219 805.529 121.919 804.229 121.919 802.625C121.919 801.021 123.219 799.721 124.823 799.721H134.74Z" fill="#FFFFFF"/>
+    <path d="M109.169 802.625C109.169 793.979 116.178 786.971 124.823 786.971H146.817C149.399 786.971 151.492 789.064 151.492 791.646C151.492 794.228 149.399 796.321 146.817 796.321H124.823C121.342 796.321 118.519 799.143 118.519 802.625C118.519 806.107 121.342 808.929 124.823 808.929H134.74C137.322 808.929 139.415 811.022 139.415 813.604C139.415 816.186 137.322 818.279 134.74 818.279H124.823C116.178 818.279 109.169 811.271 109.169 802.625Z" fill="#FFFFFF"/>
+  </g>
 </svg>

@@ -31,7 +31,7 @@ class ProfileController extends Controller
         $user = $this->userModel->find($userId);
 
         $this->render('users/profile', [
-            'title' => 'Meu Perfil — Symo',
+            'title' => 'Meu Perfil',
             'user'  => $user,
         ], 'layouts/main');
     }

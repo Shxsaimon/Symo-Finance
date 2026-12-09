@@ -22,14 +22,6 @@ class BlobController extends Controller
         $this->serve($user['avatar'] ?? null, 'avatar');
     }
 
-    public function logo(): void
-    {
-        AuthHelper::requireLogin();
-
-        $logo = (new Setting())->get('logotipo_aplicacao');
-        $this->serve(is_string($logo) ? $logo : null, 'logo');
-    }
-
     public function feedbackImage(int|string $id, int|string $index): void
     {
         AuthHelper::requireDev();

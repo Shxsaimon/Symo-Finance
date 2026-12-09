@@ -407,7 +407,7 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
 ---
 
 ### Fase 21 — Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend
-- **Estado:** Planejada (Roadmap).
+- **Estado:** Em progresso (Etapa 21.1/6 concluída).
 - **Objetivo:** Reformulação completa da experiência visual, de feedback e ergonômica do Symo, substituindo interações nativas do navegador e layouts densos de estilo contábil/ERP por uma interface moderna, consistente, acolhedora e fluida tanto no desktop quanto no mobile.
 - **Regras já alinhadas:**
   - **Temas e Cores:**
@@ -437,8 +437,8 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
   - **Metodologia de Execução:**
     - A revisão será executada de forma minuciosa **tela a tela**, validando e adaptando cada módulo do sistema (Dashboard, Lançamentos, Contas, Categorias, Cartões/Faturas, Transferências, Investimentos, Relatórios, Lixeira, Configurações/Perfil).
 - **Ordem de Execução (6 Etapas Incrementais):**
-  - **Etapa 21.1 — Novo Ícone, Logotipo e Limpeza de Legado:**
-    - [ ] Integrar novo logotipo e ícone do Symo (com suporte a fundo claro e escuro), atualizar `docs/DESIGN.md`, remover configurações corporativas legadas (ex.: "Nome da Empresa") e limpar o sufixo `" — Symo"` dos títulos internos das telas.
+  - **Etapa 21.1 — Novo Ícone, Logotipo e Limpeza de Legado (Concluída):**
+    - [x] Integrar novo logotipo e ícone do Symo (com suporte a fundo claro e escuro), atualizar `docs/DESIGN.md`, remover configurações corporativas legadas (ex.: "Nome da Empresa") e limpar o sufixo `" — Symo"` dos títulos internos das telas.
   - **Etapa 21.2 — Fundação de Temas (Claro, Escuro e Automático):**
     - [ ] Implementar suporte a tema Claro, Escuro e Automático com seletor no menu do usuário e em `/configuracoes` (persistido em `configuracoes_usuario`), mantendo a paleta principal da marca.
   - **Etapa 21.3 — Layout Mestre e Navegação:**

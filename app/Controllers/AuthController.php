@@ -42,7 +42,7 @@ class AuthController extends Controller
         }
 
         $this->render('auth/login', [
-            'title'    => 'Entrar no Symo — Gestão Financeira',
+            'title'    => 'Entrar',
             'oldEmail' => $_SESSION['old_email'] ?? '',
         ], 'layouts/auth');
 
@@ -180,7 +180,7 @@ class AuthController extends Controller
         $email = (string) ($_SESSION['pending_verify_email'] ?? ($loggedUser['email'] ?? ''));
 
         $this->render('auth/verify-email', [
-            'title' => 'Verificação de E-mail — Symo',
+            'title' => 'Verificação de E-mail',
             'email' => $email,
         ], 'layouts/auth');
     }
@@ -310,7 +310,7 @@ class AuthController extends Controller
         }
 
         $this->render('auth/forgot-password', [
-            'title' => 'Recuperação de Senha — Symo'
+            'title' => 'Recuperação de Senha'
         ], 'layouts/auth');
     }
 
@@ -373,7 +373,7 @@ class AuthController extends Controller
         $tokenData = $this->tokenModel->verifyPasswordResetToken($token);
 
         $this->render('auth/reset-password', [
-            'title'   => 'Criar Nova Senha — Symo',
+            'title'   => 'Criar Nova Senha',
             'token'   => $token,
             'isValid' => $tokenData !== null,
         ], 'layouts/auth');
@@ -459,7 +459,7 @@ class AuthController extends Controller
         }
 
         $this->render('auth/register', [
-            'title'   => 'Criar Conta — Symo',
+            'title'   => 'Criar Conta',
             'oldNome' => $_SESSION['old_register_nome'] ?? '',
             'oldEmail' => $_SESSION['old_register_email'] ?? '',
         ], 'layouts/auth');

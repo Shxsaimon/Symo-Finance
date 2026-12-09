@@ -175,7 +175,6 @@ Router::get('/', function (): void {
 });
 // Arquivos privados armazenados no Vercel Blob
 Router::get('/media/avatar/{id}', [BlobController::class, 'avatar']);
-Router::get('/media/logo', [BlobController::class, 'logo']);
 Router::get('/feedback/imagem/{id}/{index}', [BlobController::class, 'feedbackImage']);
 
 // Rotas de Autenticação e Gestão de Acesso
@@ -304,10 +303,9 @@ Router::get('/lixeira', [TrashController::class, 'index']);
 Router::post('/lixeira/restaurar', [TrashController::class, 'restore']);
 Router::post('/lixeira/expurgar', [TrashController::class, 'purge']);
 
-// Preferências pessoais; identidade visual exclusiva do dev
+// Preferências pessoais de exibição
 Router::get('/configuracoes', [SettingsController::class, 'index']);
 Router::post('/configuracoes/salvar', [SettingsController::class, 'update']);
-Router::post('/configuracoes/upload-logo', [SettingsController::class, 'uploadLogo']);
 
 // FASE 22: Gestão do Sistema, Atualizações, Histórico e Diagnóstico (Exclusivo dev)
 Router::get('/sistema', [SystemController::class, 'index']);
@@ -335,7 +333,7 @@ Router::get('/admin/teste-rbac', function (): void {
         <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Área Restrita do Administrador — Symo</title>
+        <title>Área Restrita do Administrador - Symo</title>
         <link rel="stylesheet" href="<?= BASE_URL ?>/public/css/custom.css">
     </head>
     <body style="background-color: var(--symo-surface); font-family: Inter, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0;">

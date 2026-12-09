@@ -34,7 +34,7 @@ class CreditCardController extends Controller
         $contas = $this->accountModel->getOwnedActiveAccounts();
 
         $this->render('credit-cards/index', [
-            'title'   => 'Cartões de Crédito — Symo',
+            'title'   => 'Cartões de Crédito',
             'cartoes' => $cartoes,
             'contas'  => $contas,
             'isAdmin' => AuthHelper::isAdmin(),
@@ -63,7 +63,7 @@ class CreditCardController extends Controller
         $contas = $this->accountModel->getOwnedActiveAccounts();
 
         $this->render('credit-cards/show', [
-            'title'   => "Cartão {$cartao['nome']} — Symo",
+            'title'   => "Cartão {$cartao['nome']}",
             'cartao'  => $cartao,
             'faturas' => $faturas,
             'contas'  => $contas,

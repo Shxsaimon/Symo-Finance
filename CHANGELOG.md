@@ -17,6 +17,27 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.7.0] — 2026-12-08 — Nova Identidade Visual (Seda Entrelaçada), Limpeza de Legado Corporativo e Títulos Limpos (Fase 21 — Etapa 21.1)
+
+### Adicionado
+- **Nova família vetorial de marca em `public/img/`:** Substituição do logotipo e favicon legados pela nova identidade **Seda Entrelaçada** desenhada no Figma, incluindo variantes dedicadas:
+  - `logo.svg` (fundo claro: símbolo gradiente `#A78BFA`/`#6F02FF`/`#793CFE` + wordmark `#18181B`);
+  - `logo-dark.svg` (fundo escuro: símbolo gradiente + wordmark `#FAFAFA`, pronta para o Tema Escuro da Etapa 21.2);
+  - `logo-white.svg` (monocromática branca para a barra lateral desktop e offcanvas mobile);
+  - `favicon.svg` (ícone de aplicativo em squircle roxo com símbolo branco);
+  - `icon.svg` e `icon-white.svg` (símbolo isolado para usos reduzidos e sidebar colapsada da Etapa 21.3).
+- **Cache-busting de ativos de marca e identidade nas telas de erro:** Adicionada versão por `filemtime` nas referências de logotipo e favicon em todos os layouts (`main.php`, `sidebar.php`, `auth.php`) e inclusão do novo `logo.svg` e `favicon.svg` em todas as telas de erro (`403.php`, `404.php`, `500.php`, `503.php`).
+
+### Modificado
+- **Cabeçalhos internos limpos sem sufixo `" — Symo"`:** Removido o sufixo redundante `" — Symo"` do título retornado pelos 17 controllers e exibido na navbar interna (`navbar.php`), mantendo a identificação `- Symo` com hífen clássico na tag `<title>` da aba do navegador (`main.php`, `auth.php` e telas de erro).
+- **Tela de autenticação (`auth.php`) e página de atualização (`503.php`):** Removido o bloco roxo artificial ao redor do logotipo na tela de login/cadastro, exibindo o novo `logo.svg` diretamente sobre o fundo claro com leitura limpa.
+- **Unificação de `/configuracoes` (`SettingsController`, `settings/index.php`):** A tela de Configurações passa a gerenciar exclusivamente preferências pessoais de exibição em `configuracoes_usuario` para todos os perfis autenticados (inclusive `dev`).
+
+### Removido
+- **Configurações corporativas legadas:** Removidos o campo "Nome da Aplicação / Empresa" (`nome_aplicacao`), o card e a rota de upload de logotipo customizado (`POST /configuracoes/upload-logo`), a rota `GET /media/logo` (`BlobController::logo`) e o seed desses parâmetros em `database/seeds/initial_data.php`.
+
+---
+
 ## [2.6.2] — 2026-12-04 — Carregamento Assíncrono e Isolamento de Consultas por Aba em `/sistema`
 
 ### Modificado

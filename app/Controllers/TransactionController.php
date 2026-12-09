@@ -67,7 +67,7 @@ class TransactionController extends Controller
         $cartoes = $this->creditCardModel->getAllWithSummary();
 
         $this->render('transactions/index', [
-            'title'                     => 'Lançamentos Financeiros — Symo',
+            'title'                     => 'Lançamentos Financeiros',
             'transacoes'                => $transacoes,
             'resumo'                    => $resumo,
             'filters'                   => $filters,

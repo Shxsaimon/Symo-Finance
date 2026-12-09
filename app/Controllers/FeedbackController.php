@@ -22,7 +22,7 @@ class FeedbackController extends Controller
         $result = $this->feedbackModel->getPaginated($page);
 
         $this->render('feedback/index', [
-            'title' => 'Feedbacks Recebidos — Symo',
+            'title' => 'Feedbacks Recebidos',
             'feedbacks' => $result['items'],
             'paginaAtual' => $result['page'],
             'totalPaginas' => $result['total_pages'],

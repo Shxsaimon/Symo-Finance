@@ -51,7 +51,7 @@ class AuditController extends Controller
         $metricas = $this->auditLogModel->getSummaryMetrics();
 
         $this->render('audit/index', [
-            'title'          => 'Trilha de Auditoria — Symo',
+            'title'          => 'Trilha de Auditoria',
             'logs'           => $logs,
             'filters'        => $filters,
             'tabelas'        => $tabelas,

@@ -44,7 +44,7 @@ class TransferController extends Controller
         $contas = $this->accountModel->getOwnedActiveAccounts();
 
         $this->render('transfers/index', [
-            'title'          => 'Transferências entre Contas — Symo',
+            'title'          => 'Transferências entre Contas',
             'transferencias' => $transferencias,
             'resumo'         => $resumo,
             'filters'        => $filters,

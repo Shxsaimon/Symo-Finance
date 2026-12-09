@@ -10,7 +10,8 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
  * atalho de ação rápida e menu de perfil do usuário.
  */
 $currentUser = AuthHelper::user();
-$pageTitle   = $title ?? 'Painel Financeiro';
+$rawNavTitle = trim((string) ($title ?? 'Painel Financeiro'));
+$pageTitle   = preg_replace('/\s+[—-]\s+Symo$/u', '', $rawNavTitle) ?? $rawNavTitle;
 $pendingNotifications = !empty($currentUser['id'])
     ? Share::getPendingNotificationsForUser((int) $currentUser['id'])
     : [];

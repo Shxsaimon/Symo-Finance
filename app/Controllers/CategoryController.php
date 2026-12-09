@@ -30,7 +30,7 @@ class CategoryController extends Controller
         $despesas = $this->categoryModel->getByType('despesa', false);
 
         $this->render('categories/index', [
-            'title'    => 'Categorias de Receitas e Despesas — Symo',
+            'title'    => 'Categorias de Receitas e Despesas',
             'receitas' => $receitas,
             'despesas' => $despesas,
             'isAdmin'  => AuthHelper::isAdmin(),

@@ -11,13 +11,16 @@ $appName = 'Symo';
 if (isset($config['app']['name'])) {
     $appName = $config['app']['name'];
 }
+$faviconVersion = (string) (@filemtime(APP_ROOT . '/public/img/favicon.svg') ?: '1');
+$logoVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo.svg') ?: '1');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 — Página Não Encontrada | <?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?></title>
+    <title>404 - Página Não Encontrada - <?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg?v=<?= $faviconVersion ?>">
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css">
     <style>
         body {
@@ -41,6 +44,12 @@ if (isset($config['app']['name'])) {
             width: 100%;
             padding: 2.5rem 2rem;
             text-align: center;
+        }
+        .error-logo {
+            height: 36px;
+            width: auto;
+            display: block;
+            margin: 0 auto 1.5rem auto;
         }
         .error-code {
             font-size: 5rem;
@@ -83,6 +92,7 @@ if (isset($config['app']['name'])) {
 </head>
 <body>
     <div class="error-card">
+        <img src="<?= ASSET_URL ?>/img/logo.svg?v=<?= $logoVersion ?>" alt="Symo" class="error-logo">
         <div class="error-code">404</div>
         <h1 class="error-title">Página Não Encontrada</h1>
         <p class="error-description">

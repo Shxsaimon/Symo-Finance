@@ -30,7 +30,7 @@ class UserController extends Controller
         $users = $this->userModel->getAllUsers();
 
         $this->render('users/index', [
-            'title'       => 'Gestão de Usuários — Symo',
+            'title'       => 'Gestão de Usuários',
             'users'       => $users,
             'currentUser' => AuthHelper::user(),
         ], 'layouts/main');

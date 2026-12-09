@@ -33,7 +33,7 @@ class InvestmentController extends Controller
         ];
 
         $this->render('investments/index', [
-            'title'          => 'Investimentos — Symo',
+            'title'          => 'Investimentos',
             'investimentos'  => $this->investmentModel->getFiltered($filters),
             'filters'        => $filters,
             'mes'            => $mes,
@@ -60,7 +60,7 @@ class InvestmentController extends Controller
         $ano = isset($_GET['ano']) ? max(2000, min(2100, (int) $_GET['ano'])) : (int) date('Y');
 
         $this->render('investments/show', [
-            'title'         => 'Investimento — Symo',
+            'title'         => 'Investimento',
             'investimento'  => $investimento,
             'movimentos'    => $this->investmentModel->getMovements($id),
             'rendimentoMes' => $this->investmentModel->getPositionYield($id, $mes, $ano),

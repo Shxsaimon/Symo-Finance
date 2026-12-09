@@ -31,7 +31,7 @@ class AccountController extends Controller
         $saldoInvestimentos = $this->accountModel->getInvestmentBalance() + (new Investment())->getTotalInvested();
 
         $this->render('accounts/index', [
-            'title'              => 'Contas Bancárias e Carteiras — Symo',
+            'title'              => 'Contas Bancárias e Carteiras',
             'contas'             => $contas,
             'saldoAtual'         => $saldoAtual,
             'saldoInvestimentos' => $saldoInvestimentos,

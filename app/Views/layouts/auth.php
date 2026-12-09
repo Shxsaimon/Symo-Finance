@@ -9,8 +9,11 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
  * Estrutura visual centralizada, minimalista e focada em conversão e segurança,
  * utilizando exclusivamente assets locais do Design System Symo.
  */
-$pageTitle = $title ?? 'Autenticação — Symo';
-$appName   = 'Symo';
+$rawPageTitle = trim((string) ($title ?? 'Autenticação'));
+$cleanPageTitle = preg_replace('/\s+[—-]\s+Symo$/u', '', $rawPageTitle) ?? $rawPageTitle;
+$browserTitle = stripos($cleanPageTitle, 'Symo') !== false ? $cleanPageTitle : ($cleanPageTitle . ' - Symo');
+$faviconVersion = (string) (@filemtime(APP_ROOT . '/public/img/favicon.svg') ?: '1');
+$logoVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo.svg') ?: '1');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -18,7 +21,7 @@ $appName   = 'Symo';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= CsrfHelper::getToken() ?>">
-    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars($browserTitle, ENT_QUOTES, 'UTF-8') ?></title>
     
     <!-- Assets Locais -->
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/bootstrap.min.css">
@@ -26,7 +29,7 @@ $appName   = 'Symo';
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg?v=<?= $faviconVersion ?>">
 
     <style>
         body {
@@ -51,9 +54,10 @@ $appName   = 'Symo';
             margin-bottom: 2rem;
         }
         .auth-brand img {
-            height: 48px;
-            margin-bottom: 0.75rem;
-            filter: drop-shadow(0 4px 12px rgba(111, 2, 255, 0.2));
+            height: 44px;
+            width: auto;
+            display: block;
+            margin: 0 auto;
         }
         .auth-card {
             background: #ffffff;
@@ -75,9 +79,7 @@ $appName   = 'Symo';
     <div class="auth-wrapper">
         <div class="auth-brand">
             <a href="<?= BASE_URL ?>/login" class="d-inline-block text-decoration-none">
-                <div style="background: linear-gradient(135deg, #4a2ec2 0%, #260058 100%); padding: 10px 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(74, 46, 194, 0.25);">
-                    <img src="<?= ASSET_URL ?>/img/logo.svg" alt="Symo Financeiro" style="margin: 0; height: 32px;">
-                </div>
+                <img src="<?= ASSET_URL ?>/img/logo.svg?v=<?= $logoVersion ?>" alt="Symo">
             </a>
             <p style="color: var(--symo-outline); margin: 0.75rem 0 0 0; font-size: 0.9rem;">
                 Gestão Financeira Pessoal e Compartilhada

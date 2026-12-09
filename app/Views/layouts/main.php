@@ -9,8 +9,11 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
  * Estrutura visual responsiva para todas as áreas autenticadas do sistema.
  * Carrega exclusivamente assets locais e implementa o grid fluído com max-width de 1440px.
  */
-$pageTitle = $title ?? 'Symo — Gestão Financeira Pessoal e Compartilhada';
-$appName = 'Symo';
+$rawPageTitle = trim((string) ($title ?? 'Painel Financeiro'));
+$cleanPageTitle = preg_replace('/\s+[—-]\s+Symo$/u', '', $rawPageTitle) ?? $rawPageTitle;
+$browserTitle = stripos($cleanPageTitle, 'Symo') !== false ? $cleanPageTitle : ($cleanPageTitle . ' - Symo');
+$faviconVersion = (string) (@filemtime(APP_ROOT . '/public/img/favicon.svg') ?: '1');
+$logoWhiteVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo-white.svg') ?: '1');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -19,7 +22,7 @@ $appName = 'Symo';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="<?= CsrfHelper::getToken() ?>">
-    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars($browserTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
     <!-- Assets Locais Obrigatórios (Sem CDNs externas) -->
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/bootstrap.min.css">
@@ -27,7 +30,7 @@ $appName = 'Symo';
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg?v=<?= $faviconVersion ?>">
 </head>
 <body>
     <div class="app-layout">
@@ -37,7 +40,7 @@ $appName = 'Symo';
         <!-- 2. Sidebar Offcanvas para Mobile (< 992px) -->
         <div class="offcanvas offcanvas-start p-0 d-lg-none" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel" style="width: 280px; background: linear-gradient(180deg, #4a2ec2 0%, #260058 100%);">
             <div class="offcanvas-header p-3 border-bottom border-white-subtle">
-                <img src="<?= ASSET_URL ?>/img/logo.svg" alt="Symo" height="32">
+                <img src="<?= ASSET_URL ?>/img/logo-white.svg?v=<?= $logoWhiteVersion ?>" alt="Symo" height="30">
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
             </div>
             <div class="offcanvas-body p-0 d-flex flex-column">

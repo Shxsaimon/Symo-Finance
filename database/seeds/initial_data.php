@@ -41,22 +41,5 @@ return new class {
                 $updUser->execute(['email' => $devEmail]);
             }
         }
-
-        // 2. Configurações Globais Padrão (exclusivas do perfil 'dev')
-        $settings = [
-            ['chave' => 'nome_aplicacao', 'valor' => 'Symo', 'tipo' => 'string', 'descricao' => 'Nome da Aplicação ou Empresa'],
-            ['chave' => 'logotipo_aplicacao', 'valor' => null, 'tipo' => 'string', 'descricao' => 'Caminho do Logotipo da Aplicação'],
-        ];
-
-        $stmtSet = $pdo->prepare("SELECT id FROM configuracoes WHERE chave = :chave");
-        $insSet = $pdo->prepare("INSERT INTO configuracoes (chave, valor, tipo, descricao) VALUES (:chave, :valor, :tipo, :descricao)");
-
-        foreach ($settings as $st) {
-            $stmtSet->execute(['chave' => $st['chave']]);
-            if (!$stmtSet->fetch()) {
-                $insSet->execute($st);
-            }
-        }
-        echo "  [+] Configurações globais padrão registradas com sucesso.\n";
     }
 };

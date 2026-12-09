@@ -214,7 +214,7 @@ Trate `docs/FSD.md`, `docs/PLANO.md`, `docs/STATUS.md` e `docs/ERROS.md` como do
 
 ## 10. Uploads e Vercel Blob
 
-- Escopo atual: avatar de usuário, logotipo da aplicação e imagens de feedback. Comprovantes e anexos de transações continuam fora de escopo.
+- Escopo atual: avatar de usuário e imagens de feedback. Comprovantes, anexos de transações e logotipos customizados estão fora de escopo (o logotipo oficial do Symo é vetorial estático em `public/img/`).
 - Limite padrão: 2 MB.
 - Validar MIME real com `finfo_file`, extensão coerente e conteúdo permitido. JPEG, PNG e WebP são aceitos; SVG só pode ser aceito quando sanitizado pelo fluxo específico já implementado.
 - Gerar nomes com `bin2hex(random_bytes(16))` ou equivalente seguro. Nunca usar nome original como caminho final.

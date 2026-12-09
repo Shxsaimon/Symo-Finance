@@ -70,7 +70,7 @@ class DashboardController extends Controller
         $categoriasPorProprietario = $this->categoryModel->getActiveCategoriesByOwners($ownerIds);
 
         $this->render('dashboard/index', [
-            'title'                     => 'Dashboard Financeiro — Symo',
+            'title'                     => 'Dashboard Financeiro',
             'user'                      => AuthHelper::user(),
             'mes'                       => $mes,
             'ano'                       => $ano,

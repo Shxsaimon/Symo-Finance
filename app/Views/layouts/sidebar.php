@@ -17,11 +17,12 @@ $currentUri  = Router::getCurrentUri();
 $isActive = function (string $path) use ($currentUri): string {
     return ($currentUri === $path || str_starts_with($currentUri, $path . '/')) ? 'active' : '';
 };
+$logoWhiteVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo-white.svg') ?: '1');
 ?>
 <aside class="sidebar-symo">
     <!-- Logotipo e Marca -->
     <a href="<?= BASE_URL ?>/dashboard" class="sidebar-brand">
-        <img src="<?= ASSET_URL ?>/img/logo.svg" alt="Symo Financeiro">
+        <img src="<?= ASSET_URL ?>/img/logo-white.svg?v=<?= $logoWhiteVersion ?>" alt="Symo">
     </a>
 
     <nav class="sidebar-menu">

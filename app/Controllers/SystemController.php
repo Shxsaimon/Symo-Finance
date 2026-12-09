@@ -53,7 +53,7 @@ class SystemController extends Controller
         }
 
         $this->render('system/index', [
-            'title'                  => 'Sistema — Symo',
+            'title'                  => 'Sistema',
             'activeTab'              => $activeTab,
             'currentVersion'         => $currentVersion,
             'currentSha'             => $currentSha,

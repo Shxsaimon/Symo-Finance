@@ -14,8 +14,8 @@ http_response_code(503);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="20">
-    <title>Atualizando o Symo — Voltamos em instantes</title>
-    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg">
+    <title>Atualizando o Symo - Voltamos em instantes</title>
+    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg?v=<?= (string) (@filemtime(APP_ROOT . '/public/img/favicon.svg') ?: '1') ?>">
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css">
     <style>
         body {
@@ -95,7 +95,7 @@ http_response_code(503);
 </head>
 <body>
     <main class="maintenance-card">
-        <img src="<?= ASSET_URL ?>/img/logo.svg" alt="Symo" class="maintenance-logo">
+        <img src="<?= ASSET_URL ?>/img/logo.svg?v=<?= (string) (@filemtime(APP_ROOT . '/public/img/logo.svg') ?: '1') ?>" alt="Symo" class="maintenance-logo">
         <div><span class="maintenance-badge">Atualização em andamento</span></div>
         <h1 class="maintenance-title">O Symo está sendo atualizado.</h1>
         <p class="maintenance-description">

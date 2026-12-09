@@ -40,7 +40,7 @@ class TrashController extends Controller
         $movimentosInvestimento = $this->trashModel->getDeletedInvestmentMovements();
 
         $this->render('trash/index', [
-            'title'                  => 'Lixeira do Sistema — Symo',
+            'title'                  => 'Lixeira do Sistema',
             'activeTab'              => $activeTab,
             'counts'                 => $counts,
             'transacoes'             => $transacoes,

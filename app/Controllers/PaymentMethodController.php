@@ -29,7 +29,7 @@ class PaymentMethodController extends Controller
         $meios = $this->paymentMethodModel->getForUser((int) AuthHelper::id());
 
         $this->render('payment-methods/index', [
-            'title'   => 'Meios de Pagamento — Symo',
+            'title'   => 'Meios de Pagamento',
             'meios'   => $meios,
             'isDev'   => AuthHelper::isDev(),
         ], 'layouts/main');

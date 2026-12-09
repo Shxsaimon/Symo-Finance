@@ -969,13 +969,13 @@ A tabela `compartilhamento_periodos` registra cada janela `[aceito_em, encerrado
 * **Usuários:** Exclusivo `dev`.
 * **Informações:** Tabela com busca avançada por tabela, ação (`INSERT`, `UPDATE`, `SOFT_DELETE`, `RESTORE`), usuário e período. Modal com visualizador JSON lado a lado (*Diff* entre dados antigos e novos).
 
-### 12.12. Módulo de Configurações Pessoais e do Sistema (`/configuracoes`)
+### 12.12. Módulo de Configurações Pessoais (`/configuracoes`)
 
-* **Objetivo:** Centralizar as preferências pessoais de exibição e os parâmetros de identidade visual, mantendo o perfil do usuário em `/perfil` e a gestão técnica de atualizações/migrations em `/sistema`.
-* **Usuários:** Todos os usuários autenticados para preferências pessoais; perfil `dev` para parâmetros globais de exibição e identidade visual.
+* **Objetivo:** Centralizar as preferências pessoais de exibição de cada usuário, mantendo o perfil do usuário em `/perfil` e a gestão técnica de atualizações/migrations em `/sistema`.
+* **Usuários:** Todos os usuários autenticados (incluindo `admin` e `dev`, cada um no próprio escopo pessoal em `configuracoes_usuario`).
 * **Informações e Componentes:**
-  * **Preferências Pessoais (Todos os Usuários):** Símbolo da moeda usado apenas na exibição, separadores de milhar/decimal e quantidade padrão de itens por página nas listagens (`configuracoes_usuario`). Não há conversão cambial;
-  * **Configurações Globais da Plataforma (Exclusivo `dev`):** Ajuste do nome do sistema e upload do logotipo da aplicação.
+  * **Preferências Pessoais de Exibição:** Símbolo da moeda usado apenas na exibição, separadores de milhar/decimal e quantidade padrão de itens por página nas listagens (`configuracoes_usuario`). Não há conversão cambial;
+  * **Identidade Fixa do Produto:** A identidade visual e o logotipo oficiais do Symo são padronizados em assets vetoriais estáticos (`public/img/`), sem campos corporativos legados ("Nome da Empresa") nem upload de logotipo customizado.
 * **Fuso horário:** Não é uma configuração editável neste módulo. O valor técnico usado pelo runtime PHP vem da variável de ambiente `APP_TIMEZONE`.
 
 ### 12.13. Módulo de Perfil do Usuário (`/perfil`)
@@ -1207,10 +1207,10 @@ Os dados anteriores e novos são serializados em JSON padrão:
 
 ## 20. Configurações Globais
 
-### 20.1. Parâmetros Editáveis pelo Painel Administrativo
+### 20.1. Parâmetros Editáveis pelo Painel
 
-1. Preferências por usuário em `configuracoes_usuario`: símbolo da moeda, separadores e registros por página.
-2. Configurações globais em `configuracoes`, exclusivas do `dev`: nome da aplicação, identidade visual, logotipo, status de migrations e integração com GitHub Actions.
+1. Preferências pessoais por usuário em `configuracoes_usuario` (`/configuracoes`): símbolo da moeda, separadores numéricos e registros por página (e futuramente preferência de tema na Etapa 21.2).
+2. Operação técnica da plataforma exclusiva do `dev` (`/sistema`): estado do Modo Atualização (`configuracoes`), autorização de releases, execução de migrations via GitHub Actions e diagnóstico do ambiente.
 
 ### 20.2. Configuração Técnica (`config/config.php`)
 
@@ -1266,8 +1266,8 @@ return [
 
 ### 21.1. Escopo de Uploads
 
-* **Permitido:** Avatares de usuários e Logotipo da empresa/sistema.
-* **Não Permitido (Fora de Escopo):** Comprovantes de pagamento, notas fiscais, boletos em PDF e anexos em transações financeiras.
+* **Permitido:** Avatares de usuários e imagens anexadas a feedbacks.
+* **Não Permitido (Fora de Escopo):** Comprovantes de pagamento, notas fiscais, boletos em PDF, anexos em transações financeiras e logotipos corporativos customizados.
 
 ### 21.2. Diretrizes de Armazenamento e Segurança
 

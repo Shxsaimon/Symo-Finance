@@ -8,13 +8,13 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 
 ## 1. Informações Gerais
 
-- **Data da Última Atualização:** 04/12/2026
-- **Fase Prioritária Atual:** Fase 22 (Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations) concluída (`v2.6.0`). Próximo foco no épico planejado de roadmap: Fase 21 (Revisão Geral de UX/UI, aguardando nova identidade visual).
+- **Data da Última Atualização:** 08/12/2026
+- **Fase Prioritária Atual:** Fase 21 (Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend) em andamento — **Etapa 21.1 concluída** (`v2.7.0`: novo logotipo e ícone Seda Entrelaçada, limpeza de configurações corporativas legadas e títulos internos limpos). Próxima entrega: **Etapa 21.2** (Tema Claro, Escuro e Automático).
 - **Histórico de Melhorias Contínuas:** Todas as melhorias visuais, novos campos pontuais, refinamentos de regras e correções de bugs que não constituem uma nova fase estrutural são registrados cronologicamente no [CHANGELOG.md](../CHANGELOG.md) sob o versionamento SemVer.
 - **Preparação do Repositório:** Revisão de `.gitignore`, criação de `.vercelignore`, adição de `LICENSE` sob GPL-3.0, atualização do `README.md` com badges e destaques de engenharia, reescrita do protótipo estático `docs/code.html` fiel ao layout real, estruturação de `docs/screenshots/` e higienização de `.gitkeep` e fontes duplicadas.
 - **Documentação de Manutenção:** Criados `docs/MANUTENCAO.md` (guia técnico para devs e IA), `docs/COMO-PEDIR-MUDANCAS.md` (guia para usuários leigos interagirem com IAs) e `CHANGELOG.md` (histórico cronológico no padrão Keep a Changelog). Arquivo `AGENTS.md` atualizado para Modo Manutenção com protocolo estrito de trabalho antes e depois de alterações.
 - **Revisão Técnica do FSD:** Escopo de Configurações e Perfil alinhado: preferências e operação do sistema ficam em `/configuracoes`; perfil permanece em `/perfil`, dentro da seção Administração e logo abaixo de Configurações, com edição própria de e-mail sem verificação.
-- **Próximo Passo Recomendado:** Fase planejada de roadmap: Fase 21 (Revisão Geral de UX/UI e Design Tokens) após definição da nova identidade visual.
+- **Próximo Passo Recomendado:** Prosseguir na Fase 21 com a **Etapa 21.2** (Fundação de Temas: Claro, Escuro e Automático).
 - **Iniciativa Multiusuário:** O Symo deixa de ser single-tenant colaborativo e passa a isolar dados por usuário (autocadastro aberto + login social via Google). Alinhamento de regras de negócio concluído; plano técnico em 6 etapas incrementais em execução.
 - **Ambiente local de testes:** `load-env.ps1` (ignorado pelo Git, modelo em `load-env.example.ps1`) centraliza as variáveis e sobe o PHP embutido com `-Run`, usando uma branch do Neon e o proxy Blob já implantado, sem XAMPP. O `index.php` serve `public/` no servidor embutido (`cli-server`) para que CSS/JS carreguem localmente.
 - **Deploy Vercel:** Configuração inicial adicionada em `vercel.json` usando o runtime comunitário `vercel-php`, com adaptador em `api/index.php`; persistência externa de banco, sessões, uploads e logs ainda deve ser configurada antes da produção.
@@ -64,7 +64,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 | **Fase 18** | Compartilhamento por conta e investimento | Concluída |
 | **Fase 19** | Investimentos | Concluída |
 | **Fase 20** | Perfil do usuário e acesso pela navegação | Concluída |
-| **Fase 21** | Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend | Planejada (Roadmap) |
+| **Fase 21** | Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend | Em progresso (Etapa 21.1/6) |
 | **Fase 22** | Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations | Concluída |
 
 ---
@@ -306,10 +306,11 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 - **Estado:** Concluída; documentação final de manutenção estabelecida e contexto de agentes atualizado para modo manutenção.
 
 ### Fase 21 — Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend
+- [x] Integrar novo logotipo e ícone do Symo (Seda Entrelaçada) com variantes para fundo claro, fundo escuro, sidebar e favicon, atualizar `docs/DESIGN.md` e remover configurações corporativas legadas de `/configuracoes`.
+- [x] Remover o sufixo redundante `" — Symo"` dos cabeçalhos internos das telas (preservando a marca na aba do navegador).
 - [ ] Implementar suporte a tema Claro, Escuro e Automático com seletor no menu do usuário e em `/configuracoes`.
+- [ ] Implementar recolhimento/colapso da sidebar no desktop.
 - [ ] Padronizar cores de botões e ações de tabela (excluir, editar, visualizar) em todas as views.
-- [ ] Integrar novo logotipo e identidade visual do Figma e remover configurações corporativas legadas.
-- [ ] Implementar recolhimento/colapso da sidebar no desktop e limpar títulos internos das telas.
 - [ ] Criar utilitário global de modais de confirmação customizados do Symo e substituir todos os `confirm()`.
 - [ ] Implementar contêiner de Toasts flutuantes com integração ao `FlashHelper` e auto-dismiss.
 - [ ] Implementar proteção anti-duplo clique e spinners de loading nos botões de submissão de formulários.
@@ -319,7 +320,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 - [ ] Padronizar o seletor de Mês/Ano do Dashboard com setas e picker central.
 - [ ] Adaptar o gráfico de evolução financeira de 6 meses para visualização em 3 meses paginados no mobile.
 - [ ] Executar revisão e refinamento tela a tela em todo o sistema.
-- **Estado:** Planejada (Roadmap); escopo e diretrizes alinhados integralmente.
+- **Estado:** Em progresso (Etapa 21.1/6 concluída na `v2.7.0`).
 
 ### Fase 22 — Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations
 - [x] Desativar o auto-deploy de produção na `main` na Vercel (`vercel.json` com `git.deploymentEnabled.main = false`) e configurar o Deploy Hook como segredo do repositório (`VERCEL_DEPLOY_HOOK_URL`).
