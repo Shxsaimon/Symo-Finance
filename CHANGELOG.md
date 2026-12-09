@@ -17,6 +17,15 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.7.1] — 2026-12-08 — Refinamento do Logotipo e Ícone (Pontas Suavizadas e Wordmark Customizado 01B)
+
+### Modificado
+- **Refinamento do símbolo Seda Entrelaçada (`public/img/*.svg`):** Ajustadas as 4 pontas das fitas em `logo.svg`, `logo-dark.svg`, `logo-white.svg`, `favicon.svg`, `icon.svg` e `icon-white.svg` para um arredondamento suavemente contido (preservando as curvas principais 100% circulares e a margem interna uniforme), harmonizando o símbolo com a tipografia do wordmark.
+- **Novo wordmark customizado `Symo` (`logo.svg`, `logo-dark.svg`, `logo-white.svg`):** Substituída a tipografia `Inter` pelo wordmark customizado combinando **Red Hat Display Bold** com cantos suavemente arredondados (`S`, `m`, `o`) e o **`y` reto da Rubik Bold**, com os glifos `.woff2` embutidos em Base64 diretamente nos SVGs (`viewBox="0 0 226 68"`) para renderização fiel e offline sem dependência externa.
+- **Documentação de Design (`docs/DESIGN.md`, `docs/STATUS.md`):** Atualizada a especificação oficial da marca, dos arquivos vetoriais e da tipografia do wordmark.
+
+---
+
 ## [2.7.0] — 2026-12-08 — Nova Identidade Visual (Seda Entrelaçada), Limpeza de Legado Corporativo e Títulos Limpos (Fase 21 — Etapa 21.1)
 
 ### Adicionado

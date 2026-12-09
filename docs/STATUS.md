@@ -9,7 +9,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 ## 1. Informações Gerais
 
 - **Data da Última Atualização:** 08/12/2026
-- **Fase Prioritária Atual:** Fase 21 (Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend) em andamento — **Etapa 21.1 concluída** (`v2.7.0`: novo logotipo e ícone Seda Entrelaçada, limpeza de configurações corporativas legadas e títulos internos limpos). Próxima entrega: **Etapa 21.2** (Tema Claro, Escuro e Automático).
+- **Fase Prioritária Atual:** Fase 21 (Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend) em andamento — **Etapa 21.1 concluída** (`v2.7.0` / refinamento de marca na `v2.7.1`: novo logotipo com wordmark customizado, ícone Seda Entrelaçada, limpeza de configurações corporativas legadas e títulos internos limpos). Próxima entrega: **Etapa 21.2** (Tema Claro, Escuro e Automático).
 - **Histórico de Melhorias Contínuas:** Todas as melhorias visuais, novos campos pontuais, refinamentos de regras e correções de bugs que não constituem uma nova fase estrutural são registrados cronologicamente no [CHANGELOG.md](../CHANGELOG.md) sob o versionamento SemVer.
 - **Preparação do Repositório:** Revisão de `.gitignore`, criação de `.vercelignore`, adição de `LICENSE` sob GPL-3.0, atualização do `README.md` com badges e destaques de engenharia, reescrita do protótipo estático `docs/code.html` fiel ao layout real, estruturação de `docs/screenshots/` e higienização de `.gitkeep` e fontes duplicadas.
 - **Documentação de Manutenção:** Criados `docs/MANUTENCAO.md` (guia técnico para devs e IA), `docs/COMO-PEDIR-MUDANCAS.md` (guia para usuários leigos interagirem com IAs) e `CHANGELOG.md` (histórico cronológico no padrão Keep a Changelog). Arquivo `AGENTS.md` atualizado para Modo Manutenção com protocolo estrito de trabalho antes e depois de alterações.
@@ -320,7 +320,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 - [ ] Padronizar o seletor de Mês/Ano do Dashboard com setas e picker central.
 - [ ] Adaptar o gráfico de evolução financeira de 6 meses para visualização em 3 meses paginados no mobile.
 - [ ] Executar revisão e refinamento tela a tela em todo o sistema.
-- **Estado:** Em progresso (Etapa 21.1/6 concluída na `v2.7.0`).
+- **Estado:** Em progresso (Etapa 21.1/6 concluída na `v2.7.0`, refinada na `v2.7.1`).
 
 ### Fase 22 — Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations
 - [x] Desativar o auto-deploy de produção na `main` na Vercel (`vercel.json` com `git.deploymentEnabled.main = false`) e configurar o Deploy Hook como segredo do repositório (`VERCEL_DEPLOY_HOOK_URL`).

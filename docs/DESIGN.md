@@ -115,14 +115,14 @@ spacing:
 O design system do **Symo** foi projetado para gestão financeira pessoal e compartilhada, equilibrando clareza, confiança e uma estética acolhedora e fluida. A personalidade da marca combina a energia moderna do **Electric Violet (`#6F02FF`)** com curvas macias, contrastes limpos e zero fricção visual.
 
 ### Identidade Visual, Logotipo e Ícone (Seda Entrelaçada)
-- **Conceito do Símbolo:** Monograma **S** formado por duas ondas contínuas e entrelaçadas com curvas circulares concêntricas e margem interna rigorosamente uniforme, onde a fita superior (`#6F02FF` ➔ `#793CFE`) sobrepõe suavemente a fita inferior (`#A78BFA` ➔ `#6F02FF`). Representa equilíbrio financeiro, fluxo contínuo e colaboração compartilhada.
-- **Wordmark:** `Symo` em curvas vetoriais derivadas de Inter Bold, sem subtítulos corporativos.
+- **Conceito do Símbolo:** Monograma **S** formado por duas ondas contínuas e entrelaçadas com curvas principais 100% circulares, margem interna rigorosamente uniforme e pontas com arredondamento suavemente contido, onde a fita superior (`#6F02FF` ➔ `#793CFE`) sobrepõe suavemente a fita inferior (`#A78BFA` ➔ `#6F02FF`). Representa equilíbrio financeiro, fluxo contínuo e colaboração compartilhada.
+- **Wordmark:** `Symo` customizado (variação `01B`), combinando **Red Hat Display Bold (700)** com cantos suavemente arredondados (`S`, `m`, `o`) e o glifo **`y` reto da Rubik Bold (700)** embutidos em Base64 (`.woff2` subsetted) nos SVGs oficiais, garantindo renderização fiel e offline sem subtítulos corporativos.
 - **Arquivos Oficiais (`public/img/`):**
-  - `logo.svg`: Logotipo horizontal para fundos claros (símbolo gradiente + wordmark `#18181B`). Usado em autenticação (`/login`, `/registrar`) e páginas institucionais/503.
-  - `logo-dark.svg`: Logotipo horizontal para fundos escuros (símbolo gradiente idêntico + wordmark `#FAFAFA`).
-  - `logo-white.svg`: Logotipo horizontal monocromático branco (`#FAFAFA`). Usado na sidebar desktop e offcanvas mobile sobre o gradiente roxo.
-  - `favicon.svg`: Ícone de aplicativo em formato squircle (`rx="18"`) com fundo gradiente `#6F02FF` ➔ `#793CFE` e símbolo branco centralizado.
-  - `icon.svg` / `icon-white.svg`: Símbolo isolado colorido e monocromático branco para usos reduzidos e sidebar recolhida.
+  - `logo.svg`: Logotipo horizontal para fundos claros (`226×68`, símbolo gradiente + wordmark `#18181B`). Usado em autenticação (`/login`, `/registrar`) e páginas de erro (`403`, `404`, `500`, `503`).
+  - `logo-dark.svg`: Logotipo horizontal para fundos escuros (`226×68`, símbolo gradiente idêntico + wordmark `#FAFAFA`).
+  - `logo-white.svg`: Logotipo horizontal monocromático branco (`226×68`, `#FAFAFA`). Usado na sidebar desktop e offcanvas mobile sobre o gradiente roxo.
+  - `favicon.svg`: Ícone de aplicativo em formato squircle (`80×80`, `rx="18"`) com fundo gradiente `#6F02FF` ➔ `#793CFE` e símbolo branco centralizado.
+  - `icon.svg` / `icon-white.svg`: Símbolo isolado colorido e monocromático branco (`68×68`) para usos reduzidos e sidebar recolhida.
 
 ## Colors
 This design system utilizes a structured palette to denote hierarchy and functional meaning. The neutral palette has been adjusted to a more balanced grey to enhance universal legibility and interface neutrality.
