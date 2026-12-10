@@ -17,6 +17,27 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.8.0] — 2026-12-09 — Suporte a Tema Claro, Escuro e Automático (Fase 21 — Etapa 21.2)
+
+### Adicionado
+- **Fundação de Tema Escuro (`public/css/custom.css`, `docs/DESIGN.md`):** Novos Design Tokens em `[data-bs-theme="dark"]` integrados ao Bootstrap 5.3 e `color-scheme: light dark` (superfícies grafite `#121216`/`#18181B`, contraste AA com `--symo-primary-text: #A78BFA`, harmonização de cards, tabelas, formulários, modais, dropdowns, scrollbars e preservação da sidebar roxa).
+- **Persistência por Usuário e Endpoint Assíncrono (`Setting`, `SettingsController`, `DefaultDataHelper`, `index.php`):** Nova preferência `tema` (`claro`, `escuro` ou `sistema` como padrão) em `configuracoes_usuario` e rota `POST /configuracoes/tema` protegida por autenticação e CSRF para alternância instantânea sem recarregar a página.
+- **Seletor de Tema em 3 Pontos Estratégicos (`navbar.php`, `settings/index.php`, `auth.php`):**
+  - Seletor compacto (**Claro / Escuro / Auto**) no menu suspenso do perfil na barra superior;
+  - Seletor formal em cartões selecionáveis em `/configuracoes` exibindo dinamicamente o estado atual do sistema operacional no modo Automático;
+  - Botão discreto sol/lua no canto superior direito das telas de login/cadastro (`auth.php`) que salva a escolha no navegador e, ao autenticar (login local, Google OAuth ou cadastro), sobrescreve automaticamente a preferência do usuário no banco mantendo o tema escolhido no login.
+- **Prevenção de *Flash* (Anti-FOUC) e Telas de Erro Tematizadas (`main.php`, `auth.php`, `403.php`, `404.php`, `500.php`, `503.php`, `public/js/app.js`):** Script inline no `<head>` aplicando o tema antes da pintura inicial, reação em tempo real a `prefers-color-scheme` e sincronização entre abas (`storage`), com alternância automática entre `logo.svg` e `logo-dark.svg` em autenticação e páginas de erro.
+
+### Modificado
+- **Refinamento visual de contraste, tabelas, gráficos e ações (`public/css/custom.css`, `app/Views/dashboard/index.php`, `app/Views/reports/index.php`):**
+  - Neutralizada a paleta de textos secundários e rótulos (`--symo-outline`, `--symo-on-surface-variant`, `--bs-secondary-color`) para cinza limpo mais legível no modo escuro (`#B4B4BD` / `#D4D4D8`), removendo o subtom rosado;
+  - Adaptados os gráficos do Dashboard ao tema ativo: grade sutil em *Evolução Financeira* (com atualização ao vivo ao alternar o tema) e remoção da borda branca no gráfico de rosca (*Despesas por Categoria*);
+  - Suavizada a linha divisória entre cabeçalho (`thead`) e corpo (`tbody`) das tabelas para `1px` fino em ambos os temas;
+  - Unificada a cor do botão **Nova Receita** (`.btn-symo-revenue`) com **Nova Despesa** (`.btn-symo-primary`) em ambos os temas;
+  - Invertida a hierarquia de cores das caixas de ícone de **Receitas**, **Despesas** e **Balanço Líquido** no Dashboard e em Relatórios no modo escuro (fundo escuro translúcido + ícone claro).
+
+---
+
 ## [2.7.1] — 2026-12-08 — Refinamento do Logotipo e Ícone (Pontas Suavizadas e Wordmark Customizado 01B)
 
 ### Modificado

@@ -132,6 +132,15 @@ This design system utilizes a structured palette to denote hierarchy and functio
 - **Bright Teal (#3BD7D7):** Reserved for specialized data highlights, tertiary actions, or unique financial indicators, providing a crisp, high-visibility contrast.
 - **Balanced Grey (#9F9F9F):** The updated neutral palette used for borders, secondary text, and background surfaces to maintain a clean, low-strain reading environment.
 
+### Tema Escuro (`[data-bs-theme="dark"]`)
+O Symo oferece suporte nativo aos modos **Claro**, **Escuro** e **Automático (Sistema)** (padrão inicial), integrando o `color-scheme` nativo do navegador com o Bootstrap 5.3 (`data-bs-theme`) e os tokens `--symo-*`:
+- **Superfícies Escuras:** Fundo principal `#121216`, cards/navbar/modais `#18181B`, sub-superfícies/hover `#1F1F24`, bordas `#27272F` / `#353342`.
+- **Texto e Contraste:** Texto primário `#F4F4F6`, secundário `#D4D4D8`, muted `#B4B4BD` (cinza neutro limpo, sem subtom rosado/roxo). Botões sólidos mantêm `#6F02FF` com texto branco; links, ícones e rótulos roxos sobre fundo escuro usam `--symo-primary-text: #A78BFA` para garantir contraste AA.
+- **Ícones de KPI (Receita, Despesa e Balanço):** No modo claro, caixas de ícone usam fundo pastel claro com ícone escuro; no modo escuro, invertem a hierarquia para fundo translúcido escuro com ícone claro de alto contraste (`.symo-kpi-icon-*`).
+- **Gráficos e Tabelas:** Linhas de grade do Chart.js usam transparência sutil adaptada ao tema (`rgba(255,255,255,0.07)` no escuro) e o gráfico de rosca renderiza sem borda branca (`borderWidth: 0`). Cabeçalhos de tabela utilizam linha divisória fina (`1px`) em ambos os temas.
+- **Sidebar:** Mantém o gradiente roxo profundo oficial em ambos os temas, com borda direita sutil no modo escuro.
+- **Logotipo:** Alternância automática por CSS entre `logo.svg` (claro) e `logo-dark.svg` (escuro) nas telas de autenticação e páginas de erro.
+
 ## Typography
 The system uses **Inter** for its exceptional legibility in data-heavy environments across all text roles.
 

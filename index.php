@@ -306,6 +306,7 @@ Router::post('/lixeira/expurgar', [TrashController::class, 'purge']);
 // Preferências pessoais de exibição
 Router::get('/configuracoes', [SettingsController::class, 'index']);
 Router::post('/configuracoes/salvar', [SettingsController::class, 'update']);
+Router::post('/configuracoes/tema', [SettingsController::class, 'updateTheme']);
 
 // FASE 22: Gestão do Sistema, Atualizações, Histórico e Diagnóstico (Exclusivo dev)
 Router::get('/sistema', [SystemController::class, 'index']);

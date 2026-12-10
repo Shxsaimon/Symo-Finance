@@ -52,6 +52,7 @@ class DefaultDataHelper
             ['chave' => 'separador_decimal', 'valor' => ',', 'tipo' => 'string'],
             ['chave' => 'separador_milhar', 'valor' => '.', 'tipo' => 'string'],
             ['chave' => 'registros_por_pagina', 'valor' => '25', 'tipo' => 'integer'],
+            ['chave' => 'tema', 'valor' => 'sistema', 'tipo' => 'string'],
         ];
     }
 

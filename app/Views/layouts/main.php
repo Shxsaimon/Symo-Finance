@@ -14,6 +14,8 @@ $cleanPageTitle = preg_replace('/\s+[—-]\s+Symo$/u', '', $rawPageTitle) ?? $ra
 $browserTitle = stripos($cleanPageTitle, 'Symo') !== false ? $cleanPageTitle : ($cleanPageTitle . ' - Symo');
 $faviconVersion = (string) (@filemtime(APP_ROOT . '/public/img/favicon.svg') ?: '1');
 $logoWhiteVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo-white.svg') ?: '1');
+$customCssVersion = (string) (@filemtime(APP_ROOT . '/public/css/custom.css') ?: '1');
+$userTheme = AuthHelper::check() ? (new Setting())->getUserTheme((int) AuthHelper::id()) : 'sistema';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -21,13 +23,40 @@ $logoWhiteVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo-white.svg'
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="<?= CsrfHelper::getToken() ?>">
+    <meta name="symo-base-url" content="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="symo-authenticated" content="1">
+    <script>
+    (function () {
+        var valid = ['claro', 'escuro', 'sistema'];
+        var serverTheme = <?= json_encode($userTheme) ?>;
+        var pref = valid.indexOf(serverTheme) !== -1 ? serverTheme : 'sistema';
+        try {
+            if (localStorage.getItem('symo_theme_pending_sync') === '1') {
+                var pending = localStorage.getItem('symo_theme');
+                if (pending === 'claro' || pending === 'escuro') {
+                    pref = pending;
+                }
+            } else {
+                localStorage.setItem('symo_theme', pref);
+            }
+        } catch (e) {}
+        var isDark = pref === 'escuro' || (pref === 'sistema' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-symo-theme', pref);
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+            meta.setAttribute('content', pref === 'escuro' ? 'dark' : (pref === 'claro' ? 'light' : 'light dark'));
+        }
+    })();
+    </script>
     <title><?= htmlspecialchars($browserTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
     <!-- Assets Locais Obrigatórios (Sem CDNs externas) -->
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= ASSET_URL ?>/css/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css">
+    <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css?v=<?= $customCssVersion ?>">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg?v=<?= $faviconVersion ?>">

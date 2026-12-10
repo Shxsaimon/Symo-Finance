@@ -4,6 +4,9 @@
  */
 
 :root {
+  color-scheme: light dark;
+  accent-color: #6f02ff;
+
   /* Cores de Superfície */
   --symo-surface: #faf9f9;
   --symo-surface-dim: #dadada;
@@ -17,18 +20,19 @@
 
   /* Cores de Texto e Contraste */
   --symo-on-surface: #1a1c1c;
-  --symo-on-surface-variant: #4a4457;
+  --symo-on-surface-variant: #4b5563;
   --symo-inverse-surface: #2f3131;
   --symo-inverse-on-surface: #f1f0f0;
 
   /* Contornos e Bordas */
-  --symo-outline: #7b7489;
-  --symo-outline-variant: #ccc3da;
+  --symo-outline: #6b7280;
+  --symo-outline-variant: #d1d5db;
   --symo-surface-tint: #7114ff;
 
   /* Paleta Primária (Electric Violet) */
   --symo-primary: #5300c4;
   --symo-primary-brand: #6f02ff;
+  --symo-primary-text: #6f02ff;
   --symo-on-primary: #ffffff;
   --symo-primary-container: #6f02ff;
   --symo-on-primary-container: #ddcdff;
@@ -555,7 +559,7 @@ body.is-scrolling {
 }
 
 .btn-symo-revenue {
-  background-color: var(--symo-on-primary-fixed-variant);
+  background-color: var(--symo-primary-brand);
   color: #ffffff;
   border: 1px solid transparent;
   border-radius: var(--symo-rounded-default);
@@ -572,7 +576,7 @@ body.is-scrolling {
 
 .btn-symo-revenue:hover,
 .btn-symo-revenue:focus {
-  background-color: #6f02ff;
+  background-color: var(--symo-primary);
   color: #ffffff;
   text-decoration: none;
 }
@@ -701,4 +705,416 @@ body.is-scrolling {
 
 .symo-back-link:hover {
   text-decoration: underline;
+}
+
+/* ==========================================================================
+   Alternância de Logotipo por Tema (Claro / Escuro)
+   ========================================================================== */
+.symo-logo-dark {
+  display: none !important;
+}
+
+[data-bs-theme="dark"] .symo-logo-light {
+  display: none !important;
+}
+
+[data-bs-theme="dark"] .symo-logo-dark {
+  display: block !important;
+}
+
+/* ==========================================================================
+   Seletor de Tema (Menu do Usuário, /configuracoes e Autenticação)
+   ========================================================================== */
+.symo-theme-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--symo-rounded-default);
+  background-color: var(--symo-surface-container-low);
+  border: 1px solid var(--symo-neutral-200);
+}
+
+.symo-theme-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-radius: calc(var(--symo-rounded-default) - 2px);
+  background: transparent;
+  color: var(--symo-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.symo-theme-switcher-btn:hover {
+  color: var(--symo-on-surface);
+  background-color: rgba(111, 2, 255, 0.08);
+}
+
+.symo-theme-switcher-btn.active,
+.symo-theme-switcher-btn[aria-pressed="true"] {
+  background-color: var(--symo-primary-brand);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(111, 2, 255, 0.28);
+}
+
+.symo-theme-option-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--symo-rounded-default);
+  border: 1.5px solid var(--symo-neutral-200);
+  background-color: var(--symo-surface-container-lowest);
+  color: var(--symo-on-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.symo-theme-option-card:hover {
+  border-color: var(--symo-primary-text);
+}
+
+.symo-theme-option-input:checked + .symo-theme-option-card {
+  border-color: var(--symo-primary-brand);
+  background-color: var(--symo-primary-fixed);
+  box-shadow: 0 0 0 3px rgba(111, 2, 255, 0.14);
+}
+
+.symo-theme-option-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--symo-surface-container-low);
+  color: var(--symo-primary-text);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.symo-theme-option-input:checked + .symo-theme-option-card .symo-theme-option-icon {
+  background-color: var(--symo-primary-brand);
+  color: #ffffff;
+}
+
+.symo-auth-theme-btn {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1050;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid var(--symo-neutral-200);
+  background-color: var(--symo-surface-container-lowest);
+  color: var(--symo-on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: var(--symo-shadow-soft);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.symo-auth-theme-btn:hover {
+  border-color: var(--symo-primary-text);
+  color: var(--symo-primary-text);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Fundação de Tema Escuro (Etapa 21.2 — Bootstrap 5.3 + Design Tokens Symo)
+   ========================================================================== */
+[data-bs-theme="light"] {
+  color-scheme: light;
+}
+
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  accent-color: #8b4bff;
+
+  /* Superfícies Dark (Grafite / Obsidian confortável) */
+  --symo-surface: #121216;
+  --symo-surface-dim: #0d0d10;
+  --symo-surface-bright: #1c1c22;
+  --symo-surface-container-lowest: #18181b;
+  --symo-surface-container-low: #1f1f24;
+  --symo-surface-container: #24242b;
+  --symo-surface-container-high: #2c2c35;
+  --symo-surface-container-highest: #34343f;
+  --symo-surface-variant: #27272f;
+
+  /* Texto e Contraste (cinzas neutros puros, sem matiz rosada) */
+  --symo-on-surface: #f4f4f6;
+  --symo-on-surface-variant: #d4d4d8;
+  --symo-inverse-surface: #f4f4f6;
+  --symo-inverse-on-surface: #18181b;
+
+  /* Contornos e Bordas */
+  --symo-outline: #b4b4bd;
+  --symo-outline-variant: #32323a;
+
+  /* Marca (botões sólidos mantêm #6f02ff; textos/links sobem para #a78bfa para contraste AA) */
+  --symo-primary: #793cfe;
+  --symo-primary-brand: #6f02ff;
+  --symo-primary-text: #a78bfa;
+  --symo-primary-fixed: rgba(139, 75, 255, 0.22);
+  --symo-on-primary-fixed: #e9ddff;
+  --symo-on-primary-fixed-variant: #c4b5fd;
+
+  /* Feedback semântico adaptado ao escuro */
+  --symo-error: #f87171;
+  --symo-error-container: rgba(239, 68, 68, 0.18);
+  --symo-on-error-container: #fecaca;
+  --symo-success: #34d399;
+  --symo-success-container: rgba(16, 185, 129, 0.18);
+
+  /* Neutros */
+  --symo-background: #121216;
+  --symo-on-background: #f4f4f6;
+  --symo-neutral-100: #1f1f24;
+  --symo-neutral-200: #27272f;
+  --symo-neutral-300: #35353f;
+  --symo-neutral-600: #b4b4bd;
+  --symo-neutral-900: #f4f4f6;
+
+  /* Sombras tonais para superfícies escuras */
+  --symo-shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --symo-shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.4);
+
+  /* Tokens Bootstrap 5.3 alinhados à superfície do Symo */
+  --bs-body-bg: #121216;
+  --bs-body-color: #f4f4f6;
+  --bs-secondary-color: #b4b4bd;
+  --bs-tertiary-bg: #1f1f24;
+  --bs-border-color: #27272f;
+  --bs-card-bg: #18181b;
+  --bs-modal-bg: #18181b;
+  --bs-dropdown-bg: #18181b;
+  --bs-dropdown-border-color: #2c2c35;
+  --bs-dropdown-link-color: #f4f4f6;
+  --bs-dropdown-link-hover-bg: #24242b;
+  --bs-dropdown-link-hover-color: #ffffff;
+}
+
+/* Scrollbar adaptada ao Tema Escuro */
+[data-bs-theme="dark"] *.is-scrolling,
+html[data-bs-theme="dark"].is-scrolling,
+[data-bs-theme="dark"] body.is-scrolling {
+  --symo-scrollbar-thumb: rgba(255, 255, 255, 0.25);
+}
+
+[data-bs-theme="dark"] *::-webkit-scrollbar-thumb:active {
+  background-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+@supports (-moz-appearance: none) {
+  [data-bs-theme="dark"] *.is-scrolling,
+  html[data-bs-theme="dark"].is-scrolling,
+  [data-bs-theme="dark"] body.is-scrolling {
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+}
+
+/* Acabamento da Sidebar no Tema Escuro (mantém gradiente roxo + separador sutil) */
+[data-bs-theme="dark"] .sidebar-symo {
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Harmonização de componentes Symo e utilitários Bootstrap no Tema Escuro */
+[data-bs-theme="dark"] .bg-white {
+  background-color: var(--symo-surface-container-lowest) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+  background-color: var(--symo-surface-container-low) !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+  color: var(--symo-on-surface) !important;
+}
+
+[data-bs-theme="dark"] .text-muted {
+  color: var(--symo-outline) !important;
+}
+
+[data-bs-theme="dark"] .border,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border-bottom,
+[data-bs-theme="dark"] .border-start,
+[data-bs-theme="dark"] .border-end {
+  border-color: var(--symo-neutral-200) !important;
+}
+
+[data-bs-theme="dark"] .btn-symo-secondary {
+  background-color: var(--symo-surface-container-low);
+  color: var(--symo-primary-text);
+  border-color: var(--symo-neutral-300);
+}
+
+[data-bs-theme="dark"] .btn-symo-secondary:hover,
+[data-bs-theme="dark"] .btn-symo-secondary:focus {
+  background-color: var(--symo-surface-container-high);
+  border-color: var(--symo-primary-text);
+  color: #e9ddff;
+}
+
+[data-bs-theme="dark"] .nav-pills-symo {
+  background-color: var(--symo-surface-container-low);
+}
+
+[data-bs-theme="dark"] .nav-pills-symo .nav-link {
+  color: var(--symo-primary-text);
+}
+
+[data-bs-theme="dark"] .nav-pills-symo .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #e9ddff;
+}
+
+[data-bs-theme="dark"] .symo-month-nav {
+  background-color: var(--symo-surface-container-lowest);
+  border-color: var(--symo-neutral-300);
+}
+
+[data-bs-theme="dark"] .symo-month-nav > a,
+[data-bs-theme="dark"] .symo-back-link {
+  color: var(--symo-primary-text);
+}
+
+[data-bs-theme="dark"] .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--symo-on-surface);
+  --bs-table-border-color: var(--symo-neutral-200);
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
+  --bs-table-hover-bg: rgba(139, 75, 255, 0.08);
+}
+
+[data-bs-theme="dark"] .table-light,
+[data-bs-theme="dark"] .table thead.table-light th {
+  --bs-table-bg: var(--symo-surface-container-low);
+  --bs-table-color: var(--symo-on-surface);
+  background-color: var(--symo-surface-container-low) !important;
+  color: var(--symo-on-surface) !important;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select,
+[data-bs-theme="dark"] .input-group-text {
+  background-color: var(--symo-surface-container-low);
+  border-color: var(--symo-neutral-300);
+  color: var(--symo-on-surface);
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+  background-color: var(--symo-surface-container);
+  border-color: var(--symo-primary-text);
+  box-shadow: 0 0 0 0.2rem rgba(139, 75, 255, 0.22);
+  color: var(--symo-on-surface);
+}
+
+[data-bs-theme="dark"] .modal-content,
+[data-bs-theme="dark"] .symo-modal-content {
+  background-color: var(--symo-surface-container-lowest);
+  border: 1px solid var(--symo-neutral-200);
+  color: var(--symo-on-surface);
+}
+
+[data-bs-theme="dark"] .modal-footer.bg-light,
+[data-bs-theme="dark"] .modal-header.bg-light {
+  background-color: var(--symo-surface-container-low) !important;
+}
+
+[data-bs-theme="dark"] .badge.text-bg-light {
+  background-color: var(--symo-surface-container-high) !important;
+  color: var(--symo-on-surface-variant) !important;
+}
+
+[data-bs-theme="dark"] .list-group-item {
+  background-color: var(--symo-surface-container-lowest);
+  border-color: var(--symo-neutral-200);
+  color: var(--symo-on-surface);
+}
+
+[data-bs-theme="dark"] .btn-close:not(.btn-close-white) {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ==========================================================================
+   Padronização de Divisórias de Tabela (ambos os temas) e Ícones de KPI
+   ========================================================================== */
+.table > thead > tr > th {
+  color: var(--symo-on-surface);
+  border-bottom: 1px solid var(--symo-neutral-200) !important;
+  border-top: 0;
+}
+
+.table > :not(:first-child) {
+  border-top: 0 !important;
+}
+
+.table > tbody > tr > td {
+  border-bottom: 1px solid var(--symo-neutral-100);
+}
+
+.symo-kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.symo-kpi-icon-income {
+  background-color: #d1fae5;
+  color: #047857;
+}
+
+.symo-kpi-icon-expense {
+  background-color: #ffdad6;
+  color: #ba1a1a;
+}
+
+.symo-kpi-icon-balance-pos {
+  background-color: #e0f2fe;
+  color: #0284c7;
+}
+
+.symo-kpi-icon-balance-neg {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+/* No modo escuro, inverte a hierarquia: fundo escuro translúcido + ícone em tom claro vibrante */
+[data-bs-theme="dark"] .symo-kpi-icon-income {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+[data-bs-theme="dark"] .symo-kpi-icon-expense {
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+}
+
+[data-bs-theme="dark"] .symo-kpi-icon-balance-pos {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+[data-bs-theme="dark"] .symo-kpi-icon-balance-neg {
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #f87171;
 }

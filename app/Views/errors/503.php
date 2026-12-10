@@ -7,16 +7,29 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
  * Symo — View de Manutenção / Atualização em Andamento (HTTP 503)
  */
 http_response_code(503);
+$faviconVersion = (string) (@filemtime(APP_ROOT . '/public/img/favicon.svg') ?: '1');
+$logoVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo.svg') ?: '1');
+$logoDarkVersion = (string) (@filemtime(APP_ROOT . '/public/img/logo-dark.svg') ?: '1');
+$customCssVersion = (string) (@filemtime(APP_ROOT . '/public/css/custom.css') ?: '1');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta http-equiv="refresh" content="20">
+    <script>
+    (function () {
+        var pref = 'sistema';
+        try { var s = localStorage.getItem('symo_theme'); if (s === 'claro' || s === 'escuro' || s === 'sistema') pref = s; } catch (e) {}
+        var isDark = pref === 'escuro' || (pref === 'sistema' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+    })();
+    </script>
     <title>Atualizando o Symo - Voltamos em instantes</title>
-    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg?v=<?= (string) (@filemtime(APP_ROOT . '/public/img/favicon.svg') ?: '1') ?>">
-    <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css">
+    <link rel="icon" type="image/svg+xml" href="<?= ASSET_URL ?>/img/favicon.svg?v=<?= $faviconVersion ?>">
+    <link rel="stylesheet" href="<?= ASSET_URL ?>/css/custom.css?v=<?= $customCssVersion ?>">
     <style>
         body {
             background-color: var(--symo-surface, #faf9f9);
@@ -31,10 +44,10 @@ http_response_code(503);
             box-sizing: border-box;
         }
         .maintenance-card {
-            background: #ffffff;
-            border: 1px solid #e3e2e2;
+            background: var(--symo-surface-container-lowest, #ffffff);
+            border: 1px solid var(--symo-neutral-200, #e3e2e2);
             border-radius: 1rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            box-shadow: var(--symo-shadow-deep, 0 4px 20px rgba(0, 0, 0, 0.05));
             max-width: 540px;
             width: 100%;
             padding: 2.5rem 2rem;
@@ -42,12 +55,14 @@ http_response_code(503);
         }
         .maintenance-logo {
             height: 36px;
-            margin-bottom: 1.5rem;
+            width: auto;
+            display: block;
+            margin: 0 auto 1.5rem auto;
         }
         .maintenance-badge {
             display: inline-block;
             background: var(--symo-primary-fixed, #efe5ff);
-            color: var(--symo-primary-brand, #6f02ff);
+            color: var(--symo-primary-text, #6f02ff);
             font-size: 0.78rem;
             font-weight: 700;
             letter-spacing: 0.04em;
@@ -59,12 +74,12 @@ http_response_code(503);
         .maintenance-title {
             font-size: 1.5rem;
             font-weight: 700;
-            color: #1a1c1c;
+            color: var(--symo-on-surface, #1a1c1c);
             margin: 0 0 0.75rem 0;
         }
         .maintenance-description {
             font-size: 0.95rem;
-            color: #7b7489;
+            color: var(--symo-outline, #7b7489);
             line-height: 1.6;
             margin: 0 0 1.75rem 0;
         }
@@ -95,7 +110,8 @@ http_response_code(503);
 </head>
 <body>
     <main class="maintenance-card">
-        <img src="<?= ASSET_URL ?>/img/logo.svg?v=<?= (string) (@filemtime(APP_ROOT . '/public/img/logo.svg') ?: '1') ?>" alt="Symo" class="maintenance-logo">
+        <img src="<?= ASSET_URL ?>/img/logo.svg?v=<?= $logoVersion ?>" alt="Symo" class="maintenance-logo symo-logo-light">
+        <img src="<?= ASSET_URL ?>/img/logo-dark.svg?v=<?= $logoDarkVersion ?>" alt="Symo" class="maintenance-logo symo-logo-dark">
         <div><span class="maintenance-badge">Atualização em andamento</span></div>
         <h1 class="maintenance-title">O Symo está sendo atualizado.</h1>
         <p class="maintenance-description">

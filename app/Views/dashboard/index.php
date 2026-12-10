@@ -95,7 +95,7 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
         <div class="symo-card h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <span class="label-caps">Receitas de <?= $mesesNomes[$mes] ?></span>
-                <div class="icon-box" style="background-color: #d1fae5; color: #047857; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <div class="icon-box symo-kpi-icon symo-kpi-icon-income">
                     <i class="bi bi-arrow-down-left fs-5"></i>
                 </div>
             </div>
@@ -116,7 +116,7 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
         <div class="symo-card h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <span class="label-caps">Despesas de <?= $mesesNomes[$mes] ?></span>
-                <div class="icon-box" style="background-color: #ffdad6; color: #ba1a1a; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <div class="icon-box symo-kpi-icon symo-kpi-icon-expense">
                     <i class="bi bi-arrow-up-right fs-5"></i>
                 </div>
             </div>
@@ -137,7 +137,7 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
         <div class="symo-card h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <span class="label-caps">Balanço Líquido</span>
-                <div class="icon-box" style="background-color: <?= $balancoPositivo ? '#e0f2fe' : '#fee2e2' ?>; color: <?= $balancoPositivo ? '#0284c7' : '#dc2626' ?>; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <div class="icon-box symo-kpi-icon <?= $balancoPositivo ? 'symo-kpi-icon-balance-pos' : 'symo-kpi-icon-balance-neg' ?>">
                     <i class="bi bi-pie-chart fs-5"></i>
                 </div>
             </div>
@@ -231,7 +231,7 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0 table-sm" style="font-size: 0.88rem;">
-                        <thead class="table-light">
+                        <thead>
                             <tr class="label-caps">
                                 <th>Vencimento</th>
                                 <th>Descrição / Categoria</th>
@@ -382,18 +382,29 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
 <!-- 4. SCRIPTS DE RENDERIZAÇÃO DO CHART.JS LOCAL -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const getChartThemePalette = () => {
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        return {
+            gridColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.06)',
+            tickColor: isDark ? '#b4b4bd' : '#6b7280',
+        };
+    };
+
+    let chartEvolucaoInstance = null;
+
     // -------------------------------------------------------------------------
     // GRÁFICO 1: EVOLUÇÃO MENSAL (BARRAS AGRUPADAS)
     // -------------------------------------------------------------------------
     const ctxEvolucao = document.getElementById('chartEvolucaoMensal');
     if (ctxEvolucao) {
         const evolucaoDados = <?= json_encode($evolucaoMensal, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+        const chartPalette = getChartThemePalette();
         
         const labels = evolucaoDados.map(item => item.label);
         const dataReceitas = evolucaoDados.map(item => item.total_receitas);
         const dataDespesas = evolucaoDados.map(item => item.total_despesas);
 
-        new Chart(ctxEvolucao, {
+        chartEvolucaoInstance = new Chart(ctxEvolucao, {
             type: 'bar',
             data: {
                 labels: labels,
@@ -443,7 +454,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         grid: {
                             display: false
                         },
+                        border: {
+                            display: false
+                        },
                         ticks: {
+                            color: chartPalette.tickColor,
                             font: {
                                 family: 'Inter',
                                 size: 12
@@ -452,10 +467,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     y: {
                         beginAtZero: true,
+                        border: {
+                            display: false
+                        },
                         grid: {
-                            color: '#F3F4F6'
+                            color: chartPalette.gridColor
                         },
                         ticks: {
+                            color: chartPalette.tickColor,
                             font: {
                                 family: 'Inter',
                                 size: 11
@@ -489,8 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     datasets: [{
                         data: catValues,
                         backgroundColor: catColors,
-                        borderWidth: 2,
-                        borderColor: '#FFFFFF'
+                        borderWidth: 0
                     }]
                 },
                 options: {
@@ -515,6 +533,16 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
+
+    // Atualiza cores de grade e rótulos dos gráficos ao vivo ao trocar de tema
+    window.addEventListener('symo:themechange', () => {
+        if (!chartEvolucaoInstance) return;
+        const p = getChartThemePalette();
+        chartEvolucaoInstance.options.scales.x.ticks.color = p.tickColor;
+        chartEvolucaoInstance.options.scales.y.ticks.color = p.tickColor;
+        chartEvolucaoInstance.options.scales.y.grid.color = p.gridColor;
+        chartEvolucaoInstance.update('none');
+    });
 
     // -------------------------------------------------------------------------
     // MODAL DE LANÇAMENTOS NO DASHBOARD: COMPORTAMENTO DE DESPESA

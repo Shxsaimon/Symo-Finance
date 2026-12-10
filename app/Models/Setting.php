@@ -13,7 +13,8 @@ class Setting extends Model
 {
     protected string $tabela = 'configuracoes';
     protected string $chavePrimaria = 'id';
-    private const PREFERENCIAS_USUARIO = ['simbolo_moeda', 'separador_decimal', 'separador_milhar', 'registros_por_pagina'];
+    private const PREFERENCIAS_USUARIO = ['simbolo_moeda', 'separador_decimal', 'separador_milhar', 'registros_por_pagina', 'tema'];
+    public const TEMAS_PERMITIDOS = ['claro', 'escuro', 'sistema'];
 
     public function getUserPreferences(int $userId): array
     {
@@ -24,6 +25,29 @@ class Setting extends Model
             $settings[$row['chave']] = $this->castValue($row['valor'], (string) $row['tipo']);
         }
         return $settings;
+    }
+
+    /**
+     * Retorna o tema preferido do usuário ('claro', 'escuro' ou 'sistema').
+     */
+    public function getUserTheme(int $userId): string
+    {
+        if ($userId <= 0) {
+            return 'sistema';
+        }
+
+        try {
+            $stmt = $this->db->prepare('SELECT valor FROM configuracoes_usuario WHERE usuario_id = :usuario_id AND chave = :chave LIMIT 1');
+            $stmt->execute(['usuario_id' => $userId, 'chave' => 'tema']);
+            $valor = $stmt->fetchColumn();
+            if (is_string($valor) && in_array($valor, self::TEMAS_PERMITIDOS, true)) {
+                return $valor;
+            }
+        } catch (Throwable) {
+            // Fallback seguro para modo automático caso o banco não esteja acessível
+        }
+
+        return 'sistema';
     }
 
     public function updateUserPreferences(array $settings, int $userId): bool

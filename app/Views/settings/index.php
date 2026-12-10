@@ -59,6 +59,43 @@ $csrfToken = CsrfHelper::generateToken();
                     </select>
                 </div>
 
+                <?php $temaAtual = (string) ($settings['tema'] ?? 'sistema'); ?>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold d-block mb-2">Tema da Interface</label>
+                    <div class="row g-3" role="radiogroup" aria-label="Tema da Interface">
+                        <div class="col-md-4">
+                            <input class="visually-hidden symo-theme-option-input" type="radio" name="tema" id="temaClaro" value="claro" <?= $temaAtual === 'claro' ? 'checked' : '' ?>>
+                            <label class="symo-theme-option-card" for="temaClaro">
+                                <span class="symo-theme-option-icon"><i class="bi bi-sun-fill"></i></span>
+                                <span>
+                                    <span class="d-block fw-semibold">Claro</span>
+                                    <small class="text-muted">Superfícies claras de alto brilho</small>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="col-md-4">
+                            <input class="visually-hidden symo-theme-option-input" type="radio" name="tema" id="temaEscuro" value="escuro" <?= $temaAtual === 'escuro' ? 'checked' : '' ?>>
+                            <label class="symo-theme-option-card" for="temaEscuro">
+                                <span class="symo-theme-option-icon"><i class="bi bi-moon-stars-fill"></i></span>
+                                <span>
+                                    <span class="d-block fw-semibold">Escuro</span>
+                                    <small class="text-muted">Grafite confortável para baixa luz</small>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="col-md-4">
+                            <input class="visually-hidden symo-theme-option-input" type="radio" name="tema" id="temaSistema" value="sistema" <?= $temaAtual === 'sistema' ? 'checked' : '' ?>>
+                            <label class="symo-theme-option-card" for="temaSistema">
+                                <span class="symo-theme-option-icon"><i class="bi bi-circle-half"></i></span>
+                                <span>
+                                    <span class="d-block fw-semibold">Automático</span>
+                                    <small class="text-muted">Segue o sistema (<span id="symoAutoThemeState">Sistema</span>)</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="d-flex justify-content-end">
                     <button type="submit" class="btn btn-symo-primary">
                         <i class="bi bi-check2-circle me-1"></i>Salvar Preferências

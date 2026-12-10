@@ -180,4 +180,186 @@ document.addEventListener('DOMContentLoaded', () => {
             currentHoverTarget = null;
         }
     });
+
+    // 6. Gerenciador Global de Tema (Claro, Escuro e Automático)
+    const THEME_KEY = 'symo_theme';
+    const PENDING_SYNC_KEY = 'symo_theme_pending_sync';
+    const VALID_THEMES = ['claro', 'escuro', 'sistema'];
+    const mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    const getSystemResolved = () => (mediaDark && mediaDark.matches ? 'dark' : 'light');
+
+    const resolveTheme = (pref) => {
+        if (pref === 'escuro') return 'dark';
+        if (pref === 'claro') return 'light';
+        return getSystemResolved();
+    };
+
+    const getCurrentPref = () => {
+        const attr = document.documentElement.getAttribute('data-symo-theme');
+        if (VALID_THEMES.includes(attr)) return attr;
+        try {
+            const stored = localStorage.getItem(THEME_KEY);
+            if (VALID_THEMES.includes(stored)) return stored;
+        } catch (e) {}
+        return 'sistema';
+    };
+
+    const updateThemeControlsUI = (pref, resolved) => {
+        // 6.1 Botões do seletor compacto no dropdown do usuário
+        document.querySelectorAll('[data-symo-theme-choice]').forEach((btn) => {
+            const isSelected = btn.getAttribute('data-symo-theme-choice') === pref;
+            btn.classList.toggle('active', isSelected);
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+
+        // 6.2 Radios da tela /configuracoes
+        document.querySelectorAll('input[name="tema"].symo-theme-option-input').forEach((radio) => {
+            radio.checked = radio.value === pref;
+        });
+
+        // 6.3 Rótulo dinâmico do modo Automático (ex.: "Claro agora" / "Escuro agora")
+        const autoStateEl = document.getElementById('symoAutoThemeState');
+        if (autoStateEl) {
+            autoStateEl.textContent = getSystemResolved() === 'dark' ? 'Escuro agora' : 'Claro agora';
+        }
+
+        // 6.4 Botão discreto de alternância na tela de login/cadastro
+        const authBtn = document.getElementById('btnAuthThemeToggle');
+        if (authBtn) {
+            const isDark = resolved === 'dark';
+            const icon = authBtn.querySelector('i');
+            if (icon) {
+                icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            }
+            const nextLabel = isDark ? 'Alternar para tema claro' : 'Alternar para tema escuro';
+            authBtn.setAttribute('aria-label', nextLabel);
+            authBtn.setAttribute('title', nextLabel);
+        }
+    };
+
+    const applyTheme = (pref, { persistLocal = true } = {}) => {
+        const normalized = VALID_THEMES.includes(pref) ? pref : 'sistema';
+        const resolved = resolveTheme(normalized);
+
+        document.documentElement.setAttribute('data-bs-theme', resolved);
+        document.documentElement.setAttribute('data-symo-theme', normalized);
+
+        const metaScheme = document.querySelector('meta[name="color-scheme"]');
+        if (metaScheme) {
+            metaScheme.setAttribute('content', normalized === 'escuro' ? 'dark' : (normalized === 'claro' ? 'light' : 'light dark'));
+        }
+
+        if (persistLocal) {
+            try {
+                localStorage.setItem(THEME_KEY, normalized);
+            } catch (e) {}
+        }
+
+        updateThemeControlsUI(normalized, resolved);
+        window.dispatchEvent(new CustomEvent('symo:themechange', { detail: { pref: normalized, resolved } }));
+    };
+
+    const persistThemeToServer = async (pref) => {
+        const isAuthenticated = document.querySelector('meta[name="symo-authenticated"]')?.getAttribute('content') === '1';
+        if (!isAuthenticated) return;
+
+        const baseUrl = document.querySelector('meta[name="symo-base-url"]')?.getAttribute('content') || '';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        if (!csrfToken) return;
+
+        const body = new URLSearchParams();
+        body.set('tema', pref);
+        body.set('csrf_token', csrfToken);
+
+        try {
+            await fetch(`${baseUrl}/configuracoes/tema`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: body.toString(),
+                credentials: 'same-origin',
+            });
+        } catch (e) {
+            // Falha silenciosa de rede; o tema já permanece aplicado localmente
+        }
+    };
+
+    // Inicializa estado visual dos controles conforme o tema já aplicado pelo script anti-FOUC no <head>
+    const initialPref = getCurrentPref();
+    updateThemeControlsUI(initialPref, resolveTheme(initialPref));
+
+    // Se o usuário alterou o tema na tela de login/cadastro antes de autenticar,
+    // sincroniza automaticamente essa escolha com configuracoes_usuario no servidor.
+    const isAuthPageLoggedIn = document.querySelector('meta[name="symo-authenticated"]')?.getAttribute('content') === '1';
+    if (isAuthPageLoggedIn) {
+        try {
+            if (localStorage.getItem(PENDING_SYNC_KEY) === '1') {
+                const pendingPref = localStorage.getItem(THEME_KEY);
+                localStorage.removeItem(PENDING_SYNC_KEY);
+                if (pendingPref === 'claro' || pendingPref === 'escuro') {
+                    applyTheme(pendingPref, { persistLocal: true });
+                    persistThemeToServer(pendingPref);
+                }
+            }
+        } catch (e) {}
+    }
+
+    // Clique nos botões do seletor compacto no dropdown do usuário
+    document.querySelectorAll('[data-symo-theme-choice]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const chosen = btn.getAttribute('data-symo-theme-choice');
+            if (!VALID_THEMES.includes(chosen)) return;
+            try { localStorage.removeItem(PENDING_SYNC_KEY); } catch (err) {}
+            applyTheme(chosen, { persistLocal: true });
+            persistThemeToServer(chosen);
+        });
+    });
+
+    // Pré-visualização imediata ao selecionar opção de tema em /configuracoes
+    document.querySelectorAll('input[name="tema"].symo-theme-option-input').forEach((radio) => {
+        radio.addEventListener('change', () => {
+            if (radio.checked && VALID_THEMES.includes(radio.value)) {
+                applyTheme(radio.value, { persistLocal: true });
+            }
+        });
+    });
+
+    // Botão discreto na tela de login/cadastro (alterna Claro <-> Escuro e marca para sincronizar ao logar)
+    const authThemeBtn = document.getElementById('btnAuthThemeToggle');
+    if (authThemeBtn) {
+        authThemeBtn.addEventListener('click', () => {
+            const currentlyDark = resolveTheme(getCurrentPref()) === 'dark';
+            const nextPref = currentlyDark ? 'claro' : 'escuro';
+            applyTheme(nextPref, { persistLocal: true });
+            try {
+                localStorage.setItem(PENDING_SYNC_KEY, '1');
+            } catch (e) {}
+        });
+    }
+
+    // Reage em tempo real quando o SO alterna Claro/Escuro e o usuário está no modo Automático
+    if (mediaDark && typeof mediaDark.addEventListener === 'function') {
+        mediaDark.addEventListener('change', () => {
+            const pref = getCurrentPref();
+            if (pref === 'sistema') {
+                applyTheme('sistema', { persistLocal: false });
+            } else {
+                updateThemeControlsUI(pref, resolveTheme(pref));
+            }
+        });
+    }
+
+    // Sincroniza troca de tema entre abas abertas do Symo
+    window.addEventListener('storage', (event) => {
+        if (event.key === THEME_KEY && VALID_THEMES.includes(event.newValue)) {
+            applyTheme(event.newValue, { persistLocal: false });
+        }
+    });
 });

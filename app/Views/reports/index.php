@@ -45,7 +45,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
         <div class="symo-card h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <span class="label-caps">Receitas do Período</span>
-                <div class="icon-box" style="background-color: #d1fae5; color: #047857; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <div class="icon-box symo-kpi-icon symo-kpi-icon-income">
                     <i class="bi bi-arrow-down-left fs-5"></i>
                 </div>
             </div>
@@ -66,7 +66,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
         <div class="symo-card h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <span class="label-caps">Despesas do Período</span>
-                <div class="icon-box" style="background-color: #ffdad6; color: #ba1a1a; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <div class="icon-box symo-kpi-icon symo-kpi-icon-expense">
                     <i class="bi bi-arrow-up-right fs-5"></i>
                 </div>
             </div>
@@ -87,7 +87,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
         <div class="symo-card h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <span class="label-caps">Balanço Líquido</span>
-                <div class="icon-box" style="background-color: <?= $balancoPositivo ? '#e0f2fe' : '#fee2e2' ?>; color: <?= $balancoPositivo ? '#0284c7' : '#dc2626' ?>; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <div class="icon-box symo-kpi-icon <?= $balancoPositivo ? 'symo-kpi-icon-balance-pos' : 'symo-kpi-icon-balance-neg' ?>">
                     <i class="bi bi-pie-chart fs-5"></i>
                 </div>
             </div>

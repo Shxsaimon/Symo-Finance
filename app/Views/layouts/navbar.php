@@ -110,6 +110,26 @@ $currentUriForRedirect = Router::getCurrentUri() ?: '/dashboard';
                     </li>
                 <?php endif; ?>
                 <li><hr class="dropdown-divider my-1"></li>
+                <li class="px-2 py-1">
+                    <div class="d-flex align-items-center justify-content-between mb-1 px-1">
+                        <small class="text-muted fw-semibold" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;">Tema</small>
+                    </div>
+                    <div class="symo-theme-switcher" role="group" aria-label="Selecionar tema da interface">
+                        <button type="button" class="symo-theme-switcher-btn" data-symo-theme-choice="claro" aria-pressed="false" title="Tema Claro">
+                            <i class="bi bi-sun"></i>
+                            <span>Claro</span>
+                        </button>
+                        <button type="button" class="symo-theme-switcher-btn" data-symo-theme-choice="escuro" aria-pressed="false" title="Tema Escuro">
+                            <i class="bi bi-moon-stars"></i>
+                            <span>Escuro</span>
+                        </button>
+                        <button type="button" class="symo-theme-switcher-btn" data-symo-theme-choice="sistema" aria-pressed="false" title="Tema Automático (Sistema)">
+                            <i class="bi bi-circle-half"></i>
+                            <span>Auto</span>
+                        </button>
+                    </div>
+                </li>
+                <li><hr class="dropdown-divider my-1"></li>
                 <li>
                     <form method="post" action="<?= BASE_URL ?>/logout" class="m-0">
                         <?= CsrfHelper::inputField() ?>
