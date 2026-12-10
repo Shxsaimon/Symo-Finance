@@ -22,8 +22,8 @@ $currentUriForRedirect = Router::getCurrentUri() ?: '/dashboard';
     <!-- Lado Esquerdo: Botão Mobile & Título Contextual -->
     <div class="d-flex align-items-center gap-3">
         <!-- Botão Hambúrguer Mobile (abre offcanvas) -->
-        <button class="btn btn-link text-dark p-0 d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas" aria-label="Abrir Menu Lateral">
-            <i class="bi bi-list fs-2" style="color: var(--symo-primary-brand);"></i>
+        <button class="btn btn-link p-0 d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas" aria-label="Abrir Menu Lateral">
+            <i class="bi bi-list fs-2" style="color: var(--symo-primary-text, var(--symo-primary-brand));"></i>
         </button>
 
         <h2 class="navbar-title d-none d-sm-block">
@@ -32,7 +32,7 @@ $currentUriForRedirect = Router::getCurrentUri() ?: '/dashboard';
     </div>
 
     <div class="navbar-actions">
-        <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#modalFeedback" style="font-size: 0.75rem; color: var(--symo-primary-brand);">
+        <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#modalFeedback" style="font-size: 0.75rem; color: var(--symo-primary-text, var(--symo-primary-brand));">
             Versão BETA
         </button>
 
@@ -55,7 +55,7 @@ $currentUriForRedirect = Router::getCurrentUri() ?: '/dashboard';
                         </div>
                     <?php endif; ?>
                     <?php if ($hasPendingNotifications): ?>
-                        <span style="position: absolute; top: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background-color: var(--symo-primary-brand); border: 2px solid #ffffff;" title="Você possui notificações pendentes"></span>
+                        <span style="position: absolute; top: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background-color: var(--symo-primary-brand); border: 2px solid var(--symo-surface-container-lowest, #ffffff);" title="Você possui notificações pendentes"></span>
                     <?php endif; ?>
                 </div>
                 <div class="text-start d-none d-xl-block">

@@ -49,6 +49,11 @@ $userTheme = AuthHelper::check() ? (new Setting())->getUserTheme((int) AuthHelpe
         if (meta) {
             meta.setAttribute('content', pref === 'escuro' ? 'dark' : (pref === 'claro' ? 'light' : 'light dark'));
         }
+        try {
+            if (localStorage.getItem('symo_sidebar_collapsed') === '1') {
+                document.documentElement.setAttribute('data-symo-sidebar', 'collapsed');
+            }
+        } catch (e) {}
     })();
     </script>
     <title><?= htmlspecialchars($browserTitle, ENT_QUOTES, 'UTF-8') ?></title>
@@ -67,9 +72,11 @@ $userTheme = AuthHelper::check() ? (new Setting())->getUserTheme((int) AuthHelpe
         <?php require APP_ROOT . '/app/Views/layouts/sidebar.php'; ?>
 
         <!-- 2. Sidebar Offcanvas para Mobile (< 992px) -->
-        <div class="offcanvas offcanvas-start p-0 d-lg-none" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel" style="width: 280px; background: linear-gradient(180deg, #4a2ec2 0%, #260058 100%);">
-            <div class="offcanvas-header p-3 border-bottom border-white-subtle">
-                <img src="<?= ASSET_URL ?>/img/logo-white.svg?v=<?= $logoWhiteVersion ?>" alt="Symo" height="30">
+        <div class="offcanvas offcanvas-start p-0 d-lg-none symo-offcanvas" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel">
+            <div class="offcanvas-header px-3 py-0 border-bottom border-white border-opacity-10" style="height: 70px;">
+                <a href="<?= BASE_URL ?>/dashboard" class="d-inline-flex align-items-center text-decoration-none" id="sidebarOffcanvasLabel">
+                    <img src="<?= ASSET_URL ?>/img/logo-white.svg?v=<?= $logoWhiteVersion ?>" alt="Symo" height="32">
+                </a>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
             </div>
             <div class="offcanvas-body p-0 d-flex flex-column">
@@ -78,86 +85,86 @@ $userTheme = AuthHelper::check() ? (new Setting())->getUserTheme((int) AuthHelpe
                 $isAdmin     = AuthHelper::isAdmin();
                 $isDev       = AuthHelper::isDev();
                 $currentUri  = Router::getCurrentUri();
+                $isMobActive = function (string $path) use ($currentUri): string {
+                    return ($currentUri === $path || str_starts_with($currentUri, $path . '/')) ? 'active' : '';
+                };
                 ?>
                 <nav class="sidebar-menu">
-                    <div class="sidebar-section-title">Visão Geral</div>
-                    <a href="<?= BASE_URL ?>/dashboard" class="sidebar-nav-link <?= ($currentUri === '/dashboard') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/dashboard" class="sidebar-nav-link <?= $isMobActive('/dashboard') ?>">
                         <i class="bi bi-grid-1x2-fill"></i>
                         <span>Dashboard</span>
                     </a>
 
                     <div class="sidebar-section-title">Movimentações</div>
-                    <a href="<?= BASE_URL ?>/transacoes" class="sidebar-nav-link <?= str_starts_with($currentUri, '/transacoes') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/transacoes" class="sidebar-nav-link <?= $isMobActive('/transacoes') ?>">
                         <i class="bi bi-arrow-left-right"></i>
                         <span>Lançamentos</span>
                     </a>
-                    <a href="<?= BASE_URL ?>/transferencias" class="sidebar-nav-link <?= str_starts_with($currentUri, '/transferencias') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/transferencias" class="sidebar-nav-link <?= $isMobActive('/transferencias') ?>">
                         <i class="bi bi-arrow-repeat"></i>
                         <span>Transferências</span>
                     </a>
-                    <a href="<?= BASE_URL ?>/cartoes" class="sidebar-nav-link <?= str_starts_with($currentUri, '/cartoes') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/cartoes" class="sidebar-nav-link <?= ($isMobActive('/cartoes') || str_starts_with($currentUri, '/faturas')) ? 'active' : '' ?>">
                         <i class="bi bi-credit-card-2-front-fill"></i>
                         <span>Cartões de Crédito</span>
                     </a>
-                    <a href="<?= BASE_URL ?>/investimentos" class="sidebar-nav-link <?= str_starts_with($currentUri, '/investimentos') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/investimentos" class="sidebar-nav-link <?= $isMobActive('/investimentos') ?>">
                         <i class="bi bi-piggy-bank-fill"></i>
                         <span>Investimentos</span>
                     </a>
 
                     <div class="sidebar-section-title">Cadastros</div>
-                    <a href="<?= BASE_URL ?>/contas" class="sidebar-nav-link <?= str_starts_with($currentUri, '/contas') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/contas" class="sidebar-nav-link <?= $isMobActive('/contas') ?>">
                         <i class="bi bi-bank"></i>
                         <span>Contas Bancárias</span>
                     </a>
-                    <a href="<?= BASE_URL ?>/categorias" class="sidebar-nav-link <?= str_starts_with($currentUri, '/categorias') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/categorias" class="sidebar-nav-link <?= $isMobActive('/categorias') ?>">
                         <i class="bi bi-tags-fill"></i>
                         <span>Categorias</span>
                     </a>
-                    <a href="<?= BASE_URL ?>/meios-pagamento" class="sidebar-nav-link <?= str_starts_with($currentUri, '/meios-pagamento') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/meios-pagamento" class="sidebar-nav-link <?= $isMobActive('/meios-pagamento') ?>">
                         <i class="bi bi-wallet2"></i>
                         <span>Meios de Pagamento</span>
                     </a>
 
                     <div class="sidebar-section-title">Relatórios</div>
-                    <a href="<?= BASE_URL ?>/relatorios" class="sidebar-nav-link <?= str_starts_with($currentUri, '/relatorios') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/relatorios" class="sidebar-nav-link <?= $isMobActive('/relatorios') ?>">
                         <i class="bi bi-bar-chart-line-fill"></i>
                         <span>Relatórios Analíticos</span>
                     </a>
 
                     <div class="sidebar-section-title">Administração</div>
-                    <?php if ($isAdmin): ?>
+                    <?php if ($isDev || $isAdmin): ?>
                         <?php if ($isDev): ?>
-                        <a href="<?= BASE_URL ?>/usuarios" class="sidebar-nav-link <?= str_starts_with($currentUri, '/usuarios') ? 'active' : '' ?>">
+                        <a href="<?= BASE_URL ?>/usuarios" class="sidebar-nav-link <?= $isMobActive('/usuarios') ?>">
                             <i class="bi bi-people-fill"></i>
                             <span>Gestão de Usuários</span>
                         </a>
                         <?php endif; ?>
-                        <a href="<?= BASE_URL ?>/lixeira" class="sidebar-nav-link <?= str_starts_with($currentUri, '/lixeira') ? 'active' : '' ?>">
+                        <a href="<?= BASE_URL ?>/lixeira" class="sidebar-nav-link <?= $isMobActive('/lixeira') ?>">
                             <i class="bi bi-trash3-fill"></i>
                             <span>Lixeira do Sistema</span>
                         </a>
                         <?php if ($isDev): ?>
-                        <a href="<?= BASE_URL ?>/auditoria" class="sidebar-nav-link <?= str_starts_with($currentUri, '/auditoria') ? 'active' : '' ?>">
+                        <a href="<?= BASE_URL ?>/auditoria" class="sidebar-nav-link <?= $isMobActive('/auditoria') ?>">
                             <i class="bi bi-shield-check"></i>
                             <span>Trilha de Auditoria</span>
                         </a>
+                        <a href="<?= BASE_URL ?>/feedbacks" class="sidebar-nav-link <?= $isMobActive('/feedbacks') ?>">
+                            <i class="bi bi-chat-left-text-fill"></i>
+                            <span>Feedbacks Recebidos</span>
+                        </a>
+                        <a href="<?= BASE_URL ?>/sistema" class="sidebar-nav-link <?= $isMobActive('/sistema') ?>">
+                            <i class="bi bi-cpu-fill"></i>
+                            <span>Sistema</span>
+                        </a>
                         <?php endif; ?>
-                        <?php if (AuthHelper::isDev()): ?>
-                            <a href="<?= BASE_URL ?>/feedbacks" class="sidebar-nav-link <?= str_starts_with($currentUri, '/feedbacks') ? 'active' : '' ?>">
-                                <i class="bi bi-chat-left-text-fill"></i>
-                                <span>Feedbacks Recebidos</span>
-                            </a>
-                            <a href="<?= BASE_URL ?>/sistema" class="sidebar-nav-link <?= str_starts_with($currentUri, '/sistema') ? 'active' : '' ?>">
-                                <i class="bi bi-cpu-fill"></i>
-                                <span>Sistema</span>
-                            </a>
-                        <?php endif; ?>
-                        <a href="<?= BASE_URL ?>/configuracoes" class="sidebar-nav-link <?= str_starts_with($currentUri, '/configuracoes') ? 'active' : '' ?>">
+                        <a href="<?= BASE_URL ?>/configuracoes" class="sidebar-nav-link <?= $isMobActive('/configuracoes') ?>">
                             <i class="bi bi-gear-fill"></i>
                             <span>Configurações</span>
                         </a>
                     <?php endif; ?>
-                    <a href="<?= BASE_URL ?>/perfil" class="sidebar-nav-link <?= str_starts_with($currentUri, '/perfil') ? 'active' : '' ?>">
+                    <a href="<?= BASE_URL ?>/perfil" class="sidebar-nav-link <?= $isMobActive('/perfil') ?>">
                         <i class="bi bi-person-circle"></i>
                         <span>Perfil</span>
                     </a>

@@ -86,7 +86,8 @@
   /* Espaçamentos e Dimensões */
   --symo-container-max: 1440px;
   --symo-gutter: 1.5rem;
-  --symo-sidebar-width: 300px;
+  --symo-sidebar-width: 280px;
+  --symo-sidebar-collapsed-width: 72px;
 
   /* Raio de Arredondamento */
   --symo-rounded-sm: 0.25rem; /* 4px */
@@ -198,32 +199,12 @@ body.is-scrolling {
   background: transparent;
 }
 
-/* Sidebar Corporativa específica para WebKit */
-.sidebar-symo::-webkit-scrollbar {
-  width: 8px;
-}
-
-.sidebar-symo::-webkit-scrollbar-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.sidebar-symo::-webkit-scrollbar-track {
-  background: transparent !important;
-}
-
-.sidebar-symo::-webkit-scrollbar-track-piece {
-  background: transparent !important;
-}
-
-.sidebar-symo::-webkit-scrollbar-thumb {
-  background-color: var(--symo-scrollbar-thumb);
-  border-radius: var(--symo-rounded-full, 9999px);
-}
-
-.sidebar-symo::-webkit-scrollbar-thumb:active {
-  background-color: rgba(0, 0, 0, 0.45) !important;
+/* Sidebar Corporativa: barra de rolagem sempre invisível */
+.sidebar-symo::-webkit-scrollbar,
+.sidebar-menu::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 /* 2. Firefox (Gecko) */
@@ -241,15 +222,9 @@ body.is-scrolling {
     transition: scrollbar-color 0.5s ease-in-out;
   }
 
-  .sidebar-symo {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-    transition: scrollbar-color 0.5s ease-in-out;
-  }
-
-  .sidebar-symo.is-scrolling {
-    scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
-    transition: scrollbar-color 0.5s ease-in-out;
+  .sidebar-symo,
+  .sidebar-menu {
+    scrollbar-width: none;
   }
 }
 
@@ -260,7 +235,7 @@ body.is-scrolling {
   background-color: var(--symo-background);
 }
 
-/* Sidebar Corporativa (320px fixa no desktop) */
+/* Sidebar Corporativa (fixa no desktop, colapsável para modo ícones) */
 .sidebar-symo {
   width: var(--symo-sidebar-width);
   background: linear-gradient(180deg, #4a2ec2 0%, #260058 100%);
@@ -273,26 +248,156 @@ body.is-scrolling {
   height: 100vh;
   z-index: 1020;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.06);
-  overflow-y: auto;
+  overflow: visible;
+}
+
+html.symo-sidebar-animate .sidebar-symo {
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-header {
+  height: 70px;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  flex-shrink: 0;
 }
 
 .sidebar-brand {
-  padding: 1.5rem 1.5rem 1.25rem 1.5rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   text-decoration: none;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-.sidebar-brand img {
-  height: 38px;
+.sidebar-brand .sidebar-logo-full {
+  height: 32px;
   width: auto;
+  display: block;
+}
+
+.sidebar-brand .sidebar-logo-icon {
+  height: 30px;
+  width: auto;
+  display: none;
+}
+
+/* Botão de recolher/expandir fixado na borda direita do topo da sidebar */
+.sidebar-collapse-btn {
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--symo-neutral-200);
+  background-color: var(--symo-surface-container-lowest);
+  color: #4a2ec2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 1030;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sidebar-collapse-btn .sidebar-collapse-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.sidebar-collapse-btn:hover,
+.sidebar-collapse-btn:focus-visible {
+  background-color: #4a2ec2;
+  border-color: #7c63e6;
+  color: #ffffff;
+  outline: none;
+  box-shadow: 0 4px 12px rgba(74, 46, 194, 0.35);
+}
+
+[data-bs-theme="dark"] .sidebar-collapse-btn {
+  background-color: var(--symo-surface-container-low);
+  border-color: var(--symo-neutral-300);
+  color: var(--symo-on-surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+[data-bs-theme="dark"] .sidebar-collapse-btn:hover,
+[data-bs-theme="dark"] .sidebar-collapse-btn:focus-visible {
+  background-color: #4a2ec2;
+  border-color: #7c63e6;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(74, 46, 194, 0.45);
 }
 
 .sidebar-menu {
   padding: 1rem 0 2rem 0;
   flex-grow: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* Offcanvas Mobile harmonizado com a Sidebar Desktop */
+.symo-offcanvas {
+  width: 280px !important;
+  background: linear-gradient(180deg, #4a2ec2 0%, #260058 100%) !important;
+  color: #ffffff;
+}
+
+/* Modo Recolhido (Desktop >= 992px) */
+@media (min-width: 992px) {
+  html[data-symo-sidebar="collapsed"] .sidebar-symo {
+    width: var(--symo-sidebar-collapsed-width);
+  }
+
+  html[data-symo-sidebar="collapsed"] .sidebar-header {
+    padding: 0;
+    justify-content: center;
+  }
+
+  html[data-symo-sidebar="collapsed"] .sidebar-brand .sidebar-logo-full {
+    display: none;
+  }
+
+  html[data-symo-sidebar="collapsed"] .sidebar-brand .sidebar-logo-icon {
+    display: block;
+  }
+
+  html[data-symo-sidebar="collapsed"] .sidebar-collapse-btn .sidebar-collapse-icon {
+    transform: rotate(180deg);
+  }
+
+  html[data-symo-sidebar="collapsed"] .sidebar-section-title {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.14);
+    margin: 0.7rem 1.15rem;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+  }
+
+  html[data-symo-sidebar="collapsed"] .sidebar-nav-link {
+    padding: 0 1.5rem;
+  }
+
+  html[data-symo-sidebar="collapsed"] .sidebar-nav-link span {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .sidebar-section-title {
@@ -302,24 +407,35 @@ body.is-scrolling {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .sidebar-nav-link {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.7rem 1.5rem;
+  height: 50px;
+  padding: 0 1.5rem;
   color: rgba(255, 255, 255, 0.75);
   text-decoration: none;
   font-size: 0.925rem;
   font-weight: 500;
   position: relative;
-  transition: all 0.2s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-nav-link span {
+  white-space: nowrap;
+  transition: opacity 0.16s ease;
 }
 
 .sidebar-nav-link i {
   font-size: 1.15rem;
   width: 24px;
+  flex-shrink: 0;
   text-align: center;
   color: rgba(255, 255, 255, 0.65);
   transition: color 0.2s ease;

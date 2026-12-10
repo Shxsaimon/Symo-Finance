@@ -64,7 +64,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 | **Fase 18** | Compartilhamento por conta e investimento | Concluída |
 | **Fase 19** | Investimentos | Concluída |
 | **Fase 20** | Perfil do usuário e acesso pela navegação | Concluída |
-| **Fase 21** | Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend | Em progresso (Etapas 21.1–21.2/6) |
+| **Fase 21** | Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend | Em progresso (Etapas 21.1–21.3/6) |
 | **Fase 22** | Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations | Concluída |
 
 ---
@@ -309,7 +309,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 - [x] Integrar novo logotipo e ícone do Symo (Seda Entrelaçada) com variantes para fundo claro, fundo escuro, sidebar e favicon, atualizar `docs/DESIGN.md` e remover configurações corporativas legadas de `/configuracoes`.
 - [x] Remover o sufixo redundante `" — Symo"` dos cabeçalhos internos das telas (preservando a marca na aba do navegador).
 - [x] Implementar suporte a tema Claro, Escuro e Automático com seletor no menu do usuário, em `/configuracoes` e na tela de login/cadastro (com sincronização ao autenticar).
-- [ ] Implementar recolhimento/colapso da sidebar no desktop.
+- [x] Implementar recolhimento/colapso da sidebar no desktop.
 - [ ] Padronizar cores de botões e ações de tabela (excluir, editar, visualizar) em todas as views.
 - [ ] Criar utilitário global de modais de confirmação customizados do Symo e substituir todos os `confirm()`.
 - [ ] Implementar contêiner de Toasts flutuantes com integração ao `FlashHelper` e auto-dismiss.
@@ -320,7 +320,7 @@ Este documento é o arquivo vivo de acompanhamento exclusivo dos **grandes marco
 - [ ] Padronizar o seletor de Mês/Ano do Dashboard com setas e picker central.
 - [ ] Adaptar o gráfico de evolução financeira de 6 meses para visualização em 3 meses paginados no mobile.
 - [ ] Executar revisão e refinamento tela a tela em todo o sistema.
-- **Estado:** Em progresso (Etapas 21.1 e 21.2/6 concluídas até a `v2.8.0`).
+- **Estado:** Em progresso (Etapas 21.1, 21.2 e 21.3/6 concluídas até a `v2.9.0`).
 
 ### Fase 22 — Gestão do Sistema, Histórico de Atualizações e Pipeline Seguro de Migrations
 - [x] Desativar o auto-deploy de produção na `main` na Vercel (`vercel.json` com `git.deploymentEnabled.main = false`) e configurar o Deploy Hook como segredo do repositório (`VERCEL_DEPLOY_HOOK_URL`).

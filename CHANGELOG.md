@@ -17,6 +17,19 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.9.0] — 2026-12-09 — Sidebar Colapsável no Desktop e Harmonização do Layout Mestre (Fase 21 — Etapa 21.3)
+
+### Adicionado
+- **Sidebar Desktop Colapsável (`sidebar.php`, `main.php`, `public/css/custom.css`, `public/js/app.js`):**
+  - Botão circular discreto fixado na borda direita superior da sidebar (ao lado do logotipo) para alternar entre o modo expandido (`280px`) e o modo compacto de ícones (`72px`) com transição suave sem quebra de linha;
+  - Troca automática de `logo-white.svg` para o símbolo isolado `icon-white.svg` quando recolhida, com os títulos de seção convertidos em divisores sutis e tooltips laterais do Bootstrap ativados dinamicamente apenas no modo recolhido;
+  - Persistência da preferência no navegador (`localStorage`, chave `symo_sidebar_collapsed`) com aplicação imediata no `<head>` antes da pintura inicial (anti-pulo) e sincronização entre abas abertas (`storage`).
+
+### Modificado
+- **Harmonização da Navbar e Offcanvas Mobile (`navbar.php`, `main.php`, `public/css/custom.css`):** Alinhada a altura do cabeçalho da sidebar e do offcanvas mobile (`70px`) à barra superior, unificada a detecção de rota ativa de `/faturas` no menu mobile e ajustado o contraste do botão hambúrguer, link "Versão BETA" e borda do indicador de notificações no modo escuro.
+
+---
+
 ## [2.8.1] — 2026-12-09 — Correção de Contraste nas Telas de Autenticação no Modo Escuro
 
 ### Corrigido

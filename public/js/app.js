@@ -362,4 +362,93 @@ document.addEventListener('DOMContentLoaded', () => {
             applyTheme(event.newValue, { persistLocal: false });
         }
     });
+
+    // 7. Gerenciador de Sidebar Colapsável no Desktop (com persistência e tooltips no modo ícones)
+    const SIDEBAR_KEY = 'symo_sidebar_collapsed';
+    const sidebarDesktop = document.getElementById('sidebarDesktop');
+    const sidebarToggleBtn = document.getElementById('btnSidebarToggle');
+
+    if (sidebarDesktop && sidebarToggleBtn) {
+        const sidebarTooltipLinks = sidebarDesktop.querySelectorAll('[data-sidebar-tooltip]');
+        const desktopQuery = window.matchMedia ? window.matchMedia('(min-width: 992px)') : null;
+        const activeTooltips = [];
+
+        const disposeSidebarTooltips = () => {
+            while (activeTooltips.length > 0) {
+                const instance = activeTooltips.pop();
+                try {
+                    instance.dispose();
+                } catch (e) {}
+            }
+            sidebarTooltipLinks.forEach((link) => {
+                link.removeAttribute('title');
+                link.removeAttribute('data-bs-original-title');
+            });
+        };
+
+        const syncSidebarTooltips = (isCollapsed) => {
+            disposeSidebarTooltips();
+            const isDesktop = !desktopQuery || desktopQuery.matches;
+            if (!isCollapsed || !isDesktop || typeof bootstrap === 'undefined' || !bootstrap.Tooltip) {
+                return;
+            }
+            sidebarTooltipLinks.forEach((link) => {
+                const label = link.getAttribute('data-sidebar-tooltip') || '';
+                if (!label) return;
+                const tooltip = new bootstrap.Tooltip(link, {
+                    title: label,
+                    placement: 'right',
+                    trigger: 'hover focus',
+                    container: 'body',
+                });
+                activeTooltips.push(tooltip);
+            });
+        };
+
+        const applySidebarState = (collapsed, { persist = true, animate = false } = {}) => {
+            if (animate) {
+                document.documentElement.classList.add('symo-sidebar-animate');
+            }
+            if (collapsed) {
+                document.documentElement.setAttribute('data-symo-sidebar', 'collapsed');
+                sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+                sidebarToggleBtn.setAttribute('aria-label', 'Expandir menu lateral');
+                sidebarToggleBtn.setAttribute('title', 'Expandir menu lateral');
+            } else {
+                document.documentElement.removeAttribute('data-symo-sidebar');
+                sidebarToggleBtn.setAttribute('aria-expanded', 'true');
+                sidebarToggleBtn.setAttribute('aria-label', 'Recolher menu lateral');
+                sidebarToggleBtn.setAttribute('title', 'Recolher menu lateral');
+            }
+
+            if (persist) {
+                try {
+                    localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+                } catch (e) {}
+            }
+
+            syncSidebarTooltips(collapsed);
+        };
+
+        const isInitiallyCollapsed = document.documentElement.getAttribute('data-symo-sidebar') === 'collapsed';
+        applySidebarState(isInitiallyCollapsed, { persist: false, animate: false });
+
+        sidebarToggleBtn.addEventListener('click', () => {
+            const currentlyCollapsed = document.documentElement.getAttribute('data-symo-sidebar') === 'collapsed';
+            applySidebarState(!currentlyCollapsed, { persist: true, animate: true });
+        });
+
+        if (desktopQuery && typeof desktopQuery.addEventListener === 'function') {
+            desktopQuery.addEventListener('change', () => {
+                const collapsed = document.documentElement.getAttribute('data-symo-sidebar') === 'collapsed';
+                syncSidebarTooltips(collapsed);
+            });
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === SIDEBAR_KEY) {
+                applySidebarState(event.newValue === '1', { persist: false, animate: true });
+            }
+        });
+    }
 });
