@@ -17,6 +17,13 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.8.1] — 2026-12-09 — Correção de Contraste nas Telas de Autenticação no Modo Escuro
+
+### Corrigido
+- **Campos, botão Google e links das telas de autenticação no modo escuro (`auth.php`, `login.php`, `register.php`, `forgot-password.php`, `reset-password.php`, `verify-email.php`):** Substituídos estilos inline fixos (`#ffffff`) pelas classes tematizadas `.auth-input`, `.auth-btn-google`, `.auth-btn-primary`, `.auth-link` e `.auth-toggle-pass`, garantindo inputs em grafite escuro legíveis, botão **"Continuar com o Google"** / **"Cadastrar com o Google"** com alto contraste e links roxos em tom acessível (`--symo-primary-text`) no modo escuro.
+
+---
+
 ## [2.8.0] — 2026-12-09 — Suporte a Tema Claro, Escuro e Automático (Fase 21 — Etapa 21.2)
 
 ### Adicionado

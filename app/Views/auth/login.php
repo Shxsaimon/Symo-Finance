@@ -31,9 +31,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             required 
             autofocus 
             placeholder="seu.email@exemplo.com.br"
-            style="width: 100%; box-sizing: border-box; padding: 0.75rem 0.9rem; font-size: 0.95rem; font-family: inherit; border: 1px solid #ccc3da; border-radius: 0.5rem; background-color: #ffffff; color: #1a1c1c; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
-            onfocus="this.style.borderColor='var(--symo-primary-brand, #6f02ff)'; this.style.boxShadow='0 0 0 3px rgba(111, 2, 255, 0.15)';"
-            onblur="this.style.borderColor='#ccc3da'; this.style.boxShadow='none';"
+            class="auth-input"
         >
     </div>
 
@@ -42,7 +40,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             <label for="senha" style="font-size: 0.85rem; font-weight: 600; color: var(--symo-on-surface, #1a1c1c);">
                 Senha
             </label>
-            <a href="<?= BASE_URL ?>/esqueci-senha" style="font-size: 0.8rem; color: var(--symo-primary-brand, #6f02ff); text-decoration: none; font-weight: 600;">
+            <a href="<?= BASE_URL ?>/esqueci-senha" class="auth-link" style="font-size: 0.8rem;">
                 Esqueceu a senha?
             </a>
         </div>
@@ -53,42 +51,31 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                 name="senha" 
                 required 
                 placeholder="Sua senha de acesso"
-                style="width: 100%; box-sizing: border-box; padding: 0.75rem 2.75rem 0.75rem 0.9rem; font-size: 0.95rem; font-family: inherit; border: 1px solid #ccc3da; border-radius: 0.5rem; background-color: #ffffff; color: #1a1c1c; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
-                onfocus="this.style.borderColor='var(--symo-primary-brand, #6f02ff)'; this.style.boxShadow='0 0 0 3px rgba(111, 2, 255, 0.15)';"
-                onblur="this.style.borderColor='#ccc3da'; this.style.boxShadow='none';"
+                class="auth-input auth-input-password"
             >
             <button 
                 type="button" 
                 id="btn-toggle-senha" 
                 aria-label="Alternar visibilidade da senha"
-                style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #7b7489; font-size: 0.85rem; font-weight: 600; padding: 4px;"
+                class="auth-toggle-pass"
             >
                 Ver
             </button>
         </div>
     </div>
 
-    <button 
-        type="submit" 
-        style="width: 100%; box-sizing: border-box; padding: 0.85rem; font-size: 1rem; font-weight: 700; font-family: inherit; background-color: var(--symo-primary-brand, #6f02ff); color: #ffffff; border: none; border-radius: 0.5rem; cursor: pointer; transition: background-color 0.2s, transform 0.1s; margin-top: 0.5rem;"
-        onmouseover="this.style.backgroundColor='#5300c4';"
-        onmouseout="this.style.backgroundColor='var(--symo-primary-brand, #6f02ff)';"
-    >
+    <button type="submit" class="auth-btn-primary" style="margin-top: 0.5rem;">
         Entrar no Sistema
     </button>
 </form>
 
 <div style="display: flex; align-items: center; margin: 1.25rem 0 1rem 0;">
-    <div style="flex: 1; border-bottom: 1px solid #e2d9ec;"></div>
-    <span style="padding: 0 0.75rem; color: var(--symo-outline, #7b7489); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">ou</span>
-    <div style="flex: 1; border-bottom: 1px solid #e2d9ec;"></div>
+    <div class="auth-divider-line"></div>
+    <span style="padding: 0 0.75rem; color: var(--symo-outline, #6b7280); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">ou</span>
+    <div class="auth-divider-line"></div>
 </div>
 
-<a href="<?= BASE_URL ?>/auth/google"
-   style="display: flex; align-items: center; justify-content: center; gap: 0.65rem; width: 100%; box-sizing: border-box; padding: 0.75rem 1rem; font-size: 0.95rem; font-weight: 600; font-family: inherit; color: var(--symo-on-surface, #1a1c1c); background-color: #ffffff; border: 1px solid #ccc3da; border-radius: 0.5rem; text-decoration: none; transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;"
-   onmouseover="this.style.backgroundColor='#f8f7fa'; this.style.borderColor='#7b7489';"
-   onmouseout="this.style.backgroundColor='#ffffff'; this.style.borderColor='#ccc3da';"
->
+<a href="<?= BASE_URL ?>/auth/google" class="auth-btn-google">
     <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
         <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z" fill="#4285F4"/>
         <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
@@ -98,9 +85,9 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
     Continuar com o Google
 </a>
 
-<div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--symo-outline, #7b7489);">
+<div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--symo-outline, #6b7280);">
     Ainda não tem uma conta?
-    <a href="<?= BASE_URL ?>/registrar" style="color: var(--symo-primary-brand, #6f02ff); text-decoration: none; font-weight: 600;">
+    <a href="<?= BASE_URL ?>/registrar" class="auth-link">
         Criar conta
     </a>
 </div>

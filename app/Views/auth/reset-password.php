@@ -17,12 +17,12 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
 </div>
 
 <?php if (empty($isValid)): ?>
-    <div style="background-color: #fff4f4; border: 1px solid #ffd4d4; border-radius: 0.5rem; padding: 1.25rem; margin-bottom: 1.5rem; text-align: center;">
+    <div class="auth-error-box">
         <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚠️</div>
-        <h3 style="font-size: 1.05rem; font-weight: 700; color: #ba1a1a; margin: 0 0 0.5rem 0;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--symo-danger, #ba1a1a); margin: 0 0 0.5rem 0;">
             Link Inválido ou Expirado
         </h3>
-        <p style="font-size: 0.85rem; color: #4a4457; line-height: 1.5; margin: 0 0 1.25rem 0;">
+        <p style="font-size: 0.85rem; color: var(--symo-on-surface-variant, #4a4457); line-height: 1.5; margin: 0 0 1.25rem 0;">
             O link de redefinição de senha utilizado não é mais válido ou o prazo de 60 minutos expirou.
         </p>
         <a 
@@ -33,7 +33,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
         </a>
     </div>
     <div style="text-align: center;">
-        <a href="<?= BASE_URL ?>/login" style="font-size: 0.85rem; color: var(--symo-outline, #7b7489); text-decoration: none;">
+        <a href="<?= BASE_URL ?>/login" style="font-size: 0.85rem; color: var(--symo-outline, #6b7280); text-decoration: none;">
             ← Voltar para o Login
         </a>
     </div>
@@ -54,20 +54,18 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                     required 
                     autofocus
                     placeholder="Mínimo 8 caracteres (letras e números)"
-                    style="width: 100%; box-sizing: border-box; padding: 0.75rem 2.75rem 0.75rem 0.9rem; font-size: 0.95rem; font-family: inherit; border: 1px solid #ccc3da; border-radius: 0.5rem; background-color: #ffffff; color: #1a1c1c; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
-                    onfocus="this.style.borderColor='var(--symo-primary-brand, #6f02ff)'; this.style.boxShadow='0 0 0 3px rgba(111, 2, 255, 0.15)';"
-                    onblur="this.style.borderColor='#ccc3da'; this.style.boxShadow='none';"
+                    class="auth-input auth-input-password"
                 >
                 <button 
                     type="button" 
                     id="btn-toggle-senha" 
                     aria-label="Alternar visibilidade da senha"
-                    style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #7b7489; font-size: 0.85rem; font-weight: 600; padding: 4px;"
+                    class="auth-toggle-pass"
                 >
                     Ver
                 </button>
             </div>
-            <p style="font-size: 0.75rem; color: var(--symo-outline, #7b7489); margin: 0.4rem 0 0 0;">
+            <p style="font-size: 0.75rem; color: var(--symo-outline, #6b7280); margin: 0.4rem 0 0 0;">
                 Deve conter pelo menos 8 caracteres, combinando letras e números.
             </p>
         </div>
@@ -83,33 +81,26 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                     name="senha_confirmacao" 
                     required 
                     placeholder="Repita a nova senha"
-                    style="width: 100%; box-sizing: border-box; padding: 0.75rem 2.75rem 0.75rem 0.9rem; font-size: 0.95rem; font-family: inherit; border: 1px solid #ccc3da; border-radius: 0.5rem; background-color: #ffffff; color: #1a1c1c; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
-                    onfocus="this.style.borderColor='var(--symo-primary-brand, #6f02ff)'; this.style.boxShadow='0 0 0 3px rgba(111, 2, 255, 0.15)';"
-                    onblur="this.style.borderColor='#ccc3da'; this.style.boxShadow='none';"
+                    class="auth-input auth-input-password"
                 >
                 <button 
                     type="button" 
                     id="btn-toggle-senha-conf" 
                     aria-label="Alternar visibilidade da confirmação de senha"
-                    style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #7b7489; font-size: 0.85rem; font-weight: 600; padding: 4px;"
+                    class="auth-toggle-pass"
                 >
                     Ver
                 </button>
             </div>
         </div>
 
-        <button 
-            type="submit" 
-            style="width: 100%; padding: 0.85rem; font-size: 0.95rem; font-weight: 700; font-family: inherit; background-color: var(--symo-primary-brand, #6f02ff); color: #ffffff; border: none; border-radius: 0.5rem; cursor: pointer; transition: background-color 0.2s; box-shadow: 0 4px 12px rgba(111, 2, 255, 0.2);"
-            onmouseover="this.style.backgroundColor='#5300c4';"
-            onmouseout="this.style.backgroundColor='var(--symo-primary-brand, #6f02ff)';"
-        >
+        <button type="submit" class="auth-btn-primary" style="font-size: 0.95rem;">
             Atualizar Minha Senha
         </button>
     </form>
 
-    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e3e2e2; text-align: center;">
-        <a href="<?= BASE_URL ?>/login" style="font-size: 0.85rem; color: var(--symo-outline, #7b7489); text-decoration: none;">
+    <div class="auth-footer-sep">
+        <a href="<?= BASE_URL ?>/login" style="font-size: 0.85rem; color: var(--symo-outline, #6b7280); text-decoration: none;">
             ← Voltar para o Login
         </a>
     </div>

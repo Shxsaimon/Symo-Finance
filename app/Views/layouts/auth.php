@@ -92,7 +92,163 @@ $appJsVersion = (string) (@filemtime(APP_ROOT . '/public/js/app.js') ?: '1');
             text-align: center;
             margin-top: 1.75rem;
             font-size: 0.85rem;
-            color: var(--symo-outline, #7b7489);
+            color: var(--symo-outline, #6b7280);
+        }
+        .auth-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            border: 1px solid var(--symo-neutral-300, #ccc3da);
+            border-radius: 0.5rem;
+            background-color: var(--symo-surface-container-lowest, #ffffff);
+            color: var(--symo-on-surface, #1a1c1c);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+        .auth-input::placeholder {
+            color: var(--symo-outline, #6b7280);
+            opacity: 0.85;
+        }
+        .auth-input:focus {
+            border-color: var(--symo-primary-text, var(--symo-primary-brand, #6f02ff));
+            box-shadow: 0 0 0 3px rgba(111, 2, 255, 0.18);
+        }
+        [data-bs-theme="dark"] .auth-input {
+            background-color: var(--symo-surface-container-low, #1f1f24);
+            border-color: var(--symo-neutral-300, #353342);
+            color: var(--symo-on-surface, #f4f4f6);
+        }
+        [data-bs-theme="dark"] .auth-input:focus {
+            background-color: var(--symo-surface-container, #26262e);
+            border-color: var(--symo-primary-text, #a78bfa);
+            box-shadow: 0 0 0 3px rgba(139, 75, 255, 0.24);
+        }
+        .auth-input-password {
+            padding-right: 3.5rem;
+        }
+        .auth-input-code {
+            padding: 0.85rem 0.5rem;
+            font-size: 1.85rem;
+            font-family: monospace;
+            font-weight: 800;
+            letter-spacing: 0.65rem;
+            text-align: center;
+            border-width: 2px;
+        }
+        .auth-toggle-pass {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--symo-outline, #6b7280);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px;
+            transition: color 0.15s;
+        }
+        .auth-toggle-pass:hover {
+            color: var(--symo-on-surface, #1a1c1c);
+        }
+        .auth-btn-primary {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.85rem;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            background-color: var(--symo-primary-brand, #6f02ff);
+            color: #ffffff;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .auth-btn-primary:hover {
+            background-color: var(--symo-primary, #5300c4);
+        }
+        .auth-btn-google {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--symo-on-surface, #1a1c1c);
+            background-color: var(--symo-surface-container-lowest, #ffffff);
+            border: 1px solid var(--symo-neutral-300, #ccc3da);
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .auth-btn-google:hover {
+            background-color: var(--symo-surface-container-low, #f4f3f6);
+            border-color: var(--symo-outline, #6b7280);
+            color: var(--symo-on-surface, #1a1c1c);
+        }
+        [data-bs-theme="dark"] .auth-btn-google {
+            background-color: var(--symo-surface-container-low, #1f1f24);
+            border-color: var(--symo-neutral-300, #353342);
+            color: var(--symo-on-surface, #f4f4f6);
+        }
+        [data-bs-theme="dark"] .auth-btn-google:hover {
+            background-color: var(--symo-surface-container, #26262e);
+            border-color: var(--symo-outline, #b4b4bd);
+            color: #ffffff;
+        }
+        .auth-link {
+            color: var(--symo-primary-text, var(--symo-primary-brand, #6f02ff));
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+        .auth-divider-line {
+            flex: 1;
+            border-bottom: 1px solid var(--symo-neutral-200, #e2d9ec);
+        }
+        .auth-footer-sep {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--symo-neutral-200, #e3e2e2);
+            text-align: center;
+        }
+        .auth-verify-badge {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 1rem auto;
+            border-radius: 50%;
+            background-color: #f5efff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--symo-primary-brand, #6f02ff);
+            font-size: 1.6rem;
+        }
+        [data-bs-theme="dark"] .auth-verify-badge {
+            background-color: rgba(139, 75, 255, 0.16);
+            color: var(--symo-primary-text, #a78bfa);
+        }
+        .auth-error-box {
+            background-color: #fff4f4;
+            border: 1px solid #ffd4d4;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        [data-bs-theme="dark"] .auth-error-box {
+            background-color: rgba(239, 68, 68, 0.12);
+            border-color: rgba(248, 113, 113, 0.35);
         }
     </style>
 </head>

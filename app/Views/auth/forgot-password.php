@@ -30,29 +30,22 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             required
             autofocus
             placeholder="seu.email@exemplo.com.br"
-            style="width: 100%; box-sizing: border-box; padding: 0.75rem 0.9rem; font-size: 0.95rem; font-family: inherit; border: 1px solid #ccc3da; border-radius: 0.5rem; background-color: #ffffff; color: #1a1c1c; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
-            onfocus="this.style.borderColor='var(--symo-primary-brand, #6f02ff)'; this.style.boxShadow='0 0 0 3px rgba(111, 2, 255, 0.15)';"
-            onblur="this.style.borderColor='#ccc3da'; this.style.boxShadow='none';"
+            class="auth-input"
         >
-        <p style="font-size: 0.75rem; color: var(--symo-outline, #7b7489); margin: 0.4rem 0 0 0;">
+        <p style="font-size: 0.75rem; color: var(--symo-outline, #6b7280); margin: 0.4rem 0 0 0;">
             O link de redefinição será enviado para este e-mail e terá validade de 60 minutos.
         </p>
     </div>
 
-    <button
-        type="submit"
-        style="width: 100%; padding: 0.85rem; font-size: 0.95rem; font-weight: 700; font-family: inherit; background-color: var(--symo-primary-brand, #6f02ff); color: #ffffff; border: none; border-radius: 0.5rem; cursor: pointer; transition: background-color 0.2s; box-shadow: 0 4px 12px rgba(111, 2, 255, 0.2);"
-        onmouseover="this.style.backgroundColor='#5300c4';"
-        onmouseout="this.style.backgroundColor='var(--symo-primary-brand, #6f02ff)';"
-    >
+    <button type="submit" class="auth-btn-primary" style="font-size: 0.95rem;">
         Enviar Link de Redefinição
     </button>
 </form>
 
-<div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e3e2e2; text-align: center;">
-    <p style="font-size: 0.85rem; color: var(--symo-outline, #7b7489); margin: 0;">
+<div class="auth-footer-sep">
+    <p style="font-size: 0.85rem; color: var(--symo-outline, #6b7280); margin: 0;">
         Lembrou da sua senha?
-        <a href="<?= BASE_URL ?>/login" style="color: var(--symo-primary-brand, #6f02ff); font-weight: 600; text-decoration: none;">
+        <a href="<?= BASE_URL ?>/login" class="auth-link">
             Voltar para o Login
         </a>
     </p>
