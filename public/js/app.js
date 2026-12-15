@@ -1,8 +1,866 @@
 /**
  * Symo — Script Principal da Aplicação (Vanilla JS)
- * Gerencia interações de interface, responsividade, máscaras e modais.
+ * Gerencia interações de interface, responsividade, máscaras, validação e modais.
  */
+(() => {
+    // 0. Módulo Global de Máscaras (Moeda + Datas DD/MM/AAAA) e Validação Visual Inline (Etapa 21.5)
+    // Inicializado sincronamente no fim do <body> para que window.SymoForms já exista antes do DOMContentLoaded das views.
+    const nativeInputValueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    const nativeInputDisabledDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'disabled');
+    const nativeInputRequiredDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'required');
+
+    // 3.1. Utilitários de Moeda Brasileira (R$ 0,00)
+    const parseMoneyValue = (raw) => {
+        if (raw === null || raw === undefined) return null;
+        const str = String(raw).trim();
+        if (str === '') return null;
+        const isNegative = str.includes('-');
+        let cleaned = str.replace(/[^\d,\.]/g, '');
+        if (cleaned === '') return null;
+
+        if (cleaned.includes(',') && cleaned.includes('.')) {
+            cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+        } else if (cleaned.includes(',')) {
+            cleaned = cleaned.replace(',', '.');
+        }
+        const num = Number(cleaned);
+        if (!Number.isFinite(num)) return null;
+        return isNegative ? -Math.abs(num) : num;
+    };
+
+    const formatMoneyFromNumber = (num, allowNegative = false) => {
+        if (num === null || num === undefined || !Number.isFinite(num)) return '';
+        const neg = allowNegative && num < 0;
+        const abs = Math.abs(num);
+        const fixed = abs.toFixed(2).replace('.', ',');
+        const parts = fixed.split(',');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return `${neg ? '-' : ''}R$ ${parts[0]},${parts[1]}`;
+    };
+
+    const formatMoneyTyping = (raw, allowNegative = false) => {
+        const str = String(raw || '');
+        const hasPlus = str.includes('+');
+        const isNegative = allowNegative && !hasPlus && str.includes('-');
+        let digits = str.replace(/\D/g, '');
+        if (digits === '') {
+            return isNegative ? '-' : '';
+        }
+        // Limita a 15 dígitos (até trilhões com centavos) para manter precisão segura
+        if (digits.length > 15) {
+            digits = digits.slice(0, 15);
+        }
+        const cents = Number(digits) / 100;
+        return formatMoneyFromNumber(isNegative ? -cents : cents, allowNegative);
+    };
+
+    const initMoneyMask = (input) => {
+        if (!(input instanceof HTMLInputElement) || input.dataset.symoMoneyInit === '1') return;
+        input.dataset.symoMoneyInit = '1';
+
+        const syncMoneyAttrs = () => {
+            const allowNeg = input.getAttribute('data-money-allow-negative') === '1';
+            input.setAttribute('inputmode', allowNeg ? 'text' : 'numeric');
+            if (!input.hasAttribute('autocomplete')) {
+                input.setAttribute('autocomplete', 'off');
+            }
+        };
+        syncMoneyAttrs();
+
+        // Normaliza valor inicial caso já venha preenchido (ex.: "150,00" ou "1000.00")
+        if (input.value.trim() !== '') {
+            const parsed = parseMoneyValue(input.value);
+            if (parsed !== null) {
+                const allowNeg = input.getAttribute('data-money-allow-negative') === '1';
+                input.value = formatMoneyFromNumber(parsed, allowNeg);
+            }
+        }
+
+        input.addEventListener('keydown', (e) => {
+            const allowNeg = input.getAttribute('data-money-allow-negative') === '1';
+            if (!allowNeg) return;
+            if (e.key === '-') {
+                e.preventDefault();
+                const parsed = parseMoneyValue(input.value);
+                if (parsed === null || parsed === 0) {
+                    input.value = '-';
+                } else {
+                    input.value = formatMoneyFromNumber(-Math.abs(parsed), true);
+                }
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            } else if (e.key === '+') {
+                e.preventDefault();
+                const parsed = parseMoneyValue(input.value);
+                if (parsed !== null) {
+                    input.value = formatMoneyFromNumber(Math.abs(parsed), true);
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+        });
+
+        input.addEventListener('paste', (e) => {
+            const text = (e.clipboardData || window.clipboardData)?.getData('text');
+            if (!text) return;
+            const parsed = parseMoneyValue(text);
+            if (parsed !== null) {
+                e.preventDefault();
+                const allowNeg = input.getAttribute('data-money-allow-negative') === '1';
+                input.value = formatMoneyFromNumber(parsed, allowNeg);
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+
+        input.addEventListener('input', () => {
+            const allowNeg = input.getAttribute('data-money-allow-negative') === '1';
+            const formatted = formatMoneyTyping(input.value, allowNeg);
+            if (input.value !== formatted) {
+                input.value = formatted;
+            }
+        });
+    };
+
+        // (initAll inicializa os campos .money-mask abaixo)
+
+    // 3.2. Campo de Data Mascarado (DD/MM/AAAA) + Botão de Calendário Nativo (envio YYYY-MM-DD)
+    const isoToBrDate = (iso) => {
+        if (!iso) return '';
+        const match = String(iso).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return '';
+        return `${match[3]}/${match[2]}/${match[1]}`;
+    };
+
+    const parseBrDate = (br) => {
+        const match = String(br || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!match) return null;
+        const day = Number(match[1]);
+        const month = Number(match[2]);
+        const year = Number(match[3]);
+        if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+            return null;
+        }
+        const dt = new Date(year, month - 1, day);
+        if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+            return null;
+        }
+        return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    };
+
+    const formatBrDateDigits = (digits) => {
+        const clean = digits.slice(0, 8);
+        if (clean.length <= 2) return clean;
+        if (clean.length <= 4) return `${clean.slice(0, 2)}/${clean.slice(2)}`;
+        return `${clean.slice(0, 2)}/${clean.slice(2, 4)}/${clean.slice(4)}`;
+    };
+
+    const maskBrDateWithCursor = (raw, cursorPos) => {
+        const str = String(raw || '');
+        // Suporte a colagem direta em formato ISO (YYYY-MM-DD)
+        const isoMatch = str.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (isoMatch) {
+            const converted = `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+            return { value: converted, cursor: converted.length };
+        }
+
+        // Atalho ergonômico: digitar "/" após 1 dígito de dia ou mês completa zero à esquerda (ex.: "5/" -> "05/")
+        if (/^\d\/$/.test(str)) {
+            const v = `0${str[0]}/`;
+            return { value: v, cursor: v.length };
+        }
+        if (/^\d{2}\/\d\/$/.test(str)) {
+            const v = `${str.slice(0, 3)}0${str[3]}/`;
+            return { value: v, cursor: v.length };
+        }
+
+        const safeCursor = typeof cursorPos === 'number' ? cursorPos : str.length;
+        const digitsBeforeCursor = str.slice(0, safeCursor).replace(/\D/g, '').length;
+        const allDigits = str.replace(/\D/g, '').slice(0, 8);
+        const formatted = formatBrDateDigits(allDigits);
+
+        let newCursor = 0;
+        let seenDigits = 0;
+        while (newCursor < formatted.length && seenDigits < digitsBeforeCursor) {
+            if (/\d/.test(formatted[newCursor])) {
+                seenDigits += 1;
+            }
+            newCursor += 1;
+        }
+        return { value: formatted, cursor: newCursor };
+    };
+
+    let autoDateIdCounter = 0;
+
+    const enhanceDateInput = (nativeInput) => {
+        if (!(nativeInput instanceof HTMLInputElement)) return;
+        if (nativeInput.type !== 'date' || nativeInput.dataset.symoDateEnhanced === '1') return;
+        if (nativeInput.hasAttribute('data-no-date-mask')) return;
+
+        nativeInput.dataset.symoDateEnhanced = '1';
+        nativeInput.dataset.symoDateNative = '1';
+
+        const origId = nativeInput.id || `symo_date_${++autoDateIdCounter}`;
+        const displayId = `${origId}__display`;
+        const isSmall = nativeInput.classList.contains('form-control-sm') || nativeInput.classList.contains('form-select-sm');
+        const wasRequired = nativeInput.required;
+        const wasDisabled = nativeInput.disabled;
+        const wasReadOnly = nativeInput.readOnly;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = `symo-date-field${isSmall ? ' symo-date-field-sm' : ''}`;
+
+        const displayInput = document.createElement('input');
+        displayInput.type = 'text';
+        displayInput.id = displayId;
+        displayInput.className = `form-control symo-date-display tabular-nums${isSmall ? ' form-control-sm' : ''}`;
+        displayInput.inputMode = 'numeric';
+        displayInput.maxLength = 10;
+        displayInput.placeholder = 'DD/MM/AAAA';
+        displayInput.autocomplete = 'off';
+        displayInput.required = wasRequired;
+        displayInput.disabled = wasDisabled;
+        displayInput.readOnly = wasReadOnly;
+        displayInput.value = isoToBrDate(nativeInput.value);
+        displayInput.dataset.symoInitialDisplay = displayInput.value;
+
+        // Transfere atributos de mensagem/validação para o campo visível
+        ['data-msg-required', 'data-msg-date', 'data-date-min-ref', 'data-date-max-ref', 'aria-label'].forEach((attr) => {
+            if (nativeInput.hasAttribute(attr)) {
+                displayInput.setAttribute(attr, nativeInput.getAttribute(attr) || '');
+            }
+        });
+
+        // Remove required do input nativo oculto para impedir "invalid form control is not focusable"
+        nativeInput.removeAttribute('required');
+
+        // Associa o <label for="origId"> ao campo visível DD/MM/AAAA
+        if (nativeInput.id) {
+            const label = document.querySelector(`label[for="${CSS.escape(nativeInput.id)}"]`);
+            if (label) {
+                label.setAttribute('for', displayId);
+            }
+        }
+
+        const pickerBtn = document.createElement('button');
+        pickerBtn.type = 'button';
+        pickerBtn.className = 'symo-date-picker-btn';
+        pickerBtn.setAttribute('aria-label', 'Abrir calendário');
+        pickerBtn.setAttribute('title', 'Selecionar no calendário');
+        pickerBtn.disabled = wasDisabled || wasReadOnly;
+        pickerBtn.innerHTML = '<i class="bi bi-calendar3" aria-hidden="true"></i>';
+
+        nativeInput.parentNode.insertBefore(wrapper, nativeInput);
+        wrapper.appendChild(displayInput);
+        wrapper.appendChild(pickerBtn);
+        wrapper.appendChild(nativeInput);
+
+        nativeInput.classList.add('symo-date-native');
+        nativeInput.setAttribute('tabindex', '-1');
+        nativeInput.setAttribute('aria-hidden', 'true');
+
+        displayInput._symoNativeDate = nativeInput;
+        nativeInput._symoDateDisplay = displayInput;
+        nativeInput._symoDatePickerBtn = pickerBtn;
+
+        let internalSync = false;
+
+        const setNativeRawValue = (isoVal) => {
+            if (nativeInputValueDesc && nativeInputValueDesc.set) {
+                nativeInputValueDesc.set.call(nativeInput, isoVal);
+            }
+        };
+
+        const getNativeRawValue = () => (nativeInputValueDesc && nativeInputValueDesc.get
+            ? nativeInputValueDesc.get.call(nativeInput)
+            : '');
+
+        // Intercepta atribuições programáticas (ex.: edit_data.value = '2026-10-05', .disabled = true)
+        if (nativeInputValueDesc && nativeInputValueDesc.configurable) {
+            Object.defineProperty(nativeInput, 'value', {
+                configurable: true,
+                get() {
+                    return getNativeRawValue();
+                },
+                set(newVal) {
+                    const str = newVal == null ? '' : String(newVal);
+                    const normalizedIso = /^\d{2}\/\d{2}\/\d{4}$/.test(str) ? (parseBrDate(str) || '') : str.slice(0, 10);
+                    setNativeRawValue(normalizedIso);
+                    if (!internalSync) {
+                        displayInput.value = isoToBrDate(normalizedIso);
+                        if (typeof clearFieldError === 'function') {
+                            clearFieldError(displayInput);
+                        }
+                    }
+                },
+            });
+        }
+
+        if (nativeInputDisabledDesc && nativeInputDisabledDesc.configurable) {
+            Object.defineProperty(nativeInput, 'disabled', {
+                configurable: true,
+                get() {
+                    return nativeInputDisabledDesc.get.call(nativeInput);
+                },
+                set(flag) {
+                    const disabled = Boolean(flag);
+                    nativeInputDisabledDesc.set.call(nativeInput, disabled);
+                    displayInput.disabled = disabled;
+                    pickerBtn.disabled = disabled || displayInput.readOnly;
+                    if (disabled && typeof clearFieldError === 'function') {
+                        clearFieldError(displayInput);
+                    }
+                },
+            });
+        }
+
+        if (nativeInputRequiredDesc && nativeInputRequiredDesc.configurable) {
+            Object.defineProperty(nativeInput, 'required', {
+                configurable: true,
+                get() {
+                    return displayInput.required;
+                },
+                set(flag) {
+                    displayInput.required = Boolean(flag);
+                },
+            });
+        }
+
+        // Digitação e máscara fluida no display DD/MM/AAAA
+        displayInput.addEventListener('input', () => {
+            const { value: masked, cursor } = maskBrDateWithCursor(displayInput.value, displayInput.selectionStart);
+            if (displayInput.value !== masked) {
+                displayInput.value = masked;
+                try {
+                    displayInput.setSelectionRange(cursor, cursor);
+                } catch (e) {}
+            }
+
+            const prevIso = getNativeRawValue();
+            let nextIso = '';
+            if (masked.length === 10) {
+                nextIso = parseBrDate(masked) || '';
+            }
+
+            if (prevIso !== nextIso && (nextIso !== '' || masked === '')) {
+                internalSync = true;
+                setNativeRawValue(nextIso);
+                internalSync = false;
+                nativeInput.dispatchEvent(new Event('change', { bubbles: true }));
+            } else if (masked.length > 0 && masked.length < 10 && prevIso !== '') {
+                internalSync = true;
+                setNativeRawValue('');
+                internalSync = false;
+            }
+        });
+
+        displayInput.addEventListener('paste', (e) => {
+            const text = (e.clipboardData || window.clipboardData)?.getData('text');
+            if (!text) return;
+            const trimmed = text.trim();
+            const isoConverted = isoToBrDate(trimmed);
+            if (isoConverted) {
+                e.preventDefault();
+                displayInput.value = isoConverted;
+                displayInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+
+        // Seleção pelo calendário nativo
+        nativeInput.addEventListener('change', () => {
+            if (internalSync) return;
+            const iso = getNativeRawValue();
+            displayInput.value = isoToBrDate(iso);
+            if (typeof validateSingleField === 'function') {
+                validateSingleField(displayInput, { announce: false });
+            }
+        });
+
+        pickerBtn.addEventListener('click', () => {
+            if (displayInput.disabled || displayInput.readOnly) return;
+            if (typeof nativeInput.showPicker === 'function') {
+                try {
+                    nativeInput.showPicker();
+                    return;
+                } catch (e) {}
+            }
+            nativeInput.focus();
+            nativeInput.click();
+        });
+    };
+
+        // (initAll inicializa os campos input[type="date"] abaixo)
+
+    // 3.3. Motor Global de Validação Visual Inline (Pós-interação + Submit + Acessibilidade)
+    const EMAIL_STRICT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const fieldDirtyMap = new WeakMap();
+    const formAttemptedSet = new WeakSet();
+    const customFormValidators = new WeakMap();
+    let formErrorAnnounceTimer = null;
+
+    const isFieldVisibleAndActive = (el) => {
+        if (!el || el.disabled || el.readOnly) return false;
+        if (el.type === 'hidden' || el.dataset?.symoDateNative === '1') return false;
+        if (!el.matches('input, select, textarea')) return false;
+        // Campos file ocultos estilizados (ex.: anexar imagens do feedback) só são validados via change/submit dedicado
+        if (el.type === 'file' && el.classList.contains('d-none')) return false;
+        return el.getClientRects().length > 0;
+    };
+
+    const resolveVisualField = (el) => {
+        if (el && el._symoDateDisplay) return el._symoDateDisplay;
+        return el;
+    };
+
+    const getErrorInsertionAnchor = (el) => {
+        const dateWrap = el.closest('.symo-date-field');
+        if (dateWrap) return dateWrap;
+        const inputGroup = el.closest('.input-group');
+        if (inputGroup) return inputGroup;
+        const parent = el.parentElement;
+        if (parent && parent.querySelector(':scope > .auth-toggle-pass')) {
+            return parent;
+        }
+        return el;
+    };
+
+    const getOrCreateErrorEl = (el) => {
+        const anchor = getErrorInsertionAnchor(el);
+        const existing = anchor.nextElementSibling;
+        if (existing && existing.classList.contains('symo-field-error') && existing.dataset.forField === (el.id || el.name || '')) {
+            return existing;
+        }
+
+        const errorEl = document.createElement('div');
+        errorEl.className = 'symo-field-error';
+        const baseId = el.id || el.name || `field_${Math.random().toString(36).slice(2, 8)}`;
+        errorEl.id = `${baseId}__symo_error`;
+        errorEl.dataset.forField = el.id || el.name || '';
+        anchor.insertAdjacentElement('afterend', errorEl);
+        return errorEl;
+    };
+
+    const syncErrorDescribedBy = (el, errorId, shown) => {
+        const ids = (el.getAttribute('aria-describedby') || '')
+            .split(/\s+/)
+            .filter((id) => id && id !== errorId);
+        if (shown && errorId) {
+            ids.push(errorId);
+        }
+        if (ids.length > 0) {
+            el.setAttribute('aria-describedby', ids.join(' '));
+        } else {
+            el.removeAttribute('aria-describedby');
+        }
+    };
+
+    const clearFieldError = (targetEl) => {
+        const el = resolveVisualField(targetEl);
+        if (!el || !el.classList) return;
+        el.classList.remove('symo-is-invalid');
+        el.setAttribute('aria-invalid', 'false');
+
+        const anchor = getErrorInsertionAnchor(el);
+        if (anchor !== el) {
+            anchor.classList.remove('symo-is-invalid');
+        }
+        const sibling = anchor.nextElementSibling;
+        if (sibling && sibling.classList.contains('symo-field-error')) {
+            syncErrorDescribedBy(el, sibling.id, false);
+            sibling.remove();
+        }
+    };
+
+    const setFieldError = (targetEl, message, { announce = false } = {}) => {
+        const el = resolveVisualField(targetEl);
+        if (!el || !el.classList) return;
+        if (!message) {
+            clearFieldError(el);
+            return;
+        }
+
+        el.classList.add('symo-is-invalid');
+        el.setAttribute('aria-invalid', 'true');
+
+        const anchor = getErrorInsertionAnchor(el);
+        if (anchor !== el) {
+            anchor.classList.add('symo-is-invalid');
+        }
+
+        const errorEl = getOrCreateErrorEl(el);
+        errorEl.innerHTML = '';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-exclamation-circle-fill';
+        icon.setAttribute('aria-hidden', 'true');
+        const textSpan = document.createElement('span');
+        textSpan.textContent = String(message);
+        errorEl.appendChild(icon);
+        errorEl.appendChild(textSpan);
+
+        syncErrorDescribedBy(el, errorEl.id, true);
+
+        if (announce) {
+            clearTimeout(formErrorAnnounceTimer);
+            const labelEl = el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null;
+            const prefix = labelEl ? `${labelEl.textContent.replace('*', '').trim()}: ` : '';
+            const fullText = prefix + message;
+            formErrorAnnounceTimer = setTimeout(() => {
+                if (typeof document.ariaNotify === 'function') {
+                    try {
+                        document.ariaNotify(fullText);
+                        return;
+                    } catch (e) {}
+                }
+                const liveEl = document.getElementById('symoLiveRegion');
+                if (liveEl) {
+                    liveEl.textContent = '';
+                    requestAnimationFrame(() => {
+                        liveEl.textContent = fullText;
+                    });
+                }
+            }, 400);
+        }
+    };
+
+    const getFieldValidationMessage = (el) => {
+        if (!el) return '';
+        const rawVal = el.value ?? '';
+        const trimmed = typeof rawVal === 'string' ? rawVal.trim() : '';
+
+        // 1. Campo de data mascarado DD/MM/AAAA
+        if (el.classList.contains('symo-date-display')) {
+            if (trimmed === '') {
+                if (el.required) {
+                    return el.getAttribute('data-msg-required') || 'Informe a data.';
+                }
+                return '';
+            }
+            const iso = parseBrDate(trimmed);
+            if (!iso) {
+                return el.getAttribute('data-msg-date') || 'Informe uma data válida no formato DD/MM/AAAA.';
+            }
+            const minRefSelector = el.getAttribute('data-date-min-ref');
+            if (minRefSelector) {
+                const minRefEl = document.querySelector(minRefSelector);
+                const minIso = minRefEl ? minRefEl.value : '';
+                if (minIso && iso < minIso) {
+                    return 'A data final não pode ser anterior à data inicial.';
+                }
+            }
+            return '';
+        }
+
+        // 2. Campo monetário (.money-mask)
+        if (el.classList.contains('money-mask')) {
+            const allowNeg = el.getAttribute('data-money-allow-negative') === '1';
+            const allowZero = el.getAttribute('data-money-allow-zero') === '1';
+            const nonZero = el.getAttribute('data-money-non-zero') === '1';
+            const num = parseMoneyValue(trimmed);
+
+            if (num === null) {
+                if (el.required) {
+                    return el.getAttribute('data-msg-required') || 'Informe o valor.';
+                }
+                return '';
+            }
+            if (nonZero && num === 0) {
+                return 'Informe um valor diferente de R$ 0,00.';
+            }
+            if (!allowNeg && num < 0) {
+                return 'O valor não pode ser negativo.';
+            }
+            if (!allowNeg && !allowZero && el.required && num <= 0) {
+                return 'Informe um valor maior que R$ 0,00.';
+            }
+            return '';
+        }
+
+        // 3. Upload de arquivo (tamanho máximo e quantidade máxima)
+        if (el.type === 'file' && el.files && el.files.length > 0) {
+            const maxFiles = Number(el.getAttribute('data-max-files') || 0);
+            if (maxFiles > 0 && el.files.length > maxFiles) {
+                return `Selecione no máximo ${maxFiles} arquivos.`;
+            }
+            const maxSize = Number(el.getAttribute('data-max-file-size') || 0);
+            if (maxSize > 0) {
+                for (const file of el.files) {
+                    if (file.size > maxSize) {
+                        const mb = (maxSize / (1024 * 1024)).toFixed(0);
+                        return `O arquivo "${file.name}" excede o limite de ${mb} MB.`;
+                    }
+                }
+            }
+        }
+
+        // 4. Restrições HTML5 nativas com mensagens amigáveis em pt-BR
+        if (el.required) {
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                if (!el.checked) {
+                    return el.getAttribute('data-msg-required') || 'Selecione esta opção para continuar.';
+                }
+            } else if (trimmed === '') {
+                if (el.getAttribute('data-msg-required')) {
+                    return el.getAttribute('data-msg-required');
+                }
+                if (el.tagName === 'SELECT') return 'Selecione uma opção.';
+                if (el.type === 'email') return 'Informe um endereço de e-mail.';
+                if (el.type === 'password') return 'Informe a senha.';
+                return 'Preencha este campo obrigatório.';
+            }
+        }
+
+        if (trimmed !== '') {
+            if (el.type === 'email' && (el.validity.typeMismatch || !EMAIL_STRICT_RE.test(trimmed))) {
+                return 'Informe um e-mail válido (ex.: nome@dominio.com).';
+            }
+            if (el.minLength > 0 && trimmed.length < el.minLength) {
+                return `Digite pelo menos ${el.minLength} caracteres.`;
+            }
+            if (el.maxLength > 0 && trimmed.length > el.maxLength) {
+                return `Use no máximo ${el.maxLength} caracteres.`;
+            }
+            if (el.type === 'number') {
+                const n = Number(trimmed);
+                const hasMin = el.min !== '';
+                const hasMax = el.max !== '';
+                if (!Number.isFinite(n)) {
+                    return 'Informe um número válido.';
+                }
+                if ((hasMin && n < Number(el.min)) || (hasMax && n > Number(el.max))) {
+                    if (hasMin && hasMax) {
+                        return `Informe um número entre ${el.min} e ${el.max}.`;
+                    }
+                    if (hasMin) return `O valor mínimo permitido é ${el.min}.`;
+                    return `O valor máximo permitido é ${el.max}.`;
+                }
+            }
+            if (el.validity && el.validity.patternMismatch) {
+                return el.getAttribute('data-msg-pattern')
+                    || el.getAttribute('title')
+                    || 'O formato informado não é válido.';
+            }
+        }
+
+        // 5. Regras relacionais declarativas
+        const matchSelector = el.getAttribute('data-match');
+        if (matchSelector) {
+            const matchTarget = document.querySelector(matchSelector);
+            if (matchTarget && (trimmed !== '' || el.required) && rawVal !== matchTarget.value) {
+                return el.getAttribute('data-msg-match') || 'Os valores informados não conferem.';
+            }
+        }
+
+        const notEqualSelector = el.getAttribute('data-not-equal');
+        if (notEqualSelector && trimmed !== '') {
+            const other = document.querySelector(notEqualSelector);
+            if (other && other.value !== '' && rawVal === other.value) {
+                return el.getAttribute('data-msg-not-equal') || 'Selecione uma opção diferente.';
+            }
+        }
+
+        return '';
+    };
+
+    const validateSingleField = (targetEl, { announce = false } = {}) => {
+        const el = resolveVisualField(targetEl);
+        if (!el || !isFieldVisibleAndActive(el)) {
+            if (el) clearFieldError(el);
+            return true;
+        }
+        const msg = getFieldValidationMessage(el);
+        if (msg) {
+            setFieldError(el, msg, { announce });
+            return false;
+        }
+        clearFieldError(el);
+        return true;
+    };
+
+    const clearFormErrors = (form) => {
+        if (!(form instanceof HTMLFormElement)) return;
+        formAttemptedSet.delete(form);
+        form.querySelectorAll('input, select, textarea').forEach((el) => {
+            fieldDirtyMap.delete(el);
+            clearFieldError(el);
+        });
+    };
+
+    const shouldManageFormValidation = (form) => {
+        if (!(form instanceof HTMLFormElement)) return false;
+        if (form.method && form.method.toLowerCase() === 'dialog') return false;
+        if (form.hasAttribute('data-no-validate')) return false;
+        if (form.hasAttribute('data-symo-validate')) return true;
+        const method = (form.getAttribute('method') || 'get').toLowerCase();
+        if (method !== 'post') return false;
+        return Boolean(form.querySelector('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea'));
+    };
+
+    const validateForm = (form) => {
+        if (!shouldManageFormValidation(form)) return true;
+        formAttemptedSet.add(form);
+
+        let firstInvalid = null;
+        const fields = Array.from(form.querySelectorAll('input, select, textarea'));
+        fields.forEach((el) => {
+            if (!isFieldVisibleAndActive(el)) {
+                clearFieldError(el);
+                return;
+            }
+            const ok = validateSingleField(el, { announce: false });
+            if (!ok && !firstInvalid) {
+                firstInvalid = el;
+            }
+        });
+
+        // Executa validadores customizados registrados na view (ex.: saldo de transferência, troca condicional de senha)
+        const validators = customFormValidators.get(form) || [];
+        validators.forEach((validatorFn) => {
+            try {
+                const invalidEl = validatorFn(form);
+                if (invalidEl && !firstInvalid) {
+                    firstInvalid = resolveVisualField(invalidEl);
+                }
+            } catch (e) {}
+        });
+
+        if (firstInvalid) {
+            try {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (e) {}
+            firstInvalid.focus();
+            return false;
+        }
+        return true;
+    };
+
+    // Inicializa máscaras, campos de data e novalidate/aria-invalid de forma idempotente
+    const initAll = (root = document) => {
+        root.querySelectorAll('.money-mask').forEach(initMoneyMask);
+        root.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+        root.querySelectorAll('form').forEach((form) => {
+            if (!shouldManageFormValidation(form)) return;
+            form.setAttribute('novalidate', 'novalidate');
+            form.querySelectorAll('input, select, textarea').forEach((el) => {
+                if (el.type !== 'hidden' && el.dataset?.symoDateNative !== '1' && !el.hasAttribute('aria-invalid')) {
+                    el.setAttribute('aria-invalid', 'false');
+                }
+            });
+        });
+    };
+
+    initAll(document);
+
+    // Validação não intrusiva: limpa erro durante a digitação; valida ao sair (se editado) ou após tentativa de submit
+    document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.matches('input, select, textarea')) return;
+        const form = el.closest('form');
+        if (!form || !shouldManageFormValidation(form)) return;
+
+        fieldDirtyMap.set(el, true);
+        if (el.classList.contains('symo-is-invalid')) {
+            validateSingleField(el, { announce: false });
+        }
+
+        // Revalida campos dependentes (ex.: confirmar senha quando a senha principal muda)
+        if (el.id) {
+            form.querySelectorAll(`[data-match="#${CSS.escape(el.id)}"]`).forEach((dep) => {
+                if (dep.classList.contains('symo-is-invalid') || fieldDirtyMap.get(dep)) {
+                    validateSingleField(dep, { announce: false });
+                }
+            });
+        }
+    });
+
+    document.addEventListener('blur', (e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.matches('input, select, textarea')) return;
+        const form = el.closest('form');
+        if (!form || !shouldManageFormValidation(form)) return;
+
+        if (fieldDirtyMap.get(el) || formAttemptedSet.has(form)) {
+            validateSingleField(el, { announce: true });
+        }
+    }, true);
+
+    document.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.matches('input, select, textarea')) return;
+        const form = el.closest('form');
+        if (!form || !shouldManageFormValidation(form)) return;
+
+        if (el.dataset?.symoDateNative === '1') {
+            if (el._symoDateDisplay && (fieldDirtyMap.get(el._symoDateDisplay) || formAttemptedSet.has(form))) {
+                validateSingleField(el._symoDateDisplay, { announce: false });
+            }
+            if (el.id) {
+                form.querySelectorAll(`[data-date-min-ref="#${CSS.escape(el.id)}"]`).forEach((dep) => {
+                    if (dep.classList.contains('symo-is-invalid') || dep.value.trim() !== '') {
+                        validateSingleField(dep, { announce: false });
+                    }
+                });
+            }
+            return;
+        }
+
+        fieldDirtyMap.set(el, true);
+        if (el.tagName === 'SELECT' || el.type === 'file' || el.type === 'checkbox' || el.type === 'radio' || el.classList.contains('symo-is-invalid')) {
+            validateSingleField(el, { announce: true });
+        }
+
+        if (el.id) {
+            form.querySelectorAll(`[data-not-equal="#${CSS.escape(el.id)}"]`).forEach((dep) => {
+                if (dep.classList.contains('symo-is-invalid') || dep.value !== '') {
+                    validateSingleField(dep, { announce: false });
+                }
+            });
+        }
+    }, true);
+
+    document.addEventListener('reset', (e) => {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        setTimeout(() => {
+            form.querySelectorAll('input[data-symo-date-native="1"]').forEach((nativeEl) => {
+                if (nativeEl._symoDateDisplay) {
+                    nativeEl._symoDateDisplay.value = isoToBrDate(nativeEl.value);
+                }
+            });
+            clearFormErrors(form);
+        }, 0);
+    }, true);
+
+    // Ao fechar qualquer modal Bootstrap, limpa os erros inline de seus formulários
+    document.addEventListener('hidden.bs.modal', (e) => {
+        const modal = e.target;
+        if (modal instanceof HTMLElement) {
+            modal.querySelectorAll('form').forEach(clearFormErrors);
+        }
+    });
+
+    window.SymoForms = {
+        parseMoney: parseMoneyValue,
+        formatMoney: formatMoneyFromNumber,
+        parseBrDate,
+        isoToBrDate,
+        initMoneyMask,
+        enhanceDateInput,
+        initAll,
+        shouldManageForm: shouldManageFormValidation,
+        validateField: validateSingleField,
+        validateForm,
+        setFieldError,
+        clearFieldError,
+        clearFormErrors,
+        registerValidator: (form, fn) => {
+            if (!(form instanceof HTMLFormElement) || typeof fn !== 'function') return;
+            const list = customFormValidators.get(form) || [];
+            list.push(fn);
+            customFormValidators.set(form, list);
+        },
+    };
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
+    window.SymoForms?.initAll(document);
+
     // 1. Inicialização de Tooltips do Bootstrap (quando existirem)
     if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
         const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
@@ -24,22 +882,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     icon.classList.toggle('bi-eye-slash', isPassword);
                 }
             }
-        });
-    });
-
-    // 3. Máscara de Moeda Brasileira (R$ 0,00) em campos monetários
-    const moneyInputs = document.querySelectorAll('.money-mask');
-    moneyInputs.forEach(input => {
-        input.addEventListener('input', (e) => {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value === '') {
-                e.target.value = '';
-                return;
-            }
-            value = (Number(value) / 100).toFixed(2) + '';
-            value = value.replace('.', ',');
-            value = value.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
-            e.target.value = 'R$ ' + value;
         });
     });
 
@@ -504,6 +1346,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Bloqueia duplo clique se já estiver submetendo
         if (form.dataset.symoSubmitting === '1') {
             event.preventDefault();
+            return;
+        }
+
+        // Validação visual inline antes de qualquer confirmação ou estado de loading
+        if (window.SymoForms && window.SymoForms.shouldManageForm(form) && !window.SymoForms.validateForm(form)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
             return;
         }
 

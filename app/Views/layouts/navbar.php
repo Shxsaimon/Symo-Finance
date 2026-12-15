@@ -267,6 +267,7 @@ $currentUriForRedirect = Router::getCurrentUri() ?: '/dashboard';
                             <span>Anexar imagens</span>
                         </button>
                         <input type="file" class="d-none" id="feedbackImagens" name="imagens[]" accept="image/jpeg,image/png,image/webp" multiple>
+                        <div id="feedbackImagensErro" class="symo-field-error d-none" role="alert"></div>
                         <div id="feedbackPreviews" class="d-flex flex-wrap gap-2 mt-2"></div>
                         <div class="form-text">Até 5 imagens, JPEG/PNG/WebP, 2 MB cada.</div>
                     </div>
@@ -294,10 +295,46 @@ document.addEventListener('DOMContentLoaded', function () {
     var lightboxImg = document.getElementById('feedbackLightboxImg');
     var formFeedback = document.getElementById('formFeedback');
     var modalFeedbackEl = document.getElementById('modalFeedback');
+    var erroImagensEl = document.getElementById('feedbackImagensErro');
     var MAX_IMAGENS = 5;
+    var MAX_TAMANHO_BYTES = 2 * 1024 * 1024;
 
     if (!inputImagens || !btnAnexar || !previewContainer || !lightbox || !lightboxImg) {
         return;
+    }
+
+    function setErroImagens(msg) {
+        if (!erroImagensEl) return;
+        if (!msg) {
+            erroImagensEl.classList.add('d-none');
+            erroImagensEl.innerHTML = '';
+            return;
+        }
+        erroImagensEl.classList.remove('d-none');
+        erroImagensEl.innerHTML = '<i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span></span>';
+        erroImagensEl.querySelector('span').textContent = msg;
+    }
+
+    function validarImagensFeedback() {
+        var arquivos = Array.from(inputImagens.files || []);
+        if (arquivos.length > MAX_IMAGENS) {
+            setErroImagens('Selecione no máximo ' + MAX_IMAGENS + ' imagens.');
+            return false;
+        }
+        for (var i = 0; i < arquivos.length; i++) {
+            if (arquivos[i].size > MAX_TAMANHO_BYTES) {
+                setErroImagens('A imagem "' + arquivos[i].name + '" excede o limite de 2 MB.');
+                return false;
+            }
+        }
+        setErroImagens('');
+        return true;
+    }
+
+    if (formFeedback && window.SymoForms) {
+        window.SymoForms.registerValidator(formFeedback, function () {
+            return validarImagensFeedback() ? null : btnAnexar;
+        });
     }
 
     function limparPreviews() {
@@ -319,6 +356,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     inputImagens.addEventListener('change', function () {
         limparPreviews();
+        validarImagensFeedback();
 
         Array.from(inputImagens.files || []).slice(0, MAX_IMAGENS).forEach(function (arquivo) {
             var url = URL.createObjectURL(arquivo);
@@ -344,6 +382,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 formFeedback.reset();
             }
             limparPreviews();
+            setErroImagens('');
             fecharLightbox();
         });
     }

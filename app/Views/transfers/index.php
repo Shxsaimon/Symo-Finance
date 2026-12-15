@@ -256,7 +256,7 @@ $anoAtual = (int) date('Y');
 
                     <div class="mb-3">
                         <label for="conta_destino_id" class="form-label fw-semibold">Conta de Destino (Crédito) *</label>
-                        <select class="form-select" id="conta_destino_id" name="conta_destino_id" required>
+                        <select class="form-select" id="conta_destino_id" name="conta_destino_id" data-not-equal="#conta_origem_id" data-msg-not-equal="A conta de destino deve ser diferente da conta de origem." required>
                             <option value="">Selecione a conta que receberá o dinheiro...</option>
                             <?php foreach ($contas as $acc): ?>
                                 <option value="<?= $acc['id'] ?>">
@@ -298,30 +298,37 @@ $anoAtual = (int) date('Y');
         const selDestino = document.getElementById('conta_destino_id');
         const inputValor = document.getElementById('transf_valor');
 
-        if (form && selOrigem && selDestino && inputValor) {
-            form.addEventListener('submit', (e) => {
-                // 1. Validação de contas distintas
-                if (selOrigem.value !== '' && selOrigem.value === selDestino.value) {
-                    e.preventDefault();
-                    window.SymoToast?.warning('A conta de origem e a conta de destino não podem ser iguais.');
-                    selDestino.focus();
-                    return;
-                }
-
-                // 2. Validação de saldo suficiente na conta de origem
+        if (form && selOrigem && selDestino && inputValor && window.SymoForms) {
+            const validarSaldoTransferencia = () => {
+                if (!selOrigem.value) return null;
                 const selectedOption = selOrigem.options[selOrigem.selectedIndex];
-                const saldoOrigem = parseFloat(selectedOption.getAttribute('data-saldo') || '0');
+                const saldoOrigem = parseFloat(selectedOption?.getAttribute('data-saldo') || '0');
+                const valor = window.SymoForms.parseMoney(inputValor.value);
 
-                // Converte valor monetário brasileiro (Ex: R$ 3.500,00 -> 3500.00)
-                let valStr = inputValor.value.replace(/[^\d,]/g, '').replace(',', '.');
-                let valor = parseFloat(valStr || '0');
-
-                if (valor > saldoOrigem) {
-                    e.preventDefault();
+                if (valor !== null && valor > 0 && valor > saldoOrigem) {
                     const saldoFormatado = saldoOrigem.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-                    const valorFormatado = valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-                    window.SymoToast?.warning(`Saldo insuficiente na conta de origem. Disponível: ${saldoFormatado} · Solicitado: ${valorFormatado}.`);
-                    inputValor.focus();
+                    window.SymoForms.setFieldError(
+                        inputValor,
+                        `Saldo insuficiente na conta de origem (disponível: ${saldoFormatado}).`
+                    );
+                    return inputValor;
+                }
+                return null;
+            };
+
+            window.SymoForms.registerValidator(form, () => validarSaldoTransferencia());
+
+            selOrigem.addEventListener('change', () => {
+                if (inputValor.classList.contains('symo-is-invalid')) {
+                    if (window.SymoForms.validateField(inputValor)) {
+                        validarSaldoTransferencia();
+                    }
+                }
+            });
+
+            inputValor.addEventListener('blur', () => {
+                if (inputValor.value.trim() !== '' && window.SymoForms.validateField(inputValor)) {
+                    validarSaldoTransferencia();
                 }
             });
         }

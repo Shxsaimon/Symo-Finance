@@ -123,7 +123,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
 
 <!-- 2. Painel de Filtros Avançados -->
 <div class="symo-card mb-4 p-3 bg-light border">
-    <form method="GET" action="<?= BASE_URL ?>/relatorios" id="formFiltrosRelatorio">
+    <form method="GET" action="<?= BASE_URL ?>/relatorios" id="formFiltrosRelatorio" data-symo-validate>
         <div class="row g-3">
             <!-- Tipo de Período -->
             <div class="col-12 col-md-3">
@@ -163,7 +163,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
             </div>
             <div class="col-6 col-md-2 campos-custom-data" style="<?= $filters['tipo_periodo'] !== 'custom' ? 'display: none;' : '' ?>">
                 <label for="data_fim" class="form-label small fw-semibold mb-1">Data Final</label>
-                <input type="date" class="form-control form-select-sm" id="data_fim" name="data_fim" value="<?= htmlspecialchars((string)$filters['data_fim'], ENT_QUOTES, 'UTF-8') ?>">
+                <input type="date" class="form-control form-select-sm" id="data_fim" name="data_fim" data-date-min-ref="#data_inicio" value="<?= htmlspecialchars((string)$filters['data_fim'], ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <!-- Tipo de Movimentação -->
@@ -483,6 +483,10 @@ function alternarCamposPeriodo(tipo) {
     } else {
         mesAno.forEach(el => el.style.display = 'block');
         custom.forEach(el => el.style.display = 'none');
+        if (window.SymoForms) {
+            window.SymoForms.clearFieldError(document.getElementById('data_inicio'));
+            window.SymoForms.clearFieldError(document.getElementById('data_fim'));
+        }
     }
 }
 </script>

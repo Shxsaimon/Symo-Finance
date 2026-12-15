@@ -177,7 +177,7 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                     </div>
                     <div class="mb-3">
                         <label for="novo_senha" class="form-label fw-semibold">Senha Inicial <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="novo_senha" name="senha" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" title="Mínimo de 8 caracteres, incluindo letras e números" placeholder="Mínimo 8 caracteres, com letras e números">
+                        <input type="password" class="form-control" id="novo_senha" name="senha" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" title="Mínimo de 8 caracteres, incluindo letras e números" data-msg-pattern="A senha deve ter pelo menos 8 caracteres, com letras e números." placeholder="Mínimo 8 caracteres, com letras e números">
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -197,7 +197,7 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                     </div>
                     <div class="mb-2">
                         <label for="novo_avatar" class="form-label fw-semibold">Foto de Avatar (Opcional - Máx 2 MB)</label>
-                        <input type="file" class="form-control" id="novo_avatar" name="avatar" accept="image/svg+xml, image/png, image/jpeg, image/webp">
+                        <input type="file" class="form-control" id="novo_avatar" name="avatar" accept="image/svg+xml, image/png, image/jpeg, image/webp" data-max-file-size="2097152">
                         <small class="text-muted">Formatos: JPG, PNG ou WebP até 2 MB.</small>
                     </div>
                 </div>
@@ -249,7 +249,7 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                     </div>
                     <div class="mb-2">
                         <label for="edit_avatar" class="form-label fw-semibold">Alterar Foto de Avatar (Opcional)</label>
-                        <input type="file" class="form-control" id="edit_avatar" name="avatar" accept="image/svg+xml, image/png, image/jpeg, image/webp">
+                        <input type="file" class="form-control" id="edit_avatar" name="avatar" accept="image/svg+xml, image/png, image/jpeg, image/webp" data-max-file-size="2097152">
                         <small class="text-muted">Selecione apenas se desejar substituir a foto atual.</small>
                     </div>
                 </div>
@@ -278,7 +278,7 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                     <p class="small text-muted mb-3" id="senha_usuario_info"></p>
                     <div class="mb-2">
                         <label for="nova_senha" class="form-label fw-semibold">Nova Senha <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="nova_senha" name="nova_senha" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" title="Mínimo de 8 caracteres, incluindo letras e números" placeholder="Mínimo 8 caracteres, com letras e números">
+                        <input type="password" class="form-control" id="nova_senha" name="nova_senha" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" title="Mínimo de 8 caracteres, incluindo letras e números" data-msg-pattern="A senha deve ter pelo menos 8 caracteres, com letras e números." placeholder="Mínimo 8 caracteres, com letras e números">
                     </div>
                 </div>
                 <div class="modal-footer border-top bg-light">

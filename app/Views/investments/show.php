@@ -462,7 +462,7 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
                     </div>
                     <div class="mb-3 d-none" id="mov_grupo_total">
                         <label for="mov_total" class="form-label fw-semibold">Novo valor total *</label>
-                        <input type="text" class="form-control money-mask tabular-nums text-end" id="mov_total" name="novo_total" placeholder="R$ 0,00">
+                        <input type="text" class="form-control money-mask tabular-nums text-end" id="mov_total" name="novo_total" data-money-allow-zero="1" placeholder="R$ 0,00">
                     </div>
                     <div class="mb-3">
                         <label for="mov_data" class="form-label fw-semibold">Data *</label>
@@ -495,7 +495,7 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
                     <p class="small text-muted" id="em_ajuda"></p>
                     <div class="mb-3">
                         <label for="em_valor" class="form-label fw-semibold">Valor *</label>
-                        <input type="text" class="form-control tabular-nums text-end" id="em_valor" name="valor" inputmode="decimal" required>
+                        <input type="text" class="form-control money-mask tabular-nums text-end" id="em_valor" name="valor" placeholder="R$ 0,00" required>
                     </div>
                     <div class="mb-3">
                         <label for="em_data" class="form-label fw-semibold">Data *</label>
@@ -533,14 +533,22 @@ document.addEventListener('DOMContentLoaded', function () {
     if (modalMov) {
         modalMov.addEventListener('show.bs.modal', function (ev) {
             var tipo = (ev.relatedTarget && ev.relatedTarget.getAttribute('data-tipo')) || 'aporte';
+            var formMov = modalMov.querySelector('form');
+            if (formMov && window.SymoForms) {
+                window.SymoForms.clearFormErrors(formMov);
+            }
             document.getElementById('mov_tipo').value = tipo;
             document.getElementById('modalMovimentoLabel').textContent = titulos[tipo];
             document.getElementById('mov_ajuda').textContent = ajudas[tipo];
             var ajuste = tipo === 'ajuste';
             document.getElementById('mov_grupo_valor').classList.toggle('d-none', ajuste);
             document.getElementById('mov_grupo_total').classList.toggle('d-none', !ajuste);
-            document.getElementById('mov_valor').required = !ajuste;
-            document.getElementById('mov_total').required = ajuste;
+            var inputMovValor = document.getElementById('mov_valor');
+            var inputMovTotal = document.getElementById('mov_total');
+            inputMovValor.required = !ajuste;
+            inputMovTotal.required = ajuste;
+            inputMovValor.value = '';
+            inputMovTotal.value = '';
         });
     }
 
@@ -550,12 +558,27 @@ document.addEventListener('DOMContentLoaded', function () {
             var b = ev.relatedTarget;
             if (!b) { return; }
             var form = document.getElementById('formEditarMovimento');
+            if (form && window.SymoForms) {
+                window.SymoForms.clearFormErrors(form);
+            }
+            var tipoMov = b.getAttribute('data-tipo');
+            var ehAjuste = tipoMov === 'ajuste';
             form.action = form.getAttribute('data-base-action') + b.getAttribute('data-id');
-            document.getElementById('em_valor').value = b.getAttribute('data-valor');
+            var emValor = document.getElementById('em_valor');
+            emValor.setAttribute('data-money-allow-negative', ehAjuste ? '1' : '0');
+            emValor.setAttribute('data-money-non-zero', ehAjuste ? '1' : '0');
+            emValor.setAttribute('inputmode', ehAjuste ? 'text' : 'numeric');
+            var rawVal = b.getAttribute('data-valor') || '';
+            if (window.SymoForms) {
+                var parsed = window.SymoForms.parseMoney(rawVal);
+                emValor.value = parsed !== null ? window.SymoForms.formatMoney(parsed, ehAjuste) : rawVal;
+            } else {
+                emValor.value = rawVal;
+            }
             document.getElementById('em_data').value = b.getAttribute('data-data');
             document.getElementById('em_obs').value = b.getAttribute('data-obs');
-            document.getElementById('em_ajuda').textContent = b.getAttribute('data-tipo') === 'ajuste'
-                ? 'Informe a diferença do ajuste; use sinal negativo para redução.'
+            document.getElementById('em_ajuda').textContent = ehAjuste
+                ? 'Informe a diferença do ajuste; use sinal negativo (-) para redução.'
                 : 'Alterar o valor também ajusta o saldo da conta vinculada, quando houver.';
         });
     }

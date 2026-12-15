@@ -367,7 +367,7 @@ $csrf = CsrfHelper::getToken();
                         </div>
                         <div class="col-6">
                             <label for="saldo_inicial" class="form-label fw-semibold">Saldo Inicial</label>
-                            <input type="text" class="form-control money-mask tabular-nums text-end" id="saldo_inicial" name="saldo_inicial" placeholder="R$ 0,00" value="R$ 0,00">
+                            <input type="text" class="form-control money-mask tabular-nums text-end" id="saldo_inicial" name="saldo_inicial" data-money-allow-zero="1" placeholder="R$ 0,00" value="R$ 0,00">
                         </div>
                     </div>
                     <div class="form-check form-switch mb-3">

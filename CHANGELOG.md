@@ -17,6 +17,26 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.11.0] — 2026-12-15 — Validação Visual Inline em Formulários e Máscaras Monetárias/Datas (Fase 21 — Etapa 21.5 · Parte 1)
+
+### Adicionado
+- **Motor Global de Validação Visual Inline (`window.SymoForms` em `public/js/app.js`, `public/css/custom.css`):**
+  - Substituição dos balões nativos do navegador por destaque suave (`.symo-is-invalid`) e mensagem explicativa com ícone logo abaixo do campo (`.symo-field-error`) nos temas claro e escuro;
+  - Validação não intrusiva pós-interação (`blur` após edição e `submit`, limpando automaticamente no `input`/`change`), com foco automático no primeiro erro, reset ao fechar modais Bootstrap (`hidden.bs.modal`), sincronização acessível (`aria-invalid` e `aria-describedby`) e integração direta com a trava anti-duplo clique da Etapa 21.4;
+  - Mensagens claras em português do Brasil para campos obrigatórios, e-mail rigoroso, tamanhos mínimos/máximos, intervalos numéricos, padrões de senha/código OTP, correspondência de senhas (`data-match`), valores distintos (`data-not-equal`), intervalos de data (`data-date-min-ref`) e limites de upload (`data-max-file-size`).
+- **Campos de Data Mascarados `DD/MM/AAAA` com Botão de Calendário Nativo (`.symo-date-field` em `public/js/app.js`, `public/css/custom.css`):**
+  - Aprimoramento progressivo automático de todos os `<input type="date">` da aplicação para exibição/digitação fluida em `DD/MM/AAAA` (incluindo atalho de zero à esquerda com `/`, colagem ISO e validação real de calendário/ano bissexto) somado a botão de calendário nativo (`showPicker()`), mantendo sincronização bidirecional transparente e envio no padrão `YYYY-MM-DD` esperado pelo backend e pelo carregamento dinâmico de faturas.
+
+### Modificado
+- **Máscara Monetária Aprimorada (`.money-mask` em `public/js/app.js`):** Adicionado `inputmode="numeric"` para teclado numérico mobile, colagem inteligente de valores (`1500`, `1500.50`, `R$ 1.500,50`), validação de valor positivo (`> R$ 0,00`) nos campos obrigatórios (com suporte explícito a `R$ 0,00` via `data-money-allow-zero="1"` em saldos iniciais e atualização de valor de investimento) e suporte opcional a valores negativos (`data-money-allow-negative="1"`) aplicado na edição de ajustes de investimento (`investments/show.php`).
+- **Integração de Regras Contextuais nas Views (`transfers`, `users/profile`, `users`, `reports`, `auth/*`, `accounts`, `investments`, `transactions`, `dashboard`, `layouts/navbar`):**
+  - Transferências passam a validar contas distintas e saldo insuficiente com mensagem inline sob os campos correspondentes (substituindo o alerta em toast);
+  - Perfil (`/perfil`) valida troca condicional de senha (exigindo senha atual, complexidade e confirmação apenas quando algum campo de senha é preenchido) e limite de 2 MB no avatar;
+  - Cadastro, redefinição de senha e verificação de e-mail passam a exibir validação inline de complexidade, confirmação de senha e código de 6 dígitos com `autocomplete` semântico;
+  - Relatórios validam intervalo de datas (`data_fim >= data_inicio`) no período personalizado e o modal de Feedback valida inline o limite de 5 imagens / 2 MB cada.
+
+---
+
 ## [2.10.0] — 2026-12-14 — Modais de Confirmação, Toasts Flutuantes, Anti-Duplo Clique e Botões de Ação Padronizados (Fase 21 — Etapa 21.4)
 
 ### Adicionado

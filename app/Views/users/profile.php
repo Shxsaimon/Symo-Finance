@@ -82,7 +82,7 @@ $avatarUrl = !empty($user['avatar']) ? BASE_URL . '/media/avatar/' . (int) $user
                 <i class="bi bi-person-gear me-2"></i>Editar Dados Pessoais
             </h5>
 
-            <form action="<?= BASE_URL ?>/perfil/salvar" method="POST" enctype="multipart/form-data">
+            <form id="formPerfilUsuario" action="<?= BASE_URL ?>/perfil/salvar" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
 
                 <div class="row g-3 mb-4">
@@ -99,7 +99,7 @@ $avatarUrl = !empty($user['avatar']) ? BASE_URL . '/media/avatar/' . (int) $user
 
                 <div class="mb-4">
                     <label for="avatar" class="form-label fw-semibold">Alterar Foto de Avatar (Máx 2 MB)</label>
-                    <input type="file" class="form-control" id="avatar" name="avatar" accept="image/svg+xml, image/png, image/jpeg, image/webp">
+                    <input type="file" class="form-control" id="avatar" name="avatar" accept="image/svg+xml, image/png, image/jpeg, image/webp" data-max-file-size="2097152">
                     <small class="text-muted">Envie uma foto quadrada nos formatos JPG, PNG ou WebP.</small>
                 </div>
 
@@ -117,11 +117,11 @@ $avatarUrl = !empty($user['avatar']) ? BASE_URL . '/media/avatar/' . (int) $user
                     </div>
                     <div class="col-md-4">
                         <label for="nova_senha" class="form-label fw-semibold">Nova Senha</label>
-                        <input type="password" class="form-control" id="nova_senha" name="nova_senha" minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+                        <input type="password" class="form-control" id="nova_senha" name="nova_senha" minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" data-msg-pattern="A nova senha deve ter pelo menos 8 caracteres, com letras e números." autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
                     </div>
                     <div class="col-md-4">
                         <label for="confirmacao_senha" class="form-label fw-semibold">Confirmar Nova Senha</label>
-                        <input type="password" class="form-control" id="confirmacao_senha" name="confirmacao_senha" minlength="8" autocomplete="new-password" placeholder="Repita a nova senha">
+                        <input type="password" class="form-control" id="confirmacao_senha" name="confirmacao_senha" minlength="8" data-match="#nova_senha" data-msg-match="As novas senhas não conferem." autocomplete="new-password" placeholder="Repita a nova senha">
                     </div>
                 </div>
 
@@ -134,3 +134,47 @@ $avatarUrl = !empty($user['avatar']) ? BASE_URL . '/media/avatar/' . (int) $user
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const formPerfil = document.getElementById('formPerfilUsuario');
+    const senhaAtual = document.getElementById('senha_atual');
+    const novaSenha = document.getElementById('nova_senha');
+    const confSenha = document.getElementById('confirmacao_senha');
+
+    if (formPerfil && senhaAtual && novaSenha && confSenha && window.SymoForms) {
+        window.SymoForms.registerValidator(formPerfil, () => {
+            const querTrocar = senhaAtual.value !== '' || novaSenha.value !== '' || confSenha.value !== '';
+            if (!querTrocar) return null;
+
+            let primeiroErro = null;
+            if (senhaAtual.value === '') {
+                window.SymoForms.setFieldError(senhaAtual, 'Informe sua senha atual para confirmar a troca.');
+                primeiroErro = primeiroErro || senhaAtual;
+            }
+            if (novaSenha.value === '') {
+                window.SymoForms.setFieldError(novaSenha, 'Informe a nova senha desejada.');
+                primeiroErro = primeiroErro || novaSenha;
+            }
+            if (confSenha.value === '') {
+                window.SymoForms.setFieldError(confSenha, 'Confirme a nova senha.');
+                primeiroErro = primeiroErro || confSenha;
+            } else if (confSenha.value !== novaSenha.value) {
+                window.SymoForms.setFieldError(confSenha, 'As novas senhas não conferem.');
+                primeiroErro = primeiroErro || confSenha;
+            }
+            return primeiroErro;
+        });
+
+        [senhaAtual, novaSenha, confSenha].forEach((campo) => {
+            campo.addEventListener('input', () => {
+                if (senhaAtual.value === '' && novaSenha.value === '' && confSenha.value === '') {
+                    window.SymoForms.clearFieldError(senhaAtual);
+                    window.SymoForms.clearFieldError(novaSenha);
+                    window.SymoForms.clearFieldError(confSenha);
+                }
+            });
+        });
+    }
+});
+</script>

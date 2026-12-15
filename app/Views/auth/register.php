@@ -31,6 +31,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             required
             autofocus
             minlength="3"
+            autocomplete="name"
             placeholder="Seu nome completo"
             class="auth-input"
         >
@@ -46,6 +47,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             name="email"
             value="<?= htmlspecialchars($oldEmail ?? '', ENT_QUOTES, 'UTF-8') ?>"
             required
+            autocomplete="email"
             placeholder="seu.email@exemplo.com.br"
             class="auth-input"
         >
@@ -62,7 +64,9 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             required
             minlength="8"
             pattern="(?=.*[A-Za-z])(?=.*\d).{8,}"
+            autocomplete="new-password"
             title="Mínimo de 8 caracteres, incluindo letras e números"
+            data-msg-pattern="A senha deve ter pelo menos 8 caracteres, com letras e números."
             placeholder="Mínimo 8 caracteres, com letras e números"
             class="auth-input"
         >
@@ -78,6 +82,9 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             name="senha_confirmacao"
             required
             minlength="8"
+            autocomplete="new-password"
+            data-match="#senha"
+            data-msg-match="As senhas digitadas não conferem."
             placeholder="Repita a senha informada"
             class="auth-input"
         >

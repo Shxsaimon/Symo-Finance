@@ -778,6 +778,13 @@ $anoAtual = (int) date('Y');
             selectContaDespesa.required = !isCredit;
             selectCartaoDespesa.disabled = !isCredit;
             selectCartaoDespesa.required = isCredit;
+            if (window.SymoForms) {
+                if (isCredit) {
+                    window.SymoForms.clearFieldError(selectContaDespesa);
+                } else {
+                    window.SymoForms.clearFieldError(selectCartaoDespesa);
+                }
+            }
             if (selectFaturaDespesa) {
                 selectFaturaDespesa.disabled = !isCredit;
             }
@@ -820,6 +827,7 @@ $anoAtual = (int) date('Y');
                     wrapParcelas.classList.remove('d-none');
                 } else {
                     wrapParcelas.classList.add('d-none');
+                    window.SymoForms?.clearFieldError(document.getElementById('desp_total_parcelas'));
                 }
             });
         }
@@ -908,6 +916,7 @@ $anoAtual = (int) date('Y');
                     document.getElementById('edit_conta_id').disabled = isCreditCharge;
                     document.getElementById('edit_status').disabled = isCreditCharge;
 
+                    window.SymoForms?.clearFormErrors(formEdit);
                     modalEdit.show();
                 } catch (e) {
                     window.SymoToast?.error('Erro na requisição dos dados.');

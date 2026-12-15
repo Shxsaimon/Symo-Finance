@@ -232,7 +232,7 @@ $qs = $qsFiltros($filters);
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label for="inv_saldo" class="form-label fw-semibold">Valor atual</label>
-                            <input type="text" class="form-control money-mask tabular-nums text-end" id="inv_saldo" name="saldo_inicial" placeholder="R$ 0,00">
+                            <input type="text" class="form-control money-mask tabular-nums text-end" id="inv_saldo" name="saldo_inicial" data-money-allow-zero="1" placeholder="R$ 0,00">
                         </div>
                         <div class="col-6">
                             <label for="inv_data" class="form-label fw-semibold">Data</label>

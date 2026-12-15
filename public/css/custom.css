@@ -1989,3 +1989,169 @@ dialog.symo-confirm-dialog[open]:where(:not([data-closing]))::backdrop {
   height: 0.9rem;
   border-width: 0.14em;
 }
+
+/* ==========================================================================
+   Etapa 21.5 — Campos de Data Mascarados (DD/MM/AAAA + Calendário Nativo)
+   ========================================================================== */
+.symo-date-field {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.symo-date-field .symo-date-display {
+  padding-right: 2.5rem;
+}
+
+.symo-date-field-sm .symo-date-display {
+  padding-right: 2.15rem;
+}
+
+.symo-date-picker-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.3rem;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--symo-outline, #6b7280);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.symo-date-field-sm .symo-date-picker-btn {
+  width: 24px;
+  height: 24px;
+  right: 0.25rem;
+  font-size: 0.82rem;
+}
+
+.symo-date-picker-btn:hover:not(:disabled),
+.symo-date-picker-btn:focus-visible:not(:disabled) {
+  background-color: rgba(111, 2, 255, 0.08);
+  color: var(--symo-primary-text, var(--symo-primary-brand, #6f02ff));
+  outline: none;
+}
+
+.symo-date-picker-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-bs-theme="dark"] .symo-date-picker-btn {
+  color: var(--symo-outline, #b4b4bd);
+}
+
+[data-bs-theme="dark"] .symo-date-picker-btn:hover:not(:disabled),
+[data-bs-theme="dark"] .symo-date-picker-btn:focus-visible:not(:disabled) {
+  background-color: rgba(167, 139, 250, 0.14);
+  color: var(--symo-primary-text, #a78bfa);
+}
+
+.symo-date-native {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Etapa 21.5 — Validação Visual Inline em Formulários (Claro e Escuro)
+   ========================================================================== */
+.form-control.symo-is-invalid,
+.form-select.symo-is-invalid,
+.auth-input.symo-is-invalid {
+  border-color: #dc2626 !important;
+  background-color: #fff8f8;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.form-control.symo-is-invalid:focus,
+.form-select.symo-is-invalid:focus,
+.auth-input.symo-is-invalid:focus {
+  border-color: #b91c1c !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+}
+
+.form-check-input.symo-is-invalid {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.input-group.symo-is-invalid .input-group-text {
+  border-color: #dc2626;
+}
+
+[data-bs-theme="dark"] .form-control.symo-is-invalid,
+[data-bs-theme="dark"] .form-select.symo-is-invalid,
+[data-bs-theme="dark"] .auth-input.symo-is-invalid {
+  border-color: #f87171 !important;
+  background-color: #24191b;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.14);
+}
+
+[data-bs-theme="dark"] .form-control.symo-is-invalid:focus,
+[data-bs-theme="dark"] .form-select.symo-is-invalid:focus,
+[data-bs-theme="dark"] .auth-input.symo-is-invalid:focus {
+  border-color: #fca5a5 !important;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22) !important;
+}
+
+[data-bs-theme="dark"] .input-group.symo-is-invalid .input-group-text {
+  border-color: #f87171;
+}
+
+.symo-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-size: 0.79rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #b91c1c;
+}
+
+.symo-field-error i {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  flex-shrink: 0;
+  margin-top: 0.02rem;
+}
+
+[data-bs-theme="dark"] .symo-field-error {
+  color: #fca5a5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .symo-field-error {
+    animation: symoFieldErrorIn 0.16s ease-out;
+  }
+}
+
+@keyframes symoFieldErrorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

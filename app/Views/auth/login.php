@@ -30,6 +30,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             value="<?= htmlspecialchars($oldEmail ?? '', ENT_QUOTES, 'UTF-8') ?>" 
             required 
             autofocus 
+            autocomplete="email"
             placeholder="seu.email@exemplo.com.br"
             class="auth-input"
         >
@@ -50,6 +51,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                 id="senha" 
                 name="senha" 
                 required 
+                autocomplete="current-password"
                 placeholder="Sua senha de acesso"
                 class="auth-input auth-input-password"
             >

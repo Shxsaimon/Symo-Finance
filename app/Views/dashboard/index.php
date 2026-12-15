@@ -662,10 +662,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (selectContaDash) {
             selectContaDash.disabled = isCredit;
             selectContaDash.required = !isCredit;
+            if (isCredit) window.SymoForms?.clearFieldError(selectContaDash);
         }
         if (selectCartaoDash) {
             selectCartaoDash.disabled = !isCredit;
             selectCartaoDash.required = isCredit;
+            if (!isCredit) window.SymoForms?.clearFieldError(selectCartaoDash);
         }
         if (selectFaturaDash) {
             selectFaturaDash.disabled = !isCredit;
@@ -711,6 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 wrapParcelasDash.classList.remove('d-none');
             } else {
                 wrapParcelasDash.classList.add('d-none');
+                window.SymoForms?.clearFieldError(document.getElementById('dash_desp_total_parcelas'));
             }
         });
     }

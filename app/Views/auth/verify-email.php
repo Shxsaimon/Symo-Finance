@@ -36,6 +36,8 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             pattern="[0-9]{6}" 
             required 
             autofocus 
+            autocomplete="one-time-code"
+            data-msg-pattern="Digite os 6 dígitos numéricos enviados para o seu e-mail."
             placeholder="000000"
             class="auth-input auth-input-code"
             oninput="this.value = this.value.replace(/[^0-9]/g, '');"
