@@ -111,7 +111,7 @@ spacing:
   stack-lg: 1.5rem
 ---
 
-## Brand & Style
+## Marca e Estilo
 O design system do **Symo** foi projetado para gestão financeira pessoal e compartilhada, equilibrando clareza, confiança e uma estética acolhedora e fluida. A personalidade da marca combina a energia moderna do **Electric Violet (`#6F02FF`)** com curvas macias, contrastes limpos e zero fricção visual.
 
 ### Identidade Visual, Logotipo e Ícone (Seda Entrelaçada)
@@ -124,13 +124,13 @@ O design system do **Symo** foi projetado para gestão financeira pessoal e comp
   - `favicon.svg`: Ícone de aplicativo em formato squircle (`80×80`, `rx="18"`) com fundo gradiente `#6F02FF` ➔ `#793CFE` e símbolo branco centralizado.
   - `icon.svg` / `icon-white.svg`: Símbolo isolado colorido e monocromático branco (`68×68`) para usos reduzidos e sidebar recolhida.
 
-## Colors
-This design system utilizes a structured palette to denote hierarchy and functional meaning. The neutral palette has been adjusted to a more balanced grey to enhance universal legibility and interface neutrality.
+## Cores
+Este design system utiliza uma paleta estruturada para comunicar hierarquia e significado funcional. A paleta neutra foi calibrada para tons de cinza limpos e equilibrados, priorizando legibilidade universal e neutralidade na interface.
 
-- **Electric Violet (#6F02FF):** The primary brand color, used for primary actions, active states, and core branding.
-- **Deep Lavender (#7A3DFF):** Used for secondary actions and supporting visual elements to create a cohesive monochromatic-adjacent feel.
-- **Bright Teal (#3BD7D7):** Reserved for specialized data highlights, tertiary actions, or unique financial indicators, providing a crisp, high-visibility contrast.
-- **Balanced Grey (#9F9F9F):** The updated neutral palette used for borders, secondary text, and background surfaces to maintain a clean, low-strain reading environment.
+- **Electric Violet (`#6F02FF`):** Cor primária da marca, usada em ações principais, estados ativos e identidade central.
+- **Deep Lavender (`#7A3DFF`):** Usada em ações secundárias e elementos visuais de apoio, criando coesão cromática sem excesso de saturação.
+- **Bright Teal (`#3BD7D7`):** Reservada para destaques de dados específicos, ações terciárias ou indicadores financeiros diferenciados, oferecendo alto contraste visual.
+- **Cinza Equilibrado (`#9F9F9F` / escala neutra):** Paleta neutra usada em bordas, textos secundários e superfícies de fundo para manter uma leitura limpa e confortável.
 
 ### Tema Escuro (`[data-bs-theme="dark"]`)
 O Symo oferece suporte nativo aos modos **Claro**, **Escuro** e **Automático (Sistema)** (padrão inicial), integrando o `color-scheme` nativo do navegador com o Bootstrap 5.3 (`data-bs-theme`) e os tokens `--symo-*`:
@@ -141,45 +141,45 @@ O Symo oferece suporte nativo aos modos **Claro**, **Escuro** e **Automático (S
 - **Sidebar:** Mantém o gradiente roxo profundo oficial em ambos os temas, com borda direita sutil no modo escuro.
 - **Logotipo:** Alternância automática por CSS entre `logo.svg` (claro) e `logo-dark.svg` (escuro) nas telas de autenticação e páginas de erro.
 
-## Typography
-The system uses **Inter** for its exceptional legibility in data-heavy environments across all text roles.
+## Tipografia
+O sistema utiliza a fonte **Inter** pela excelente legibilidade em telas ricas em dados financeiros e em todos os níveis de texto.
 
-Key rules:
-- **Tabular Numerals:** Use `tabular-nums` for all data tables and financial figures to ensure columns of numbers align perfectly.
-- **Hierarchy:** Use on-surface (Neutral 900) for headlines and Neutral 600 (Balanced Grey) for secondary body text to maintain clear information architecture.
-- **Scanning:** Use `label-caps` for table headers and small section titles to distinguish them from interactive content.
+Regras principais:
+- **Numerais Tabulares:** Utilizar `tabular-nums` em todas as tabelas de dados e valores financeiros para garantir o alinhamento vertical preciso dos dígitos.
+- **Hierarquia:** Utilizar `on-surface` (Neutral 900 no claro / `#F4F4F6` no escuro) em títulos e texto principal, e Neutral 600 / `--symo-outline` em textos secundários para preservar clareza na leitura.
+- **Escaneabilidade:** Utilizar `.label-caps` em cabeçalhos de tabela e subtítulos de seção para diferenciá-los visualmente do conteúdo interativo.
 
-## Layout & Spacing
-The layout employs a **Fluid Grid** system within a max-width container of 1440px. 
+## Layout e Espaçamento
+O layout adota um **Grid Fluido** dentro de um contêiner com largura máxima de `1440px`.
 
-- **Sidebar:** Fixed at 280px for desktop. It collapses to a 64px icon-only rail or hides behind a hamburger menu on mobile.
-- **Dashboard Grid:** Utilizes a 12-column system. Standard widgets should span 3, 4, or 6 columns. Large data tables should span 12.
-- **Rhythm:** An 8px base unit drives all spacing. Use `stack-md` (16px) for most component internal spacing and `stack-lg` (24px) for spacing between distinct widgets or cards.
+- **Sidebar:** Largura fixa de `280px` no desktop, recolhível para uma barra compacta de ícones de `72px` (com preferência salva e tooltips laterais) ou exibida em menu lateral *offcanvas* acionado pelo botão hambúrguer no mobile (`< 992px`).
+- **Grid do Dashboard:** Baseado no sistema de 12 colunas. Widgets padrão ocupam 3, 4 ou 6 colunas; tabelas amplas ocupam 12 colunas.
+- **Ritmo Visual:** Unidade base de `8px` guiando todos os espaçamentos. Usar `stack-md` (`16px`) para espaçamento interno de componentes e `stack-lg` (`24px`) para separação entre cards e widgets distintos.
 
-## Elevation & Depth
-The design system uses **Tonal Layers** combined with **Ambient Shadows** to create a structured hierarchy:
+## Elevação e Profundidade
+O design system combina **Camadas Tonais** com **Sombras Ambientais** para estabelecer hierarquia visual clara:
 
-- **Level 0 (Background):** Surface. No shadow.
-- **Level 1 (Cards/Widgets):** Pure White. 1px Neutral 200 border and a "Soft Drop" shadow.
-- **Level 2 (Dropdowns/Modals):** Pure White. 1px Neutral 200 border and a "Deep Ambient" shadow.
+- **Nível 0 (Fundo):** Superfície base (`--symo-surface`), sem sombra.
+- **Nível 1 (Cards e Widgets):** Fundo elevado (`#FFFFFF` no claro / `#18181B` no escuro), borda de `1px` (`--symo-neutral-200`) e sombra suave (`Soft Drop`).
+- **Nível 2 (Dropdowns e Modais):** Fundo elevado com borda de `1px` (`--symo-neutral-200` / `--symo-neutral-300`), sombra profunda (`Deep Ambient`) e *backdrop* escurecido com desfoque sutil (`blur(2px)`) nos modais.
 
-Avoid heavy blurs; depth is primarily suggested through thin, high-clarity borders using the Balanced Grey neutral palette.
+Evitar desfoques pesados sobre superfícies internas; a profundidade é sugerida principalmente por bordas finas de alta nitidez e contraste tonal equilibrado.
 
-## Shapes
-The shape language is professional and modern, favoring **Rounded (8px)** corners for standard UI components.
+## Formas
+A linguagem de formas é moderna e acolhedora, priorizando cantos **arredondados (`8px`)** nos componentes padrão da interface.
 
-- **Standard Elements:** Cards, input fields, and buttons use a 0.5rem (8px) radius.
-- **Large Elements:** Modals and large feature banners use a 1rem (16px) radius.
-- **Small Elements:** Tooltips and badges use a 0.25rem (4px) radius.
-- **Interactive States:** Clickable areas should show a subtle background change within the defined radius to confirm focus.
+- **Elementos Padrão:** Cards, campos de entrada e botões utilizam raio de `0.5rem` (`8px`).
+- **Elementos Grandes:** Modais e banners de destaque utilizam raio de `1rem` (`16px`).
+- **Elementos Pequenos:** Tooltips e badges utilizam raio de `0.25rem` (`4px`).
+- **Estados Interativos:** Áreas clicáveis devem exibir mudança sutil de fundo ou borda dentro do raio definido para confirmar foco e interação.
 
-## Components
-- **Buttons:** Primary buttons use Electric Violet background with white text (`.btn-symo-primary`). Secondary buttons use a surface background with Neutral 300 border and Electric Violet / Lavender text (`.btn-symo-secondary`). Destructive primary actions use `.btn-symo-danger`.
-- **Table Action Buttons:** Joined segmented buttons inside `.symo-action-group` (`height: 36px`, `margin-left: -1px`, rounded outer corners `0.45rem` even across `<form>` wrappers) using refined tonal semantic fills that deepen smoothly on hover (`.symo-action-view`, `.symo-action-edit`, `.symo-action-neutral`, `.symo-action-success`, `.symo-action-danger`, `.symo-action-primary`), preserving high contrast on status toggles in both themes.
-- **Confirmation Dialogs & Floating Toasts:** Global native `<dialog id="symoConfirmDialog">` (`window.SymoConfirm`) replaces 100% of native `confirm()` calls with Top-Layer rendering, semantic icon badge and safe-button focus (`Cancelar`). Global top-centered `#symoToastRegion` (`popover="manual"`, `window.SymoToast`) renders flash messages and JS feedback across all screens (including Login/Register) with auto-dismiss progress bar that pauses on hover/focus.
-- **Submit Loading Protection:** Global `POST` submission handler prevents double clicks and renders an inline loading spinner while preserving the clicked submitter's payload.
-- **Data Tables:** High-density with 1px Neutral 100 horizontal dividers. Row hover states should use Surface-Container-Low. Headers use `label-caps` typography.
-- **Input Fields:** 8px rounded corners, 1px Neutral 300 border. Focus state uses a 2px Electric Violet ring.
-- **Chips/Badges:** Used for status. Positive indicators use a semantic green, while "Tertiary" or specialized status uses Bright Teal.
-- **Charts:** Use a custom palette: Electric Violet (Primary), Deep Lavender (Secondary Data), and Bright Teal (Tertiary Data/Growth).
-- **Sidebar Nav:** Surface-Container background. Active states use a vertical Electric Violet 4px pill indicator on the left edge.
+## Componentes
+- **Botões Principais e Secundários:** Botões primários usam fundo Electric Violet com texto branco (`.btn-symo-primary` / `.btn-symo-revenue`). Botões secundários usam fundo da superfície com borda neutra e texto Electric Violet / Lavender (`.btn-symo-secondary`). Ações destrutivas principais utilizam `.btn-symo-danger`.
+- **Botões de Ação em Tabelas:** Grupo unido e segmentado dentro de `.symo-action-group` (`height: 36px`, `margin-left: -1px`, cantos arredondados externos de `0.45rem` preservados mesmo com botões dentro de `<form>`) com preenchimentos tonais semânticos encorpados que aprofundam suavemente no hover (`.symo-action-view`, `.symo-action-edit`, `.symo-action-neutral`, `.symo-action-success`, `.symo-action-danger`, `.symo-action-primary`), garantindo alto contraste na pílula de status ativo/inativo em ambos os temas.
+- **Modais, Confirmações e Toasts Flutuantes:** O `<dialog id="symoConfirmDialog">` nativo (`window.SymoConfirm`) substitui 100% dos `confirm()` nativos com renderização no Top Layer, ícone semântico, foco inicial no botão seguro (**Cancelar**) e *backdrop* desfocado (`blur(2px)`). Todos os modais Bootstrap compartilham o mesmo *backdrop* desfocado, rodapé com botões de altura uniforme (`42px`) e botão **Cancelar / Fechar** padronizado. O contêiner global `#symoToastRegion` (`popover="manual"`, `window.SymoToast`) exibe mensagens flash e feedbacks JS no topo centralizado em todas as telas (inclusive Login/Cadastro) com barra de auto-fechamento que pausa ao passar o mouse ou focar.
+- **Proteção Anti-Duplo Clique (Loading):** Interceptador global para formulários `POST` bloqueia envios duplicados, exibe spinner inline no botão acionado e preserva o valor (`name`/`value`) do botão clicado.
+- **Tabelas de Dados:** Alta legibilidade com divisórias horizontais finas de `1px` (`--symo-neutral-200` no cabeçalho e `--symo-neutral-100` nas linhas), texto primário nos cabeçalhos (`--symo-on-surface`) e hover suave nas linhas.
+- **Campos de Entrada:** Cantos arredondados de `8px`, borda de `1px` (`--symo-neutral-300`) e anel de foco suave na cor da marca.
+- **Chips e Badges:** Utilizados para status e classificações. Indicadores positivos usam verde semântico; destaques terciários ou categorizações especiais usam Bright Teal ou tons lavanda suaves.
+- **Gráficos:** Paleta customizada com Electric Violet (primária), Deep Lavender (dados secundários) e Bright Teal / verde e vermelho semânticos (evolução e receitas/despesas), com grade e rótulos adaptados ao tema ativo.
+- **Navegação Lateral (Sidebar):** Gradiente roxo profundo oficial em ambos os temas, com indicador de item ativo em pílula vertical de `4px` na borda esquerda (`--symo-tertiary-brand`).
