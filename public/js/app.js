@@ -43,17 +43,498 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 4. Auto-dismiss amigável para alertas flash após 8 segundos
-    const flashAlerts = document.querySelectorAll('.flash-messages-container .alert');
-    flashAlerts.forEach(alert => {
-        setTimeout(() => {
-            if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
-                const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
-                if (bsAlert) {
-                    bsAlert.close();
+    // 4. Sistema Global de Toasts Flutuantes (Topo Centralizado / Top Layer)
+    const toastRegion = document.getElementById('symoToastRegion');
+    const liveRegion = document.getElementById('symoLiveRegion');
+    const supportsNativePopover = typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
+
+    const syncToastRegionVisibility = () => {
+        if (!toastRegion) return;
+        const hasToasts = toastRegion.querySelectorAll('.symo-toast').length > 0;
+        if (hasToasts) {
+            if (supportsNativePopover) {
+                try {
+                    if (!toastRegion.matches(':popover-open')) {
+                        toastRegion.showPopover();
+                    }
+                } catch (e) {
+                    toastRegion.classList.add('is-fallback-open');
                 }
+            } else {
+                toastRegion.classList.add('is-fallback-open');
             }
-        }, 8000);
+        } else {
+            if (supportsNativePopover) {
+                try {
+                    if (toastRegion.matches(':popover-open')) {
+                        toastRegion.hidePopover();
+                    }
+                } catch (e) {}
+            }
+            toastRegion.classList.remove('is-fallback-open');
+        }
+    };
+
+    const announceToast = (text) => {
+        if (!text) return;
+        if (typeof document.ariaNotify === 'function') {
+            try {
+                document.ariaNotify(text);
+                return;
+            } catch (e) {}
+        }
+        if (liveRegion) {
+            liveRegion.textContent = '';
+            requestAnimationFrame(() => {
+                liveRegion.textContent = text;
+            });
+        }
+    };
+
+    const TOAST_ICONS = {
+        success: 'bi-check-circle-fill',
+        error: 'bi-exclamation-triangle-fill',
+        warning: 'bi-exclamation-circle-fill',
+        info: 'bi-info-circle-fill',
+    };
+
+    const showToast = (message, type = 'info', options = {}) => {
+        if (!message || !toastRegion) return null;
+        const normalizedType = TOAST_ICONS[type] ? type : 'info';
+        const duration = typeof options.duration === 'number'
+            ? options.duration
+            : (normalizedType === 'error' ? 7500 : 5500);
+
+        const toast = document.createElement('div');
+        toast.className = `symo-toast symo-toast-${normalizedType}`;
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'symo-toast-icon';
+        iconWrap.setAttribute('aria-hidden', 'true');
+        const iconEl = document.createElement('i');
+        iconEl.className = `bi ${TOAST_ICONS[normalizedType]}`;
+        iconWrap.appendChild(iconEl);
+
+        const content = document.createElement('div');
+        content.className = 'symo-toast-content';
+        content.textContent = String(message);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'symo-toast-close';
+        closeBtn.setAttribute('aria-label', 'Fechar notificação');
+        closeBtn.innerHTML = '<i class="bi bi-x-lg" style="font-size: 0.8rem;" aria-hidden="true"></i>';
+
+        toast.appendChild(iconWrap);
+        toast.appendChild(content);
+        toast.appendChild(closeBtn);
+
+        let progressBar = null;
+        if (duration > 0) {
+            progressBar = document.createElement('div');
+            progressBar.className = 'symo-toast-progress';
+            progressBar.style.transform = 'scaleX(1)';
+            toast.appendChild(progressBar);
+        }
+
+        const priorFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        let remaining = duration;
+        let startTime = 0;
+        let timerId = null;
+        let isHovered = false;
+        let isFocused = false;
+        let dismissed = false;
+
+        const removeToast = (wasManual = false) => {
+            if (dismissed) return;
+            dismissed = true;
+            if (timerId) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+
+            const focusWasInside = toast.contains(document.activeElement);
+            toast.classList.remove('is-visible');
+            toast.classList.add('is-leaving');
+
+            setTimeout(() => {
+                const nextToast = toast.nextElementSibling || toast.previousElementSibling;
+                toast.remove();
+                syncToastRegionVisibility();
+
+                if (wasManual && focusWasInside) {
+                    const nextBtn = nextToast ? nextToast.querySelector('.symo-toast-close') : null;
+                    if (nextBtn instanceof HTMLElement) {
+                        nextBtn.focus();
+                    } else if (priorFocus && document.contains(priorFocus)) {
+                        priorFocus.focus();
+                    }
+                }
+            }, 220);
+        };
+
+        const startTimer = () => {
+            if (duration <= 0 || dismissed || isHovered || isFocused) return;
+            startTime = performance.now();
+            if (progressBar) {
+                progressBar.style.transition = `transform ${remaining}ms linear`;
+                requestAnimationFrame(() => {
+                    if (!dismissed && !isHovered && !isFocused) {
+                        progressBar.style.transform = 'scaleX(0)';
+                    }
+                });
+            }
+            timerId = setTimeout(() => removeToast(false), remaining);
+        };
+
+        const pauseTimer = () => {
+            if (duration <= 0 || dismissed || !timerId) return;
+            clearTimeout(timerId);
+            timerId = null;
+            const elapsed = performance.now() - startTime;
+            remaining = Math.max(0, remaining - elapsed);
+            if (progressBar) {
+                const ratio = duration > 0 ? (remaining / duration) : 0;
+                progressBar.style.transition = 'none';
+                progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+            }
+        };
+
+        toast.addEventListener('mouseenter', () => {
+            isHovered = true;
+            pauseTimer();
+        });
+        toast.addEventListener('mouseleave', () => {
+            isHovered = false;
+            startTimer();
+        });
+        toast.addEventListener('focusin', () => {
+            isFocused = true;
+            pauseTimer();
+        });
+        toast.addEventListener('focusout', (e) => {
+            if (!toast.contains(e.relatedTarget)) {
+                isFocused = false;
+                startTimer();
+            }
+        });
+        closeBtn.addEventListener('click', () => removeToast(true));
+
+        toastRegion.appendChild(toast);
+        syncToastRegionVisibility();
+        announceToast(String(message));
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                toast.classList.add('is-visible');
+                startTimer();
+            });
+        });
+
+        return { close: () => removeToast(false) };
+    };
+
+    window.SymoToast = {
+        show: showToast,
+        success: (msg, opts) => showToast(msg, 'success', opts),
+        error: (msg, opts) => showToast(msg, 'error', opts),
+        warning: (msg, opts) => showToast(msg, 'warning', opts),
+        info: (msg, opts) => showToast(msg, 'info', opts),
+    };
+
+    // Consome mensagens flash renderizadas pelo FlashHelper (painel + login/cadastro)
+    document.querySelectorAll('[data-symo-flashes]').forEach((el) => {
+        try {
+            const items = JSON.parse(el.getAttribute('data-symo-flashes') || '[]');
+            if (Array.isArray(items)) {
+                items.forEach((item, idx) => {
+                    if (item && item.message) {
+                        setTimeout(() => showToast(item.message, item.type || 'info'), idx * 110);
+                    }
+                });
+            }
+        } catch (e) {}
+        el.remove();
+    });
+
+    // 4.1. Modal Nativo Global de Confirmação (<dialog>) + Fallback Top-Layer
+    const confirmDialog = document.getElementById('symoConfirmDialog');
+    let supportsDisplayTransition;
+    const canTransitionDisplay = () => {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+            return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+    };
+
+    const supportsTopLayerExit = () => window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+
+    const closeDialogSmoothly = async (dialogEl, returnVal = '') => {
+        if (!dialogEl || !dialogEl.open) return;
+        if (!supportsTopLayerExit()) {
+            dialogEl.setAttribute('data-closing', '');
+            const animations = typeof dialogEl.getAnimations === 'function'
+                ? dialogEl.getAnimations({ subtree: true })
+                : [];
+            if (animations.length > 0) {
+                await Promise.race([
+                    Promise.allSettled(animations.map((a) => a.finished)),
+                    new Promise((r) => setTimeout(r, 400)),
+                ]);
+            }
+            if (!dialogEl.hasAttribute('data-closing')) return;
+            dialogEl.removeAttribute('data-closing');
+        }
+        if (dialogEl.open) {
+            dialogEl.close(returnVal);
+        }
+    };
+
+    if (confirmDialog) {
+        // Evita que FocusTrap/Esc de modais Bootstrap subjacentes interfiram no <dialog> Top Layer
+        confirmDialog.addEventListener('focusin', (e) => e.stopPropagation());
+        confirmDialog.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') e.stopPropagation();
+        });
+
+        // Fallback para clique fora em navegadores sem closedby (ex.: Safari)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutside = (e) => {
+                const r = confirmDialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            confirmDialog.addEventListener('pointerdown', (e) => {
+                pressedOutside = isOutside(e);
+            });
+            confirmDialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && isOutside(e)) {
+                    closeDialogSmoothly(confirmDialog, 'cancel');
+                }
+            });
+        }
+
+        // Intercepta cancel (Esc) para animar saída em browsers sem overlay/allow-discrete
+        confirmDialog.addEventListener('cancel', (e) => {
+            if (!supportsTopLayerExit()) {
+                e.preventDefault();
+                closeDialogSmoothly(confirmDialog, 'cancel');
+            }
+        });
+
+        const confirmForm = confirmDialog.querySelector('form[method="dialog"]');
+        if (confirmForm) {
+            confirmForm.addEventListener('submit', (e) => {
+                if (!supportsTopLayerExit()) {
+                    e.preventDefault();
+                    const val = e.submitter ? e.submitter.value : 'cancel';
+                    closeDialogSmoothly(confirmDialog, val);
+                }
+            });
+        }
+    }
+
+    let confirmResolver = null;
+    const CONFIRM_VARIANTS = {
+        danger: {
+            iconWrap: 'symo-confirm-icon-danger',
+            icon: 'bi-exclamation-triangle-fill',
+            btn: 'symo-confirm-btn-danger',
+            defaultTitle: 'Confirmar exclusão',
+            defaultBtn: 'Excluir',
+        },
+        warning: {
+            iconWrap: 'symo-confirm-icon-warning',
+            icon: 'bi-exclamation-circle-fill',
+            btn: 'symo-confirm-btn-warning',
+            defaultTitle: 'Confirmar ação',
+            defaultBtn: 'Confirmar',
+        },
+        primary: {
+            iconWrap: 'symo-confirm-icon-primary',
+            icon: 'bi-question-circle-fill',
+            btn: 'symo-confirm-btn-primary',
+            defaultTitle: 'Confirmar ação',
+            defaultBtn: 'Confirmar',
+        },
+    };
+
+    const openSymoConfirm = (opts = {}) => {
+        if (!confirmDialog || typeof confirmDialog.showModal !== 'function') {
+            return Promise.resolve(false);
+        }
+
+        const variantKey = CONFIRM_VARIANTS[opts.variant] ? opts.variant : 'danger';
+        const cfg = CONFIRM_VARIANTS[variantKey];
+
+        const titleEl = document.getElementById('symoConfirmTitle');
+        const msgEl = document.getElementById('symoConfirmMessage');
+        const iconWrap = document.getElementById('symoConfirmIconWrap');
+        const iconEl = document.getElementById('symoConfirmIcon');
+        const cancelBtn = document.getElementById('symoConfirmCancelBtn');
+        const okBtn = document.getElementById('symoConfirmOkBtn');
+
+        if (titleEl) titleEl.textContent = opts.title || cfg.defaultTitle;
+        if (msgEl) msgEl.textContent = opts.message || 'Deseja realmente prosseguir com esta ação?';
+        if (cancelBtn) cancelBtn.textContent = opts.cancelText || 'Cancelar';
+        if (okBtn) {
+            okBtn.textContent = opts.confirmText || cfg.defaultBtn;
+            okBtn.className = `symo-confirm-btn-ok ${cfg.btn}`;
+        }
+        if (iconWrap) iconWrap.className = `symo-confirm-icon ${cfg.iconWrap}`;
+        if (iconEl) iconEl.className = `bi ${opts.icon || cfg.icon}`;
+
+        if (confirmResolver) {
+            confirmResolver(false);
+            confirmResolver = null;
+        }
+
+        return new Promise((resolve) => {
+            confirmResolver = resolve;
+            confirmDialog.returnValue = '';
+
+            const onClose = () => {
+                confirmDialog.removeEventListener('close', onClose);
+                const accepted = confirmDialog.returnValue === 'confirm';
+                confirmDialog.returnValue = '';
+                const fn = confirmResolver;
+                confirmResolver = null;
+                if (fn) fn(accepted);
+            };
+
+            confirmDialog.addEventListener('close', onClose);
+            confirmDialog.showModal();
+            if (cancelBtn) {
+                cancelBtn.focus();
+            }
+        });
+    };
+
+    window.SymoConfirm = openSymoConfirm;
+
+    // 4.2. Proteção Anti-Duplo Clique, Spinner de Loading e Confirmação Declarativa em Formulários
+    const setFormLoadingState = (form, submitter) => {
+        if (!form || form.dataset.symoSubmitting === '1') return;
+        form.dataset.symoSubmitting = '1';
+
+        // Preserva name/value do botão acionado antes de desabilitá-lo
+        if (submitter && submitter.name) {
+            const existingHidden = form.querySelector('input[data-symo-submitter-mirror="1"]');
+            if (existingHidden) existingHidden.remove();
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = submitter.name;
+            hidden.value = submitter.value || '';
+            hidden.setAttribute('data-symo-submitter-mirror', '1');
+            form.appendChild(hidden);
+        }
+
+        const buttons = form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]');
+        const activeBtn = (submitter && (submitter.tagName === 'BUTTON' || submitter.tagName === 'INPUT'))
+            ? submitter
+            : buttons[0] || null;
+
+        buttons.forEach((btn) => {
+            btn.disabled = true;
+        });
+
+        if (activeBtn && activeBtn.tagName === 'BUTTON') {
+            if (!activeBtn.dataset.symoOriginalHtml) {
+                activeBtn.dataset.symoOriginalHtml = activeBtn.innerHTML;
+            }
+            const rect = activeBtn.getBoundingClientRect();
+            if (rect.width > 0 && !activeBtn.classList.contains('symo-action-icon')) {
+                activeBtn.style.minWidth = `${Math.ceil(rect.width)}px`;
+            }
+            activeBtn.classList.add('symo-btn-loading');
+
+            const isIconOnly = activeBtn.classList.contains('symo-action-icon')
+                || activeBtn.textContent.trim() === '';
+
+            if (isIconOnly) {
+                activeBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+            } else {
+                const label = activeBtn.getAttribute('data-loading-text') || activeBtn.textContent.trim();
+                activeBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span><span>${label.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]))}</span>`;
+            }
+        }
+    };
+
+    const resetLoadingForms = () => {
+        document.querySelectorAll('form[data-symo-submitting="1"]').forEach((form) => {
+            delete form.dataset.symoSubmitting;
+            delete form.dataset.symoConfirmed;
+            form.querySelectorAll('input[data-symo-submitter-mirror="1"]').forEach((el) => el.remove());
+            form.querySelectorAll('button, input[type="submit"]').forEach((btn) => {
+                btn.disabled = false;
+                btn.classList.remove('symo-btn-loading');
+                if (btn.dataset.symoOriginalHtml) {
+                    btn.innerHTML = btn.dataset.symoOriginalHtml;
+                    delete btn.dataset.symoOriginalHtml;
+                    btn.style.minWidth = '';
+                }
+            });
+        });
+    };
+
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+            resetLoadingForms();
+        }
+    });
+
+    window.SymoLoading = {
+        activate: setFormLoadingState,
+        reset: resetLoadingForms,
+    };
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        if (event.defaultPrevented) return;
+
+        // Bloqueia duplo clique se já estiver submetendo
+        if (form.dataset.symoSubmitting === '1') {
+            event.preventDefault();
+            return;
+        }
+
+        const submitter = event.submitter || null;
+        const confirmMsg = form.getAttribute('data-symo-confirm');
+
+        // Intercepta formulários com confirmação declarativa via <dialog>
+        if (confirmMsg && form.dataset.symoConfirmed !== '1') {
+            event.preventDefault();
+            openSymoConfirm({
+                title: form.getAttribute('data-symo-confirm-title') || undefined,
+                message: confirmMsg,
+                confirmText: form.getAttribute('data-symo-confirm-btn') || undefined,
+                variant: form.getAttribute('data-symo-confirm-variant') || 'danger',
+            }).then((accepted) => {
+                if (!accepted) return;
+                form.dataset.symoConfirmed = '1';
+                const method = (form.getAttribute('method') || 'get').toLowerCase();
+                if (method === 'post' && !form.hasAttribute('data-no-loading') && form.target !== '_blank') {
+                    setFormLoadingState(form, submitter);
+                }
+                HTMLFormElement.prototype.submit.call(form);
+            });
+            return;
+        }
+
+        // Ativa spinner e trava anti-duplo clique em formulários POST comuns
+        const method = (form.getAttribute('method') || 'get').toLowerCase();
+        if (method === 'post' && !form.hasAttribute('data-no-loading') && form.target !== '_blank') {
+            setFormLoadingState(form, submitter);
+        }
     });
 
     // 5. Controle de visibilidade dinâmica da barra de rolagem (Auto-hide scrollbar)

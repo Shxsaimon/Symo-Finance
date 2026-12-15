@@ -135,18 +135,19 @@ $csrf = CsrfHelper::getToken();
                                 <?php endif; ?>
                             </td>
                             <td class="text-end" style="padding-right: 1.5rem;">
-                                <div class="btn-group btn-group-sm">
+                                <div class="symo-action-group">
                                     <!-- Botão Compartilhamento (Proprietário gerencia participantes / Participante vê acesso e preferência de Dashboard) -->
-                                    <button type="button" class="btn btn-outline-secondary"
+                                    <button type="button" class="symo-action-btn symo-action-icon symo-action-neutral"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalCompartilharConta_<?= (int) $c['id'] ?>"
-                                            title="<?= $ehProprietario ? 'Compartilhar Conta' : 'Opções de Compartilhamento' ?>">
+                                            title="<?= $ehProprietario ? 'Compartilhar Conta' : 'Opções de Compartilhamento' ?>"
+                                            aria-label="<?= $ehProprietario ? 'Compartilhar Conta' : 'Opções de Compartilhamento' ?>">
                                         <i class="bi bi-people"></i>
                                     </button>
 
                                     <?php if ($ehProprietario): ?>
                                         <!-- Botão Editar -->
-                                        <button type="button" class="btn btn-outline-secondary btn-edit-account" 
+                                        <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-account"
                                                 data-id="<?= $c['id'] ?>"
                                                 data-nome="<?= htmlspecialchars($c['nome'], ENT_QUOTES, 'UTF-8') ?>"
                                                 data-instituicao="<?= htmlspecialchars($c['instituicao'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
@@ -154,22 +155,27 @@ $csrf = CsrfHelper::getToken();
                                                 data-exibir-dashboard="<?= (int) $c['considerar_no_saldo_atual'] ?>"
                                                 data-cor="<?= htmlspecialchars($c['cor'], ENT_QUOTES, 'UTF-8') ?>"
                                                 data-status="<?= htmlspecialchars($c['status'], ENT_QUOTES, 'UTF-8') ?>"
-                                                title="Editar Conta">
+                                                title="Editar Conta"
+                                                aria-label="Editar Conta">
                                             <i class="bi bi-pencil"></i>
                                         </button>
 
                                         <!-- Alternar Status (Ativa/Inativa) -->
                                         <form action="<?= BASE_URL ?>/contas/status/<?= $c['id'] ?>" method="POST" class="d-inline">
                                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                                            <button type="submit" class="btn btn-outline-secondary" title="<?= $c['status'] === 'ativa' ? 'Inativar Conta' : 'Ativar Conta' ?>">
-                                                <i class="bi <?= $c['status'] === 'ativa' ? 'bi-toggle-on text-success' : 'bi-toggle-off text-muted' ?>"></i>
+                                            <button type="submit" class="symo-action-btn symo-action-icon <?= $c['status'] === 'ativa' ? 'symo-action-success' : 'symo-action-neutral' ?>" title="<?= $c['status'] === 'ativa' ? 'Inativar Conta' : 'Ativar Conta' ?>" aria-label="<?= $c['status'] === 'ativa' ? 'Inativar Conta' : 'Ativar Conta' ?>">
+                                                <i class="bi <?= $c['status'] === 'ativa' ? 'bi-toggle-on' : 'bi-toggle-off' ?>"></i>
                                             </button>
                                         </form>
 
                                         <!-- Botão Excluir -->
-                                        <form action="<?= BASE_URL ?>/contas/excluir/<?= $c['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente excluir esta conta? Se houver lançamentos associados, a exclusão será impedida.');">
+                                        <form action="<?= BASE_URL ?>/contas/excluir/<?= $c['id'] ?>" method="POST" class="d-inline"
+                                              data-symo-confirm="Deseja realmente excluir esta conta? Se houver lançamentos associados, a exclusão será impedida."
+                                              data-symo-confirm-title="Excluir conta bancária"
+                                              data-symo-confirm-btn="Excluir"
+                                              data-symo-confirm-variant="danger">
                                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                                            <button type="submit" class="btn btn-outline-danger" title="Excluir Conta">
+                                            <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Excluir Conta" aria-label="Excluir Conta">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -266,11 +272,15 @@ $csrf = CsrfHelper::getToken();
                                                     <?php endforeach; ?>
                                                 </select>
                                             </form>
-                                            <form action="<?= BASE_URL ?>/compartilhamentos/revogar/<?= (int) $p['id'] ?>" method="POST" onsubmit="return confirm('Remover o acesso deste participante à conta?');">
+                                            <form action="<?= BASE_URL ?>/compartilhamentos/revogar/<?= (int) $p['id'] ?>" method="POST"
+                                                  data-symo-confirm="Remover o acesso deste participante à conta?"
+                                                  data-symo-confirm-title="Remover participante"
+                                                  data-symo-confirm-btn="Remover"
+                                                  data-symo-confirm-variant="danger">
                                                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                                 <input type="hidden" name="recurso_tipo" value="conta">
                                                 <input type="hidden" name="recurso_id" value="<?= $cId ?>">
-                                                <button type="submit" class="btn btn-outline-danger" title="Remover participante">
+                                                <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" style="width: 38px; height: 38px;" title="Remover participante" aria-label="Remover participante">
                                                     <i class="bi bi-person-x"></i>
                                                 </button>
                                             </form>
@@ -305,7 +315,11 @@ $csrf = CsrfHelper::getToken();
                             </div>
                         </form>
 
-                        <form action="<?= BASE_URL ?>/compartilhamentos/sair/<?= $compId ?>" method="POST" onsubmit="return confirm('Deseja realmente sair do compartilhamento desta conta?');">
+                        <form action="<?= BASE_URL ?>/compartilhamentos/sair/<?= $compId ?>" method="POST"
+                              data-symo-confirm="Deseja realmente sair do compartilhamento desta conta?"
+                              data-symo-confirm-title="Sair do compartilhamento"
+                              data-symo-confirm-btn="Sair da conta"
+                              data-symo-confirm-variant="danger">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <input type="hidden" name="recurso_tipo" value="conta">
                             <button type="submit" class="btn btn-outline-danger w-100">

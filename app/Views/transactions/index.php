@@ -269,29 +269,33 @@ $anoAtual = (int) date('Y');
 
                             <!-- Ações -->
                             <td class="text-end" style="padding-right: 1.5rem;">
-                                <div class="btn-group btn-group-sm">
+                                <div class="symo-action-group">
                                     <?php if ($podeEditar && empty($t['fatura_id'])): ?>
                                         <!-- Alternar Status Rápido -->
                                         <form action="<?= BASE_URL ?>/transacoes/status/<?= $t['id'] ?>" method="POST" class="d-inline">
                                             <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
                                             <input type="hidden" name="redirect_to" value="<?= BASE_URL ?>/transacoes?mes=<?= $filters['mes'] ?>&ano=<?= $filters['ano'] ?>">
-                                            <button type="submit" class="btn btn-outline-secondary" title="<?= ($t['status'] === 'pendente') ? 'Marcar como Efetivado' : 'Marcar como Pendente' ?>">
-                                                <i class="bi <?= ($t['status'] === 'pendente') ? 'bi-check-lg text-success' : 'bi-arrow-counterclockwise text-muted' ?>"></i>
+                                            <button type="submit" class="symo-action-btn symo-action-icon <?= ($t['status'] === 'pendente') ? 'symo-action-success' : 'symo-action-neutral' ?>" title="<?= ($t['status'] === 'pendente') ? 'Marcar como Efetivado' : 'Marcar como Pendente' ?>" aria-label="<?= ($t['status'] === 'pendente') ? 'Marcar como Efetivado' : 'Marcar como Pendente' ?>">
+                                                <i class="bi <?= ($t['status'] === 'pendente') ? 'bi-check-lg' : 'bi-arrow-counterclockwise' ?>"></i>
                                             </button>
                                         </form>
                                     <?php endif; ?>
 
                                     <?php if ($podeEditar): ?>
                                         <!-- Botão Editar Modal -->
-                                        <button type="button" class="btn btn-outline-secondary btn-edit-transaction" data-id="<?= $t['id'] ?>" title="Editar Lançamento">
+                                        <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-transaction" data-id="<?= $t['id'] ?>" title="Editar Lançamento" aria-label="Editar Lançamento">
                                             <i class="bi bi-pencil"></i>
                                         </button>
 
                                         <!-- Botão Excluir -->
-                                        <form action="<?= BASE_URL ?>/transacoes/excluir/<?= $t['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente excluir este lançamento?');">
+                                        <form action="<?= BASE_URL ?>/transacoes/excluir/<?= $t['id'] ?>" method="POST" class="d-inline"
+                                              data-symo-confirm="Deseja realmente excluir este lançamento?"
+                                              data-symo-confirm-title="Excluir lançamento"
+                                              data-symo-confirm-btn="Excluir"
+                                              data-symo-confirm-variant="danger">
                                             <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
                                             <input type="hidden" name="redirect_to" value="<?= BASE_URL ?>/transacoes?mes=<?= $filters['mes'] ?>&ano=<?= $filters['ano'] ?>">
-                                            <button type="submit" class="btn btn-outline-danger" title="Excluir">
+                                            <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Excluir" aria-label="Excluir Lançamento">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -832,7 +836,7 @@ $anoAtual = (int) date('Y');
                 try {
                     const response = await fetch('<?= BASE_URL ?>/transacoes/obter/' + id);
                     if (!response.ok) {
-                        alert('Erro ao carregar dados da transação.');
+                        window.SymoToast?.error('Erro ao carregar dados da transação.');
                         return;
                     }
                     const data = await response.json();
@@ -906,7 +910,7 @@ $anoAtual = (int) date('Y');
 
                     modalEdit.show();
                 } catch (e) {
-                    alert('Erro na requisição dos dados.');
+                    window.SymoToast?.error('Erro na requisição dos dados.');
                 }
             });
         });

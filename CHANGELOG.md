@@ -17,6 +17,20 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.10.0] — 2026-12-14 — Modais de Confirmação, Toasts Flutuantes, Anti-Duplo Clique e Botões de Ação Padronizados (Fase 21 — Etapa 21.4)
+
+### Adicionado
+- **Modal Nativo Global de Confirmação (`feedback-components.php`, `public/js/app.js`, `public/css/custom.css`):** Novo componente `<dialog id="symoConfirmDialog">` (`window.SymoConfirm` + suporte declarativo via `data-symo-confirm`) no Top Layer com variantes semânticas (`danger`, `warning`, `primary`), foco inicial no botão seguro (**Cancelar**), suporte a `Esc`, clique fora (`closedby="any"` + fallback), contenção de scroll e animações suaves nos dois temas.
+- **Sistema Global de Toasts Flutuantes (`FlashHelper`, `feedback-components.php`, `public/js/app.js`, `public/css/custom.css`):** Contêiner no **topo centralizado** (`#symoToastRegion` em Top Layer com `popover="manual"` e fallback fixo) disponível em **todas as telas** (incluindo Login, Cadastro e Recuperação de Senha), com ícones por severidade (`success`, `error`, `warning`, `info`), botão fechar acessível, barra de progresso de auto-fechamento que pausa ao passar o mouse ou focar, e anúncio para leitores de tela (`ariaNotify()` + fallback `aria-live`).
+- **Proteção Global Anti-Duplo Clique e Spinner de Loading (`public/js/app.js`, `public/css/custom.css`):** Interceptação global de formulários `POST` desabilitando reenvios duplicados, preservando nome/valor do botão acionado, exibindo spinner inline no botão durante o processamento e restaurando o estado automaticamente em navegação pelo histórico (`pageshow`).
+- **Família Padronizada de Botões de Ação em Tabelas (`public/css/custom.css`):** Novas classes `.symo-action-group`, `.symo-action-btn` (`.symo-action-view`, `.symo-action-edit`, `.symo-action-neutral`, `.symo-action-success`, `.symo-action-danger`, `.symo-action-primary`) e `.btn-symo-danger` em grupo unido (`36px`, cantos arredondados perfeitos apenas nas extremidades externas mesmo envolvendo `<form>`), com paleta tonal refinada nos modos claro e escuro que aprofunda suavemente no hover.
+
+### Modificado
+- **Eliminação de 100% dos `confirm()` e `alert()` nativos do navegador:** Substituídas todas as 29 chamadas `confirm()` e 7 chamadas `alert()` nas views (`accounts`, `audit`, `categories`, `credit-cards`, `investments/show`, `payment-methods`, `system`, `transactions`, `transfers`, `trash` e `users`) pelo novo `SymoConfirm` e `SymoToast`.
+- **Padronização de ações em tabelas e modais:** Substituídos todos os `.btn-group` legados pelo grupo unido refinado `.symo-action-group` com paleta semântica em `accounts`, `audit`, `categories`, `credit-cards`, `credit-cards/show`, `dashboard`, `feedback`, `investments/show`, `payment-methods`, `transactions`, `transfers`, `trash` e `users`, e unificados todos os modais Bootstrap com o mesmo backdrop desfocado (`blur(2px)`), altura uniforme de botões (`42px`) e botão **Cancelar / Fechar** idêntico ao modal de confirmação nos modos claro e escuro.
+
+---
+
 ## [2.9.0] — 2026-12-09 — Sidebar Colapsável no Desktop e Harmonização do Layout Mestre (Fase 21 — Etapa 21.3)
 
 ### Adicionado

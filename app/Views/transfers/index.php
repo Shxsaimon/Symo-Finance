@@ -195,13 +195,20 @@ $anoAtual = (int) date('Y');
                             <!-- Ações -->
                             <td class="text-end" style="padding-right: 1.5rem;">
                                 <?php if ($podeExcluir): ?>
-                                    <form action="<?= BASE_URL ?>/transferencias/excluir/<?= $t['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente estornar esta transferência? Os saldos de ambas as contas serão revertidos.');">
-                                        <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                        <input type="hidden" name="redirect_to" value="<?= BASE_URL ?>/transferencias?mes=<?= $filters['mes'] ?>&ano=<?= $filters['ano'] ?>">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Estornar Transferência">
-                                            <i class="bi bi-arrow-counterclockwise me-1"></i> Estornar
-                                        </button>
-                                    </form>
+                                    <div class="symo-action-group">
+                                        <form action="<?= BASE_URL ?>/transferencias/excluir/<?= $t['id'] ?>" method="POST" class="d-inline"
+                                              data-symo-confirm="Deseja realmente estornar esta transferência? Os saldos de ambas as contas serão revertidos."
+                                              data-symo-confirm-title="Estornar transferência"
+                                              data-symo-confirm-btn="Estornar"
+                                              data-symo-confirm-variant="danger">
+                                            <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
+                                            <input type="hidden" name="redirect_to" value="<?= BASE_URL ?>/transferencias?mes=<?= $filters['mes'] ?>&ano=<?= $filters['ano'] ?>">
+                                            <button type="submit" class="symo-action-btn symo-action-danger" title="Estornar Transferência">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                                <span>Estornar</span>
+                                            </button>
+                                        </form>
+                                    </div>
                                 <?php else: ?>
                                     <span class="badge text-bg-light border text-muted small" title="Criado por outro usuário">
                                         <i class="bi bi-lock"></i>
@@ -296,7 +303,7 @@ $anoAtual = (int) date('Y');
                 // 1. Validação de contas distintas
                 if (selOrigem.value !== '' && selOrigem.value === selDestino.value) {
                     e.preventDefault();
-                    alert('A conta de origem e a conta de destino não podem ser iguais!');
+                    window.SymoToast?.warning('A conta de origem e a conta de destino não podem ser iguais.');
                     selDestino.focus();
                     return;
                 }
@@ -313,7 +320,7 @@ $anoAtual = (int) date('Y');
                     e.preventDefault();
                     const saldoFormatado = saldoOrigem.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
                     const valorFormatado = valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-                    alert(`Saldo insuficiente na conta de origem selecionada!\n\nSaldo disponível: ${saldoFormatado}\nValor solicitado: ${valorFormatado}`);
+                    window.SymoToast?.warning(`Saldo insuficiente na conta de origem. Disponível: ${saldoFormatado} · Solicitado: ${valorFormatado}.`);
                     inputValor.focus();
                 }
             });

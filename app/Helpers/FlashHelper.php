@@ -89,7 +89,8 @@ class FlashHelper
     }
 
     /**
-     * Renderiza o HTML com alertas Bootstrap estruturados para exibição no layout.
+     * Renderiza o payload estruturado para o sistema global de Toasts flutuantes,
+     * mantendo fallback acessível em <noscript> caso JavaScript esteja desabilitado.
      *
      * @return string
      */
@@ -100,6 +101,7 @@ class FlashHelper
             return '';
         }
 
+        $payload = [];
         $iconMap = [
             'success' => 'bi-check-circle-fill',
             'error'   => 'bi-exclamation-triangle-fill',
@@ -114,24 +116,32 @@ class FlashHelper
             'info'    => 'alert-info',
         ];
 
-        $html = '<div class="flash-messages-container mb-4">';
+        $noscriptHtml = '<noscript><div class="flash-messages-container mb-4">';
 
         foreach ($messages as $type => $list) {
-            $alertClass = $classMap[$type] ?? 'alert-secondary';
-            $icon = $iconMap[$type] ?? 'bi-bell-fill';
+            $normalizedType = isset($iconMap[$type]) ? $type : 'info';
+            $alertClass = $classMap[$normalizedType] ?? 'alert-secondary';
+            $icon = $iconMap[$normalizedType] ?? 'bi-bell-fill';
 
             foreach ($list as $msg) {
-                $safeMsg = htmlspecialchars($msg, ENT_QUOTES, 'UTF-8');
-                $html .= "<div class=\"alert {$alertClass} alert-dismissible fade show d-flex align-items-center\" role=\"alert\">";
-                $html .= "    <i class=\"bi {$icon} me-2 fs-5\"></i>";
-                $html .= "    <div>{$safeMsg}</div>";
-                $html .= "    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Fechar\"></button>";
-                $html .= "</div>";
+                $payload[] = [
+                    'type'    => $normalizedType,
+                    'message' => (string) $msg,
+                ];
+
+                $safeMsg = htmlspecialchars((string) $msg, ENT_QUOTES, 'UTF-8');
+                $noscriptHtml .= "<div class=\"alert {$alertClass} d-flex align-items-center\" role=\"alert\">";
+                $noscriptHtml .= "    <i class=\"bi {$icon} me-2 fs-5\"></i>";
+                $noscriptHtml .= "    <div>{$safeMsg}</div>";
+                $noscriptHtml .= '</div>';
             }
         }
 
-        $html .= '</div>';
+        $noscriptHtml .= '</div></noscript>';
 
-        return $html;
+        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        $safeJson = htmlspecialchars($json !== false ? $json : '[]', ENT_QUOTES, 'UTF-8');
+
+        return "<div class=\"symo-flash-data d-none\" data-symo-flashes=\"{$safeJson}\" aria-hidden=\"true\"></div>\n" . $noscriptHtml;
     }
 }

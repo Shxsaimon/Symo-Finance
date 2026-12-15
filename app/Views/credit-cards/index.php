@@ -135,8 +135,8 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                         </a>
 
                         <?php if ($isAdmin): ?>
-                            <div class="btn-group btn-group-sm">
-                                <button type="button" class="btn btn-outline-secondary btn-edit-card"
+                            <div class="symo-action-group">
+                                <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-card"
                                         data-id="<?= $c['id'] ?>"
                                         data-nome="<?= htmlspecialchars($c['nome'], ENT_QUOTES, 'UTF-8') ?>"
                                         data-limite="<?= htmlspecialchars(FormatHelper::currency((float) $c['limite_credito']), ENT_QUOTES, 'UTF-8') ?>"
@@ -145,18 +145,23 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                                         data-conta="<?= htmlspecialchars((string) ($c['conta_padrao_id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                                         data-cor="<?= htmlspecialchars((string) ($c['cor'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                                         data-status="<?= htmlspecialchars((string) ($c['status'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                        title="Editar Cartão">
+                                        title="Editar Cartão"
+                                        aria-label="Editar Cartão">
                                     <i class="bi bi-pencil"></i>
                                 </button>
                                 <form action="<?= BASE_URL ?>/cartoes/status/<?= $c['id'] ?>" method="POST" class="d-inline">
                                     <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                    <button type="submit" class="btn btn-outline-secondary" title="Alternar Status">
-                                        <i class="bi <?= $c['status'] === 'ativo' ? 'bi-toggle-on text-success' : 'bi-toggle-off text-muted' ?>"></i>
+                                    <button type="submit" class="symo-action-btn symo-action-icon <?= $c['status'] === 'ativo' ? 'symo-action-success' : 'symo-action-neutral' ?>" title="<?= $c['status'] === 'ativo' ? 'Inativar Cartão' : 'Ativar Cartão' ?>" aria-label="Alternar Status">
+                                        <i class="bi <?= $c['status'] === 'ativo' ? 'bi-toggle-on' : 'bi-toggle-off' ?>"></i>
                                     </button>
                                 </form>
-                                <form action="<?= BASE_URL ?>/cartoes/excluir/<?= $c['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente excluir este cartão de crédito?');">
+                                <form action="<?= BASE_URL ?>/cartoes/excluir/<?= $c['id'] ?>" method="POST" class="d-inline"
+                                      data-symo-confirm="Deseja realmente excluir este cartão de crédito?"
+                                      data-symo-confirm-title="Excluir cartão de crédito"
+                                      data-symo-confirm-btn="Excluir"
+                                      data-symo-confirm-variant="danger">
                                     <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                    <button type="submit" class="btn btn-outline-danger" title="Excluir">
+                                    <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Excluir" aria-label="Excluir Cartão">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>

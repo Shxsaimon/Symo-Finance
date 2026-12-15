@@ -88,26 +88,31 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                                     </td>
                                     <?php if ($isAdmin): ?>
                                         <td class="text-end" style="padding-right: 1.5rem;">
-                                            <div class="btn-group btn-group-sm">
-                                                <button type="button" class="btn btn-outline-secondary btn-edit-category"
+                                            <div class="symo-action-group">
+                                                <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-category"
                                                         data-id="<?= $d['id'] ?>"
                                                         data-nome="<?= htmlspecialchars($d['nome'], ENT_QUOTES, 'UTF-8') ?>"
                                                         data-tipo="despesa"
                                                         data-icone="<?= htmlspecialchars($d['icone'], ENT_QUOTES, 'UTF-8') ?>"
                                                         data-cor="<?= htmlspecialchars($d['cor'], ENT_QUOTES, 'UTF-8') ?>"
                                                         data-status="<?= htmlspecialchars($d['status'], ENT_QUOTES, 'UTF-8') ?>"
-                                                        title="Editar">
+                                                        title="Editar"
+                                                        aria-label="Editar categoria">
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
                                                 <form action="<?= BASE_URL ?>/categorias/status/<?= $d['id'] ?>" method="POST" class="d-inline">
                                                     <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                                    <button type="submit" class="btn btn-outline-secondary" title="Alternar Status">
-                                                        <i class="bi <?= $d['status'] === 'ativa' ? 'bi-toggle-on text-success' : 'bi-toggle-off text-muted' ?>"></i>
+                                                    <button type="submit" class="symo-action-btn symo-action-icon <?= $d['status'] === 'ativa' ? 'symo-action-success' : 'symo-action-neutral' ?>" title="<?= $d['status'] === 'ativa' ? 'Inativar categoria' : 'Ativar categoria' ?>" aria-label="Alternar status">
+                                                        <i class="bi <?= $d['status'] === 'ativa' ? 'bi-toggle-on' : 'bi-toggle-off' ?>"></i>
                                                     </button>
                                                 </form>
-                                                <form action="<?= BASE_URL ?>/categorias/excluir/<?= $d['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente excluir esta categoria?');">
+                                                <form action="<?= BASE_URL ?>/categorias/excluir/<?= $d['id'] ?>" method="POST" class="d-inline"
+                                                      data-symo-confirm="Deseja realmente excluir esta categoria?"
+                                                      data-symo-confirm-title="Excluir categoria"
+                                                      data-symo-confirm-btn="Excluir"
+                                                      data-symo-confirm-variant="danger">
                                                     <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                                    <button type="submit" class="btn btn-outline-danger" title="Excluir">
+                                                    <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Excluir" aria-label="Excluir categoria">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>
@@ -172,26 +177,31 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                                     </td>
                                     <?php if ($isAdmin): ?>
                                         <td class="text-end" style="padding-right: 1.5rem;">
-                                            <div class="btn-group btn-group-sm">
-                                                <button type="button" class="btn btn-outline-secondary btn-edit-category"
+                                            <div class="symo-action-group">
+                                                <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-category"
                                                         data-id="<?= $r['id'] ?>"
                                                         data-nome="<?= htmlspecialchars($r['nome'], ENT_QUOTES, 'UTF-8') ?>"
                                                         data-tipo="receita"
                                                         data-icone="<?= htmlspecialchars($r['icone'], ENT_QUOTES, 'UTF-8') ?>"
                                                         data-cor="<?= htmlspecialchars($r['cor'], ENT_QUOTES, 'UTF-8') ?>"
                                                         data-status="<?= htmlspecialchars($r['status'], ENT_QUOTES, 'UTF-8') ?>"
-                                                        title="Editar">
+                                                        title="Editar"
+                                                        aria-label="Editar categoria">
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
                                                 <form action="<?= BASE_URL ?>/categorias/status/<?= $r['id'] ?>" method="POST" class="d-inline">
                                                     <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                                    <button type="submit" class="btn btn-outline-secondary" title="Alternar Status">
-                                                        <i class="bi <?= $r['status'] === 'ativa' ? 'bi-toggle-on text-success' : 'bi-toggle-off text-muted' ?>"></i>
+                                                    <button type="submit" class="symo-action-btn symo-action-icon <?= $r['status'] === 'ativa' ? 'symo-action-success' : 'symo-action-neutral' ?>" title="<?= $r['status'] === 'ativa' ? 'Inativar categoria' : 'Ativar categoria' ?>" aria-label="Alternar status">
+                                                        <i class="bi <?= $r['status'] === 'ativa' ? 'bi-toggle-on' : 'bi-toggle-off' ?>"></i>
                                                     </button>
                                                 </form>
-                                                <form action="<?= BASE_URL ?>/categorias/excluir/<?= $r['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente excluir esta categoria?');">
+                                                <form action="<?= BASE_URL ?>/categorias/excluir/<?= $r['id'] ?>" method="POST" class="d-inline"
+                                                      data-symo-confirm="Deseja realmente excluir esta categoria?"
+                                                      data-symo-confirm-title="Excluir categoria"
+                                                      data-symo-confirm-btn="Excluir"
+                                                      data-symo-confirm-variant="danger">
                                                     <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                                    <button type="submit" class="btn btn-outline-danger" title="Excluir">
+                                                    <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Excluir" aria-label="Excluir categoria">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>

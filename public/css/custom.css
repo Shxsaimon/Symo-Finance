@@ -702,6 +702,29 @@ html.symo-sidebar-animate .sidebar-symo {
   min-height: auto;
 }
 
+.btn-symo-danger {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: 1px solid #b91c1c;
+  border-radius: var(--symo-rounded-default);
+  font-weight: 600;
+  padding: 0.625rem 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.btn-symo-danger:hover,
+.btn-symo-danger:focus-visible {
+  background-color: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+  text-decoration: none;
+}
+
 /* Nav Pills para Modal de Lançamentos */
 .nav-pills-symo {
   background-color: #f0edf5;
@@ -1233,4 +1256,736 @@ html[data-bs-theme="dark"].is-scrolling,
 [data-bs-theme="dark"] .symo-kpi-icon-balance-neg {
   background-color: rgba(239, 68, 68, 0.16);
   color: #f87171;
+}
+
+/* ==========================================================================
+   Etapa 21.4 — Toasts Flutuantes (Topo Centralizado / Top Layer)
+   ========================================================================== */
+.symo-toast-region {
+  position: fixed;
+  inset: 1rem auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  width: min(460px, calc(100vw - 1.5rem));
+  max-width: calc(100vw - 1.5rem);
+  z-index: 2050;
+  pointer-events: none;
+}
+
+@supports not selector(:popover-open) {
+  .symo-toast-region:not(.is-fallback-open) {
+    display: none;
+  }
+}
+
+.symo-toast-region:is(:popover-open, .is-fallback-open) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.symo-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem 0.95rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--symo-surface-container-lowest, #ffffff);
+  color: var(--symo-on-surface, #1a1c1c);
+  border: 1px solid var(--symo-neutral-200, #e3e2e2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+  pointer-events: auto;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .symo-toast {
+    transform: translateY(-10px) scale(0.98);
+  }
+  .symo-toast.is-visible {
+    transform: translateY(0) scale(1);
+  }
+  .symo-toast.is-leaving {
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.symo-toast.is-visible {
+  opacity: 1;
+}
+
+.symo-toast.is-leaving {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .symo-toast {
+    transition-duration: 0.1s;
+  }
+}
+
+[data-bs-theme="dark"] .symo-toast {
+  background-color: var(--symo-surface-container-lowest, #18181b);
+  border-color: var(--symo-neutral-300, #35353f);
+  color: var(--symo-on-surface, #f4f4f6);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.symo-toast-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.symo-toast-success .symo-toast-icon {
+  background-color: #d1fae5;
+  color: #047857;
+}
+.symo-toast-error .symo-toast-icon {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+.symo-toast-warning .symo-toast-icon {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+.symo-toast-info .symo-toast-icon {
+  background-color: #ede9fe;
+  color: #6f02ff;
+}
+
+[data-bs-theme="dark"] .symo-toast-success .symo-toast-icon {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+[data-bs-theme="dark"] .symo-toast-error .symo-toast-icon {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+[data-bs-theme="dark"] .symo-toast-warning .symo-toast-icon {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+[data-bs-theme="dark"] .symo-toast-info .symo-toast-icon {
+  background-color: rgba(139, 75, 255, 0.2);
+  color: #a78bfa;
+}
+
+.symo-toast-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  font-weight: 500;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.symo-toast-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--symo-outline, #6b7280);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.symo-toast-close:hover,
+.symo-toast-close:focus-visible {
+  background-color: rgba(128, 128, 140, 0.14);
+  color: var(--symo-on-surface, #1a1c1c);
+  outline: none;
+}
+
+.symo-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  transform-origin: left center;
+  opacity: 0.85;
+}
+
+.symo-toast-success .symo-toast-progress { background-color: #10b981; }
+.symo-toast-error .symo-toast-progress   { background-color: #ef4444; }
+.symo-toast-warning .symo-toast-progress { background-color: #f59e0b; }
+.symo-toast-info .symo-toast-progress    { background-color: #6f02ff; }
+
+/* ==========================================================================
+   Etapa 21.4 — Modal Nativo Global de Confirmação (<dialog>)
+   ========================================================================== */
+dialog.symo-confirm-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: min(440px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  margin: auto;
+  overflow: visible;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.symo-confirm-dialog {
+    transform: scale(0.95) translateY(-6px);
+  }
+}
+
+dialog.symo-confirm-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.symo-confirm-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(12, 13, 18, 0);
+  backdrop-filter: blur(2px);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.symo-confirm-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.symo-confirm-dialog[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.symo-confirm-dialog[open]:where(:not([data-closing])) {
+    transform: scale(1) translateY(0);
+  }
+
+  @starting-style {
+    dialog.symo-confirm-dialog[open]:where(:not([data-closing])) {
+      transform: scale(0.95) translateY(-6px);
+    }
+  }
+}
+
+dialog.symo-confirm-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(12, 13, 18, 0.52);
+}
+
+@starting-style {
+  dialog.symo-confirm-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(12, 13, 18, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.symo-confirm-dialog,
+  dialog.symo-confirm-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+.symo-confirm-card {
+  background-color: var(--symo-surface-container-lowest, #ffffff);
+  color: var(--symo-on-surface, #1a1c1c);
+  border: 1px solid var(--symo-neutral-200, #e3e2e2);
+  border-radius: 1rem;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+[data-bs-theme="dark"] .symo-confirm-card {
+  background-color: var(--symo-surface-container-lowest, #18181b);
+  border-color: var(--symo-neutral-300, #35353f);
+  color: var(--symo-on-surface, #f4f4f6);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+}
+
+.symo-confirm-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 1.25rem 1.5rem;
+}
+
+.symo-confirm-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+}
+
+.symo-confirm-icon-danger {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+.symo-confirm-icon-warning {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+.symo-confirm-icon-primary {
+  background-color: #ede9fe;
+  color: #6f02ff;
+}
+
+[data-bs-theme="dark"] .symo-confirm-icon-danger {
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+}
+[data-bs-theme="dark"] .symo-confirm-icon-warning {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+[data-bs-theme="dark"] .symo-confirm-icon-primary {
+  background-color: rgba(139, 75, 255, 0.18);
+  color: #a78bfa;
+}
+
+.symo-confirm-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.symo-confirm-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0 0 0.4rem 0;
+  color: var(--symo-on-surface, #1a1c1c);
+}
+
+.symo-confirm-message {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--symo-on-surface-variant, #4b5563);
+  white-space: pre-line;
+}
+
+.symo-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.95rem 1.5rem;
+  background-color: var(--symo-surface-container-low, #f4f3f6);
+  border-top: 1px solid var(--symo-neutral-200, #e3e2e2);
+}
+
+[data-bs-theme="dark"] .symo-confirm-actions {
+  background-color: var(--symo-surface-container-low, #1f1f24);
+  border-top-color: var(--symo-neutral-200, #27272f);
+}
+
+.symo-confirm-btn-cancel,
+.symo-confirm-btn-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 1.2rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.symo-confirm-btn-cancel {
+  background-color: var(--symo-surface-container-lowest, #ffffff);
+  color: var(--symo-on-surface, #1a1c1c);
+  border: 1px solid var(--symo-neutral-300, #ccc3da);
+}
+
+.symo-confirm-btn-cancel:hover,
+.symo-confirm-btn-cancel:focus-visible {
+  background-color: var(--symo-surface-container, #eeedf2);
+  border-color: var(--symo-outline, #6b7280);
+  outline: none;
+}
+
+[data-bs-theme="dark"] .symo-confirm-btn-cancel {
+  background-color: #27272a;
+  color: var(--symo-on-surface, #f4f4f6);
+  border-color: #3f3f46;
+}
+
+[data-bs-theme="dark"] .symo-confirm-btn-cancel:hover,
+[data-bs-theme="dark"] .symo-confirm-btn-cancel:focus-visible {
+  background-color: #323238;
+  border-color: #52525b;
+}
+
+.symo-confirm-btn-ok {
+  border: 1px solid transparent;
+  color: #ffffff;
+}
+
+.symo-confirm-btn-danger {
+  background-color: #dc2626;
+}
+.symo-confirm-btn-danger:hover,
+.symo-confirm-btn-danger:focus-visible {
+  background-color: #b91c1c;
+  outline: none;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+
+.symo-confirm-btn-warning {
+  background-color: #d97706;
+}
+.symo-confirm-btn-warning:hover,
+.symo-confirm-btn-warning:focus-visible {
+  background-color: #b45309;
+  outline: none;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+}
+
+.symo-confirm-btn-primary {
+  background-color: var(--symo-primary-brand, #6f02ff);
+}
+.symo-confirm-btn-primary:hover,
+.symo-confirm-btn-primary:focus-visible {
+  background-color: var(--symo-primary, #5300c4);
+  outline: none;
+  box-shadow: 0 4px 12px rgba(111, 2, 255, 0.3);
+}
+
+/* ==========================================================================
+   Etapa 21.4 — Botões de Ação Padronizados em Tabelas (Grupo unido refinado)
+   ========================================================================== */
+.symo-action-group {
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 0;
+  flex-wrap: nowrap;
+}
+
+.symo-action-group form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.symo-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.72rem;
+  border-radius: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background-color: transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  white-space: nowrap;
+}
+
+.symo-action-btn i {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.symo-action-btn.symo-action-icon {
+  width: 36px;
+  padding: 0;
+}
+
+/* Mantém os botões unidos dentro de .symo-action-group com cantos arredondados só nas pontas (inclusive dentro de <form>) */
+.symo-action-group > .symo-action-btn,
+.symo-action-group > form > .symo-action-btn {
+  border-radius: 0;
+}
+
+.symo-action-group > :not(:first-child) {
+  margin-left: -1px;
+}
+
+.symo-action-group > :first-child.symo-action-btn,
+.symo-action-group > :first-child > .symo-action-btn {
+  border-top-left-radius: 0.45rem;
+  border-bottom-left-radius: 0.45rem;
+}
+
+.symo-action-group > :last-child.symo-action-btn,
+.symo-action-group > :last-child > .symo-action-btn {
+  border-top-right-radius: 0.45rem;
+  border-bottom-right-radius: 0.45rem;
+}
+
+.symo-action-group .symo-action-btn:hover,
+.symo-action-group .symo-action-btn:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+/* Visualizar / Detalhes e Neutro (tonalidade encorpada equilibrada, aprofundando no hover) */
+.symo-action-view,
+.symo-action-neutral {
+  color: #1f2937;
+  background-color: #dfe3e8;
+  border-color: #bcc4ce;
+}
+.symo-action-view:hover,
+.symo-action-view:focus-visible,
+.symo-action-neutral:hover,
+.symo-action-neutral:focus-visible {
+  color: #0f172a;
+  background-color: #cbd2da;
+  border-color: #94a0ae;
+}
+
+[data-bs-theme="dark"] .symo-action-view,
+[data-bs-theme="dark"] .symo-action-neutral {
+  color: #e4e4e7;
+  background-color: #2c2c33;
+  border-color: #3f3f49;
+}
+[data-bs-theme="dark"] .symo-action-view:hover,
+[data-bs-theme="dark"] .symo-action-view:focus-visible,
+[data-bs-theme="dark"] .symo-action-neutral:hover,
+[data-bs-theme="dark"] .symo-action-neutral:focus-visible {
+  color: #ffffff;
+  background-color: #393942;
+  border-color: #545461;
+}
+
+/* Editar (lavanda tonal mais encorpada, alinhada à identidade do Symo) */
+.symo-action-edit {
+  color: #4c1d95;
+  background-color: #e2d8fa;
+  border-color: #bfa9f2;
+}
+.symo-action-edit:hover,
+.symo-action-edit:focus-visible {
+  color: #3b0764;
+  background-color: #cfc0f7;
+  border-color: #9b7be8;
+}
+
+[data-bs-theme="dark"] .symo-action-edit {
+  color: #c4b5fd;
+  background-color: #2c2345;
+  border-color: #46386e;
+}
+[data-bs-theme="dark"] .symo-action-edit:hover,
+[data-bs-theme="dark"] .symo-action-edit:focus-visible {
+  color: #ede9fe;
+  background-color: #3b2e5e;
+  border-color: #6752a6;
+}
+
+/* Sucesso (Ativo/Toggle, Pagar, Receber, Restaurar — pílula nítida com tom mais profundo) */
+.symo-action-success {
+  color: #065f46;
+  background-color: #bdf2d9;
+  border-color: #68dca8;
+}
+.symo-action-success:hover,
+.symo-action-success:focus-visible {
+  color: #022c22;
+  background-color: #9ae8c4;
+  border-color: #2ec785;
+}
+
+[data-bs-theme="dark"] .symo-action-success {
+  color: #34d399;
+  background-color: #10382b;
+  border-color: #1c5c47;
+}
+[data-bs-theme="dark"] .symo-action-success:hover,
+[data-bs-theme="dark"] .symo-action-success:focus-visible {
+  color: #6ee7b7;
+  background-color: #184d3c;
+  border-color: #298265;
+}
+
+/* Perigo (Excluir, Expurgar, Revogar, Estornar — vermelho tonal mais encorpado que aprofunda no hover) */
+.symo-action-danger {
+  color: #991b1b;
+  background-color: #f8caca;
+  border-color: #eb9494;
+}
+.symo-action-danger:hover,
+.symo-action-danger:focus-visible {
+  color: #7f1d1d;
+  background-color: #f2acac;
+  border-color: #dc5c5c;
+}
+
+[data-bs-theme="dark"] .symo-action-danger {
+  color: #f87171;
+  background-color: #451a1f;
+  border-color: #702a32;
+}
+[data-bs-theme="dark"] .symo-action-danger:hover,
+[data-bs-theme="dark"] .symo-action-danger:focus-visible {
+  color: #fecaca;
+  background-color: #5c2229;
+  border-color: #993944;
+}
+
+/* Destaque Primário (Fatura, Detalhes principais) */
+.symo-action-primary {
+  color: #5300c4;
+  background-color: #dcd0ff;
+  border-color: #ae92f8;
+}
+.symo-action-primary:hover,
+.symo-action-primary:focus-visible {
+  color: #3b0090;
+  background-color: #c8b5ff;
+  border-color: #8558f5;
+}
+
+[data-bs-theme="dark"] .symo-action-primary {
+  color: #c4b5fd;
+  background-color: #302057;
+  border-color: #523891;
+}
+[data-bs-theme="dark"] .symo-action-primary:hover,
+[data-bs-theme="dark"] .symo-action-primary:focus-visible {
+  color: #ede9fe;
+  background-color: #412b75;
+  border-color: #7552cc;
+}
+
+.symo-action-btn:disabled,
+.symo-action-btn.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Etapa 21.4 — Padronização Global de Modais Bootstrap (Backdrop + Footer)
+   ========================================================================== */
+.modal-backdrop {
+  background-color: rgba(12, 13, 18, 0.52);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.modal-backdrop.show {
+  opacity: 1;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.95rem 1.5rem;
+}
+
+.modal-footer > * {
+  margin: 0;
+}
+
+.modal-footer .btn,
+.modal-footer .btn-symo-primary,
+.modal-footer .btn-symo-revenue,
+.modal-footer .btn-symo-secondary,
+.modal-footer .btn-symo-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 1.2rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.modal-footer [data-bs-dismiss="modal"].btn-secondary,
+.modal-footer [data-bs-dismiss="modal"].btn-outline-secondary {
+  background-color: var(--symo-surface-container-lowest, #ffffff);
+  color: var(--symo-on-surface, #1a1c1c);
+  border: 1px solid var(--symo-neutral-300, #ccc3da);
+  box-shadow: none;
+}
+
+.modal-footer [data-bs-dismiss="modal"].btn-secondary:hover,
+.modal-footer [data-bs-dismiss="modal"].btn-secondary:focus-visible,
+.modal-footer [data-bs-dismiss="modal"].btn-outline-secondary:hover,
+.modal-footer [data-bs-dismiss="modal"].btn-outline-secondary:focus-visible {
+  background-color: var(--symo-surface-container, #eeedf2);
+  color: var(--symo-on-surface, #1a1c1c);
+  border-color: var(--symo-outline, #6b7280);
+  box-shadow: none;
+}
+
+[data-bs-theme="dark"] .modal-footer [data-bs-dismiss="modal"].btn-secondary,
+[data-bs-theme="dark"] .modal-footer [data-bs-dismiss="modal"].btn-outline-secondary {
+  background-color: #27272a;
+  color: var(--symo-on-surface, #f4f4f6);
+  border-color: #3f3f46;
+}
+
+[data-bs-theme="dark"] .modal-footer [data-bs-dismiss="modal"].btn-secondary:hover,
+[data-bs-theme="dark"] .modal-footer [data-bs-dismiss="modal"].btn-secondary:focus-visible,
+[data-bs-theme="dark"] .modal-footer [data-bs-dismiss="modal"].btn-outline-secondary:hover,
+[data-bs-theme="dark"] .modal-footer [data-bs-dismiss="modal"].btn-outline-secondary:focus-visible {
+  background-color: #323238;
+  color: #ffffff;
+  border-color: #52525b;
+}
+
+/* ==========================================================================
+   Etapa 21.4 — Estado de Loading (Anti-Duplo Clique) em Botões de Formulário
+   ========================================================================== */
+.symo-btn-loading {
+  opacity: 0.82 !important;
+  cursor: wait !important;
+  pointer-events: none;
+}
+
+.symo-btn-loading .spinner-border-sm {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-width: 0.14em;
 }

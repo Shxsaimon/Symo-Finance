@@ -294,15 +294,17 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
                                     <!-- Ação -->
                                     <td class="text-center">
                                         <?php if (!empty($item['cartao_credito_id'])): ?>
-                                            <a href="<?= BASE_URL ?>/faturas/<?= (int) $item['fatura_id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap" style="font-size: 0.75rem;" title="Ver fatura do cartão">
-                                                <i class="bi bi-receipt"></i> Fatura
+                                            <a href="<?= BASE_URL ?>/faturas/<?= (int) $item['fatura_id'] ?>" class="symo-action-btn symo-action-primary" title="Ver fatura do cartão">
+                                                <i class="bi bi-receipt"></i>
+                                                <span>Fatura</span>
                                             </a>
                                         <?php elseif (!isset($item['pode_alterar_status']) || $item['pode_alterar_status']): ?>
                                             <form action="<?= BASE_URL ?>/transacoes/status/<?= $item['id'] ?>" method="POST" class="d-inline">
                                                 <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
                                                 <input type="hidden" name="redirect_to" value="<?= BASE_URL ?>/dashboard">
-                                                <button type="submit" class="btn btn-sm btn-outline-success py-0 px-2" title="<?= $isReceita ? 'Marcar como Recebido' : 'Marcar como Pago' ?>" style="font-size: 0.75rem;">
-                                                    <i class="bi bi-check-lg"></i> <?= $isReceita ? 'Receber' : 'Pagar' ?>
+                                                <button type="submit" class="symo-action-btn symo-action-success" title="<?= $isReceita ? 'Marcar como Recebido' : 'Marcar como Pago' ?>">
+                                                    <i class="bi bi-check-lg"></i>
+                                                    <span><?= $isReceita ? 'Receber' : 'Pagar' ?></span>
                                                 </button>
                                             </form>
                                         <?php else: ?>

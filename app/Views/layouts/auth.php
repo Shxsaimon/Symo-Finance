@@ -117,7 +117,7 @@ $appJsVersion = (string) (@filemtime(APP_ROOT . '/public/js/app.js') ?: '1');
         }
         [data-bs-theme="dark"] .auth-input {
             background-color: var(--symo-surface-container-low, #1f1f24);
-            border-color: var(--symo-neutral-300, #353342);
+            border-color: var(--symo-neutral-300, #35353f);
             color: var(--symo-on-surface, #f4f4f6);
         }
         [data-bs-theme="dark"] .auth-input:focus {
@@ -196,7 +196,7 @@ $appJsVersion = (string) (@filemtime(APP_ROOT . '/public/js/app.js') ?: '1');
         }
         [data-bs-theme="dark"] .auth-btn-google {
             background-color: var(--symo-surface-container-low, #1f1f24);
-            border-color: var(--symo-neutral-300, #353342);
+            border-color: var(--symo-neutral-300, #35353f);
             color: var(--symo-on-surface, #f4f4f6);
         }
         [data-bs-theme="dark"] .auth-btn-google:hover {
@@ -277,6 +277,9 @@ $appJsVersion = (string) (@filemtime(APP_ROOT . '/public/js/app.js') ?: '1');
             &copy; <?= date('Y') ?> Symo. Ambiente Seguro e Criptografado.
         </div>
     </div>
+
+    <!-- Componentes Globais de Feedback (Toasts + Modal de Confirmação) -->
+    <?php require APP_ROOT . '/app/Views/layouts/feedback-components.php'; ?>
 
     <!-- Scripts Locais -->
     <script src="<?= ASSET_URL ?>/js/bootstrap.bundle.min.js"></script>

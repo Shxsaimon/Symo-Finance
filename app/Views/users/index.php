@@ -106,32 +106,40 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                                 <?= FormatHelper::datetime($u['criado_em']) ?>
                             </td>
                             <td class="text-end">
-                                <div class="btn-group btn-group-sm">
+                                <div class="symo-action-group">
                                     <!-- Botão Editar -->
-                                    <button type="button" class="btn btn-outline-secondary" title="Editar Usuário"
+                                    <button type="button" class="symo-action-btn symo-action-icon symo-action-edit" title="Editar Usuário" aria-label="Editar Usuário"
                                             onclick="abrirModalEditar(<?= htmlspecialchars(json_encode($u), ENT_QUOTES, 'UTF-8') ?>)">
                                         <i class="bi bi-pencil"></i>
                                     </button>
 
                                     <!-- Botão Redefinir Senha -->
-                                    <button type="button" class="btn btn-outline-secondary" title="Redefinir Senha"
+                                    <button type="button" class="symo-action-btn symo-action-icon symo-action-neutral" title="Redefinir Senha" aria-label="Redefinir Senha"
                                             onclick="abrirModalSenha(<?= (int)$u['id'] ?>, <?= htmlspecialchars((string) json_encode($u['nome']), ENT_QUOTES, 'UTF-8') ?>)">
                                         <i class="bi bi-key"></i>
                                     </button>
 
                                     <!-- Botão Alternar Status (Desativado se for a própria conta) -->
                                     <?php if (!$isSelf): ?>
-                                        <form action="<?= BASE_URL ?>/usuarios/toggle-status/<?= (int)$u['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente <?= $u['status'] === 'ativo' ? 'inativar' : 'ativar' ?> este usuário?');">
+                                        <form action="<?= BASE_URL ?>/usuarios/toggle-status/<?= (int)$u['id'] ?>" method="POST" class="d-inline"
+                                              data-symo-confirm="Deseja realmente <?= $u['status'] === 'ativo' ? 'inativar' : 'ativar' ?> este usuário?"
+                                              data-symo-confirm-title="<?= $u['status'] === 'ativo' ? 'Inativar usuário' : 'Ativar usuário' ?>"
+                                              data-symo-confirm-btn="<?= $u['status'] === 'ativo' ? 'Inativar' : 'Ativar' ?>"
+                                              data-symo-confirm-variant="<?= $u['status'] === 'ativo' ? 'warning' : 'primary' ?>">
                                             <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <button type="submit" class="btn btn-outline-<?= $u['status'] === 'ativo' ? 'warning' : 'success' ?>" title="<?= $u['status'] === 'ativo' ? 'Inativar Usuário' : 'Ativar Usuário' ?>">
+                                            <button type="submit" class="symo-action-btn symo-action-icon <?= $u['status'] === 'ativo' ? 'symo-action-neutral' : 'symo-action-success' ?>" title="<?= $u['status'] === 'ativo' ? 'Inativar Usuário' : 'Ativar Usuário' ?>" aria-label="<?= $u['status'] === 'ativo' ? 'Inativar Usuário' : 'Ativar Usuário' ?>">
                                                 <i class="bi <?= $u['status'] === 'ativo' ? 'bi-pause-circle' : 'bi-play-circle' ?>"></i>
                                             </button>
                                         </form>
 
                                         <!-- Botão Excluir -->
-                                        <form action="<?= BASE_URL ?>/usuarios/excluir/<?= (int)$u['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este usuário?');">
+                                        <form action="<?= BASE_URL ?>/usuarios/excluir/<?= (int)$u['id'] ?>" method="POST" class="d-inline"
+                                              data-symo-confirm="Tem certeza que deseja excluir este usuário?"
+                                              data-symo-confirm-title="Excluir usuário"
+                                              data-symo-confirm-btn="Excluir"
+                                              data-symo-confirm-variant="danger">
                                             <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <button type="submit" class="btn btn-outline-danger" title="Excluir Usuário">
+                                            <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Excluir Usuário" aria-label="Excluir Usuário">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>

@@ -80,17 +80,17 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                                 <?php endif; ?>
                             </td>
                             <td class="text-end" style="padding-right: 1.5rem;">
-                                <div class="btn-group btn-group-sm">
+                                <div class="symo-action-group">
                                     <?php if ($m['status_global'] === 'ativo' && (int) $m['arquivado'] !== 1): ?>
                                         <form action="<?= BASE_URL ?>/meios-pagamento/status/<?= $m['id'] ?>" method="POST" class="d-inline">
                                             <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                            <button type="submit" class="btn btn-outline-secondary" title="<?= $m['status'] === 'ativo' ? 'Inativar para mim' : 'Ativar para mim' ?>" aria-label="<?= $m['status'] === 'ativo' ? 'Inativar para mim' : 'Ativar para mim' ?>">
-                                                <i class="bi <?= $m['status'] === 'ativo' ? 'bi-toggle-on text-success' : 'bi-toggle-off text-muted' ?>"></i>
+                                            <button type="submit" class="symo-action-btn symo-action-icon <?= $m['status'] === 'ativo' ? 'symo-action-success' : 'symo-action-neutral' ?>" title="<?= $m['status'] === 'ativo' ? 'Inativar para mim' : 'Ativar para mim' ?>" aria-label="<?= $m['status'] === 'ativo' ? 'Inativar para mim' : 'Ativar para mim' ?>">
+                                                <i class="bi <?= $m['status'] === 'ativo' ? 'bi-toggle-on' : 'bi-toggle-off' ?>"></i>
                                             </button>
                                         </form>
                                     <?php endif; ?>
                                     <?php if ($isDev && (int) $m['arquivado'] !== 1): ?>
-                                        <button type="button" class="btn btn-outline-secondary btn-edit-payment"
+                                        <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-payment"
                                                 data-id="<?= $m['id'] ?>"
                                                 data-nome="<?= htmlspecialchars($m['nome'], ENT_QUOTES, 'UTF-8') ?>"
                                                 data-credito="<?= $m['eh_credito'] ?>"
@@ -98,16 +98,24 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         <?php if ($m['status_global'] === 'ativo'): ?>
-                                            <form action="<?= BASE_URL ?>/meios-pagamento/inativar-global/<?= $m['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Inativar globalmente? A opção deixará de aparecer em novos lançamentos, mas continuará no histórico.');">
+                                            <form action="<?= BASE_URL ?>/meios-pagamento/inativar-global/<?= $m['id'] ?>" method="POST" class="d-inline"
+                                                  data-symo-confirm="Inativar globalmente? A opção deixará de aparecer em novos lançamentos, mas continuará no histórico."
+                                                  data-symo-confirm-title="Inativar meio de pagamento global"
+                                                  data-symo-confirm-btn="Inativar"
+                                                  data-symo-confirm-variant="danger">
                                                 <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                                <button type="submit" class="btn btn-outline-danger" title="Inativar globalmente" aria-label="Inativar globalmente">
+                                                <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Inativar globalmente" aria-label="Inativar globalmente">
                                                     <i class="bi bi-toggle-off"></i>
                                                 </button>
                                             </form>
                                         <?php else: ?>
-                                            <form action="<?= BASE_URL ?>/meios-pagamento/reativar/<?= $m['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Reativar globalmente para os usuários? Preferências pessoais inativas continuarão inativas.');">
+                                            <form action="<?= BASE_URL ?>/meios-pagamento/reativar/<?= $m['id'] ?>" method="POST" class="d-inline"
+                                                  data-symo-confirm="Reativar globalmente para os usuários? Preferências pessoais inativas continuarão inativas."
+                                                  data-symo-confirm-title="Reativar meio de pagamento global"
+                                                  data-symo-confirm-btn="Reativar"
+                                                  data-symo-confirm-variant="primary">
                                                 <input type="hidden" name="csrf_token" value="<?= CsrfHelper::getToken() ?>">
-                                                <button type="submit" class="btn btn-outline-success" title="Reativar globalmente" aria-label="Reativar globalmente">
+                                                <button type="submit" class="symo-action-btn symo-action-icon symo-action-success" title="Reativar globalmente" aria-label="Reativar globalmente">
                                                     <i class="bi bi-arrow-counterclockwise"></i>
                                                 </button>
                                             </form>

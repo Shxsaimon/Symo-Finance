@@ -188,6 +188,9 @@ $userTheme = AuthHelper::check() ? (new Setting())->getUserTheme((int) AuthHelpe
         </div>
     </div>
 
+    <!-- Componentes Globais de Feedback (Toasts + Modal de Confirmação) -->
+    <?php require APP_ROOT . '/app/Views/layouts/feedback-components.php'; ?>
+
     <!-- Scripts Locais Obrigatórios (Sem CDNs externas) -->
     <script src="<?= ASSET_URL ?>/js/bootstrap.bundle.min.js"></script>
     <script src="<?= ASSET_URL ?>/js/chart.umd.min.js"></script>

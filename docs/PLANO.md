@@ -407,7 +407,7 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
 ---
 
 ### Fase 21 — Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend
-- **Estado:** Em progresso (Etapas 21.1, 21.2 e 21.3/6 concluídas).
+- **Estado:** Em progresso (Etapas 21.1 a 21.4/6 concluídas).
 - **Objetivo:** Reformulação completa da experiência visual, de feedback e ergonômica do Symo, substituindo interações nativas do navegador e layouts densos de estilo contábil/ERP por uma interface moderna, consistente, acolhedora e fluida tanto no desktop quanto no mobile.
 - **Regras já alinhadas:**
   - **Temas e Cores:**
@@ -443,11 +443,11 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
     - [x] Implementar suporte a tema Claro, Escuro e Automático com seletor no menu do usuário, em `/configuracoes` (persistido em `configuracoes_usuario`) e alternador rápido na tela de login/cadastro com sincronização ao autenticar, mantendo a paleta principal da marca.
   - **Etapa 21.3 — Layout Mestre e Navegação (Concluída):**
     - [x] Implementar recolhimento/colapso da sidebar no desktop (modo ícones com preferência salva) e harmonizar cabeçalho/offcanvas nos dois temas.
-  - **Etapa 21.4 — Componentes Globais de Feedback e Ações:**
-    - [ ] Criar utilitário global de modais de confirmação customizados do Symo e substituir todos os `confirm()`.
-    - [ ] Implementar contêiner de Toasts flutuantes com integração ao `FlashHelper` e auto-dismiss.
-    - [ ] Implementar proteção anti-duplo clique e spinners de loading nos botões de submissão de formulários.
-    - [ ] Padronizar cores de botões e ações de tabela (excluir, editar, visualizar) em todas as views.
+  - **Etapa 21.4 — Componentes Globais de Feedback e Ações (Concluída):**
+    - [x] Criar utilitário global de modais de confirmação customizados do Symo e substituir todos os `confirm()`.
+    - [x] Implementar contêiner de Toasts flutuantes com integração ao `FlashHelper` e auto-dismiss.
+    - [x] Implementar proteção anti-duplo clique e spinners de loading nos botões de submissão de formulários.
+    - [x] Padronizar cores de botões e ações de tabela (excluir, editar, visualizar) em todas as views.
   - **Etapa 21.5 — Formulários, Tabelas Modernas, Mobile e Empty States:**
     - [ ] Implementar validação visual com mensagens sob os campos e máscaras monetárias/datas fluidas.
     - [ ] Redesenhar tabelas desktop com estilo moderno e implementar visualização em cards empilhados no mobile.

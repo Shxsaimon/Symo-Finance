@@ -190,7 +190,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                                 #<?= (int)$log['registro_id'] ?>
                             </td>
                             <td class="text-end">
-                                <button type="button" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
+                                <button type="button" class="symo-action-btn symo-action-view"
                                         onclick="verDetalhesAuditoria(<?= (int)$log['id'] ?>)">
                                     <i class="bi bi-code-square"></i>
                                     <span>JSON Diff</span>
@@ -294,7 +294,7 @@ function verDetalhesAuditoria(logId) {
         .then(response => response.json())
         .then(res => {
             if (!res.success) {
-                alert(res.message || 'Erro ao carregar detalhes.');
+                window.SymoToast?.error(res.message || 'Erro ao carregar detalhes.');
                 return;
             }
 
@@ -320,7 +320,7 @@ function verDetalhesAuditoria(logId) {
             modal.show();
         })
         .catch(err => {
-            alert('Falha na comunicação com o servidor: ' + err.message);
+            window.SymoToast?.error('Falha na comunicação com o servidor: ' + err.message);
         });
 }
 </script>

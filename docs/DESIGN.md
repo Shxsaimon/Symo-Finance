@@ -134,7 +134,7 @@ This design system utilizes a structured palette to denote hierarchy and functio
 
 ### Tema Escuro (`[data-bs-theme="dark"]`)
 O Symo oferece suporte nativo aos modos **Claro**, **Escuro** e **Automático (Sistema)** (padrão inicial), integrando o `color-scheme` nativo do navegador com o Bootstrap 5.3 (`data-bs-theme`) e os tokens `--symo-*`:
-- **Superfícies Escuras:** Fundo principal `#121216`, cards/navbar/modais `#18181B`, sub-superfícies/hover `#1F1F24`, bordas `#27272F` / `#353342`.
+- **Superfícies Escuras:** Fundo principal `#121216`, cards/navbar/modais `#18181B`, sub-superfícies/hover `#1F1F24`, bordas `#27272F` / `#35353F`.
 - **Texto e Contraste:** Texto primário `#F4F4F6`, secundário `#D4D4D8`, muted `#B4B4BD` (cinza neutro limpo, sem subtom rosado/roxo). Botões sólidos mantêm `#6F02FF` com texto branco; links, ícones e rótulos roxos sobre fundo escuro usam `--symo-primary-text: #A78BFA` para garantir contraste AA.
 - **Ícones de KPI (Receita, Despesa e Balanço):** No modo claro, caixas de ícone usam fundo pastel claro com ícone escuro; no modo escuro, invertem a hierarquia para fundo translúcido escuro com ícone claro de alto contraste (`.symo-kpi-icon-*`).
 - **Gráficos e Tabelas:** Linhas de grade do Chart.js usam transparência sutil adaptada ao tema (`rgba(255,255,255,0.07)` no escuro) e o gráfico de rosca renderiza sem borda branca (`borderWidth: 0`). Cabeçalhos de tabela utilizam linha divisória fina (`1px`) em ambos os temas.
@@ -174,7 +174,10 @@ The shape language is professional and modern, favoring **Rounded (8px)** corner
 - **Interactive States:** Clickable areas should show a subtle background change within the defined radius to confirm focus.
 
 ## Components
-- **Buttons:** Primary buttons use Electric Violet background with white text. Secondary buttons use a white background with a Neutral 300 border and Electric Violet text.
+- **Buttons:** Primary buttons use Electric Violet background with white text (`.btn-symo-primary`). Secondary buttons use a surface background with Neutral 300 border and Electric Violet / Lavender text (`.btn-symo-secondary`). Destructive primary actions use `.btn-symo-danger`.
+- **Table Action Buttons:** Joined segmented buttons inside `.symo-action-group` (`height: 36px`, `margin-left: -1px`, rounded outer corners `0.45rem` even across `<form>` wrappers) using refined tonal semantic fills that deepen smoothly on hover (`.symo-action-view`, `.symo-action-edit`, `.symo-action-neutral`, `.symo-action-success`, `.symo-action-danger`, `.symo-action-primary`), preserving high contrast on status toggles in both themes.
+- **Confirmation Dialogs & Floating Toasts:** Global native `<dialog id="symoConfirmDialog">` (`window.SymoConfirm`) replaces 100% of native `confirm()` calls with Top-Layer rendering, semantic icon badge and safe-button focus (`Cancelar`). Global top-centered `#symoToastRegion` (`popover="manual"`, `window.SymoToast`) renders flash messages and JS feedback across all screens (including Login/Register) with auto-dismiss progress bar that pauses on hover/focus.
+- **Submit Loading Protection:** Global `POST` submission handler prevents double clicks and renders an inline loading spinner while preserving the clicked submitter's payload.
 - **Data Tables:** High-density with 1px Neutral 100 horizontal dividers. Row hover states should use Surface-Container-Low. Headers use `label-caps` typography.
 - **Input Fields:** 8px rounded corners, 1px Neutral 300 border. Focus state uses a 2px Electric Violet ring.
 - **Chips/Badges:** Used for status. Positive indicators use a semantic green, while "Tertiary" or specialized status uses Bright Teal.

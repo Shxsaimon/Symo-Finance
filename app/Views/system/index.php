@@ -49,7 +49,11 @@ $statusBadgeMap = [
             <?php endif; ?>
         </div>
     </div>
-    <form action="<?= BASE_URL ?>/sistema/modo-atualizacao/desativar" method="POST" onsubmit="return window.confirm('Deseja desativar manualmente o Modo Atualização agora?');">
+    <form action="<?= BASE_URL ?>/sistema/modo-atualizacao/desativar" method="POST"
+          data-symo-confirm="Deseja desativar manualmente o Modo Atualização agora?"
+          data-symo-confirm-title="Desativar Modo Atualização"
+          data-symo-confirm-btn="Desativar"
+          data-symo-confirm-variant="warning">
         <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
         <button type="submit" class="btn btn-sm btn-outline-dark text-nowrap">
             <i class="bi bi-unlock me-1"></i>Desativar Modo Atualização
@@ -100,7 +104,7 @@ $statusBadgeMap = [
             <button type="button" id="btn-refresh-pending" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-clockwise me-1"></i>Verificar agora
             </button>
-            <form action="<?= BASE_URL ?>/sistema/atualizar" method="POST" onsubmit="return confirmarAtualizacaoSistema(this);">
+            <form id="formAuthorizeUpdate" action="<?= BASE_URL ?>/sistema/atualizar" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
                 <input type="hidden" name="target_sha" id="input-target-sha" value="">
                 <button type="submit" id="btn-authorize-update" class="btn btn-symo-primary btn-sm" disabled>
@@ -169,7 +173,7 @@ $statusBadgeMap = [
                 <h5 class="fw-bold mb-0" style="color: var(--symo-primary-brand);">
                     <i class="bi bi-terminal me-2"></i>Operações Remotas (GitHub Actions)
                 </h5>
-                <form action="<?= BASE_URL ?>/sistema/executar-migracoes" method="POST" class="d-flex align-items-center gap-2" onsubmit="return confirmarAcaoBanco(this);">
+                <form id="formDatabaseAction" action="<?= BASE_URL ?>/sistema/executar-migracoes" method="POST" class="d-flex align-items-center gap-2">
                     <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
                     <label for="database_action" class="visually-hidden">Operação do banco</label>
                     <select id="database_action" name="database_action" class="form-select form-select-sm" required>
@@ -443,26 +447,54 @@ $statusBadgeMap = [
 </div>
 
 <script>
-function confirmarAtualizacaoSistema(formulario) {
-    const sha = (formulario.querySelector('[name="target_sha"]')?.value || '').slice(0, 7);
-    return window.confirm(
-        'Autorizar atualização do sistema para o commit ' + sha + '?\n\n' +
-        'O pipeline ativará o Modo Atualização (503 para usuários comuns), aplicará as migrations pendentes no Neon e só publicará na Vercel se todas tiverem sucesso.'
-    );
-}
-
-function confirmarAcaoBanco(formulario) {
-    const acao = formulario.querySelector('[name="database_action"]').value;
-    const mensagens = {
-        status: 'Deseja consultar o status das migrations no GitHub Actions?',
-        migrate: 'Deseja executar as migrations pendentes no banco de produção?',
-        seed: 'Deseja executar o seed no banco de produção?',
-        seed_demo: 'Deseja executar o seed de demonstração (dev)?'
-    };
-    return window.confirm(mensagens[acao] || 'Deseja enviar esta operação ao GitHub Actions?');
-}
-
 document.addEventListener('DOMContentLoaded', () => {
+    const formAuthorize = document.getElementById('formAuthorizeUpdate');
+    if (formAuthorize) {
+        formAuthorize.addEventListener('submit', async (e) => {
+            if (formAuthorize.dataset.symoConfirmed === '1') return;
+            e.preventDefault();
+            const submitter = e.submitter || null;
+            const sha = (formAuthorize.querySelector('[name="target_sha"]')?.value || '').slice(0, 7);
+            const accepted = await window.SymoConfirm?.({
+                title: 'Autorizar atualização do sistema',
+                message: 'Autorizar atualização do sistema para o commit ' + sha + '?\n\n'
+                    + 'O pipeline ativará o Modo Atualização (503 para usuários comuns), aplicará as migrations pendentes no Neon e só publicará na Vercel se todas tiverem sucesso.',
+                confirmText: 'Autorizar e atualizar',
+                variant: 'primary',
+            });
+            if (!accepted) return;
+            formAuthorize.dataset.symoConfirmed = '1';
+            window.SymoLoading?.activate(formAuthorize, submitter);
+            HTMLFormElement.prototype.submit.call(formAuthorize);
+        });
+    }
+
+    const formDbAction = document.getElementById('formDatabaseAction');
+    if (formDbAction) {
+        formDbAction.addEventListener('submit', async (e) => {
+            if (formDbAction.dataset.symoConfirmed === '1') return;
+            e.preventDefault();
+            const submitter = e.submitter || null;
+            const acao = formDbAction.querySelector('[name="database_action"]')?.value || '';
+            const mensagens = {
+                status: 'Deseja consultar o status das migrations no GitHub Actions?',
+                migrate: 'Deseja executar as migrations pendentes no banco de produção?',
+                seed: 'Deseja executar o seed no banco de produção?',
+                seed_demo: 'Deseja executar o seed de demonstração (dev)?'
+            };
+            const accepted = await window.SymoConfirm?.({
+                title: 'Confirmar operação remota',
+                message: mensagens[acao] || 'Deseja enviar esta operação ao GitHub Actions?',
+                confirmText: 'Enviar',
+                variant: acao === 'status' ? 'primary' : 'warning',
+            });
+            if (!accepted) return;
+            formDbAction.dataset.symoConfirmed = '1';
+            window.SymoLoading?.activate(formDbAction, submitter);
+            HTMLFormElement.prototype.submit.call(formDbAction);
+        });
+    }
+
     const textoSeguro = (valor) => document.createTextNode(String(valor ?? ''));
 
     const criarSpinnerTexto = (mensagem) => {

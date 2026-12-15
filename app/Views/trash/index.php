@@ -105,25 +105,36 @@ $csrfToken = CsrfHelper::generateToken();
                                     </td>
                                     <td class="text-end">
                                         <?php if (!isset($t['pode_operar']) || $t['pode_operar']): ?>
-                                            <!-- Restaurar Transação -->
-                                            <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline" onsubmit="return confirm('Deseja restaurar esta transação? O saldo da conta será recalculado.');">
-                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                                <input type="hidden" name="entidade" value="transacoes">
-                                                <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
-                                                <button type="submit" class="btn btn-outline-success btn-sm" title="Restaurar Transação">
-                                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
-                                                </button>
-                                            </form>
+                                            <div class="symo-action-group">
+                                                <!-- Restaurar Transação -->
+                                                <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
+                                                      data-symo-confirm="Deseja restaurar esta transação? O saldo da conta será recalculado."
+                                                      data-symo-confirm-title="Restaurar lançamento"
+                                                      data-symo-confirm-btn="Restaurar"
+                                                      data-symo-confirm-variant="primary">
+                                                    <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                    <input type="hidden" name="entidade" value="transacoes">
+                                                    <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+                                                    <button type="submit" class="symo-action-btn symo-action-success" title="Restaurar Transação">
+                                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                                        <span>Restaurar</span>
+                                                    </button>
+                                                </form>
 
-                                            <!-- Excluir Definitivo -->
-                                            <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline" onsubmit="return confirm('ATENÇÃO: A exclusão definitiva não pode ser desfeita. Continuar?');">
-                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                                <input type="hidden" name="entidade" value="transacoes">
-                                                <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Expurgar Definitivamente">
-                                                    <i class="bi bi-x-circle"></i>
-                                                </button>
-                                            </form>
+                                                <!-- Excluir Definitivo -->
+                                                <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline"
+                                                      data-symo-confirm="ATENÇÃO: A exclusão definitiva não pode ser desfeita. Deseja expurgar este lançamento permanentemente?"
+                                                      data-symo-confirm-title="Expurgar definitivamente"
+                                                      data-symo-confirm-btn="Expurgar"
+                                                      data-symo-confirm-variant="danger">
+                                                    <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                    <input type="hidden" name="entidade" value="transacoes">
+                                                    <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+                                                    <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Expurgar Definitivamente" aria-label="Expurgar Definitivamente">
+                                                        <i class="bi bi-x-circle"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         <?php else: ?>
                                             <span class="text-muted small" title="Sem permissão para restaurar ou expurgar este lançamento">Somente leitura</span>
                                         <?php endif; ?>
@@ -174,25 +185,36 @@ $csrfToken = CsrfHelper::generateToken();
                                         </div>
                                     </td>
                                     <td class="text-end">
-                                        <!-- Restaurar Conta -->
-                                        <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline" onsubmit="return confirm('Deseja restaurar esta conta bancária?');">
-                                            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <input type="hidden" name="entidade" value="contas">
-                                            <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
-                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Restaurar Conta">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
-                                            </button>
-                                        </form>
+                                        <div class="symo-action-group">
+                                            <!-- Restaurar Conta -->
+                                            <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
+                                                  data-symo-confirm="Deseja restaurar esta conta bancária?"
+                                                  data-symo-confirm-title="Restaurar conta bancária"
+                                                  data-symo-confirm-btn="Restaurar"
+                                                  data-symo-confirm-variant="primary">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                <input type="hidden" name="entidade" value="contas">
+                                                <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+                                                <button type="submit" class="symo-action-btn symo-action-success" title="Restaurar Conta">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                    <span>Restaurar</span>
+                                                </button>
+                                            </form>
 
-                                        <!-- Excluir Definitivo -->
-                                        <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline" onsubmit="return confirm('ATENÇÃO: A exclusão definitiva não pode ser desfeita. Continuar?');">
-                                            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <input type="hidden" name="entidade" value="contas">
-                                            <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Expurgar Definitivamente">
-                                                <i class="bi bi-x-circle"></i>
-                                            </button>
-                                        </form>
+                                            <!-- Excluir Definitivo -->
+                                            <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline"
+                                                  data-symo-confirm="ATENÇÃO: A exclusão definitiva não pode ser desfeita. Deseja expurgar esta conta permanentemente?"
+                                                  data-symo-confirm-title="Expurgar definitivamente"
+                                                  data-symo-confirm-btn="Expurgar"
+                                                  data-symo-confirm-variant="danger">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                <input type="hidden" name="entidade" value="contas">
+                                                <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+                                                <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Expurgar Definitivamente" aria-label="Expurgar Definitivamente">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -244,25 +266,36 @@ $csrfToken = CsrfHelper::generateToken();
                                         </div>
                                     </td>
                                     <td class="text-end">
-                                        <!-- Restaurar Categoria -->
-                                        <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline" onsubmit="return confirm('Deseja restaurar esta categoria?');">
-                                            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <input type="hidden" name="entidade" value="categorias">
-                                            <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
-                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Restaurar Categoria">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
-                                            </button>
-                                        </form>
+                                        <div class="symo-action-group">
+                                            <!-- Restaurar Categoria -->
+                                            <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
+                                                  data-symo-confirm="Deseja restaurar esta categoria?"
+                                                  data-symo-confirm-title="Restaurar categoria"
+                                                  data-symo-confirm-btn="Restaurar"
+                                                  data-symo-confirm-variant="primary">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                <input type="hidden" name="entidade" value="categorias">
+                                                <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
+                                                <button type="submit" class="symo-action-btn symo-action-success" title="Restaurar Categoria">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                    <span>Restaurar</span>
+                                                </button>
+                                            </form>
 
-                                        <!-- Excluir Definitivo -->
-                                        <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline" onsubmit="return confirm('ATENÇÃO: A exclusão definitiva não pode ser desfeita. Continuar?');">
-                                            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <input type="hidden" name="entidade" value="categorias">
-                                            <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Expurgar Definitivamente">
-                                                <i class="bi bi-x-circle"></i>
-                                            </button>
-                                        </form>
+                                            <!-- Excluir Definitivo -->
+                                            <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline"
+                                                  data-symo-confirm="ATENÇÃO: A exclusão definitiva não pode ser desfeita. Deseja expurgar esta categoria permanentemente?"
+                                                  data-symo-confirm-title="Expurgar definitivamente"
+                                                  data-symo-confirm-btn="Expurgar"
+                                                  data-symo-confirm-variant="danger">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                <input type="hidden" name="entidade" value="categorias">
+                                                <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
+                                                <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Expurgar Definitivamente" aria-label="Expurgar Definitivamente">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -334,25 +367,36 @@ $csrfToken = CsrfHelper::generateToken();
                                         </div>
                                     </td>
                                     <td class="text-end">
-                                        <!-- Restaurar Investimento -->
-                                        <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline" onsubmit="return confirm('Deseja restaurar este investimento e reativar suas movimentações vinculadas?');">
-                                            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <input type="hidden" name="entidade" value="investimentos">
-                                            <input type="hidden" name="id" value="<?= (int) $inv['id'] ?>">
-                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Restaurar Investimento">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
-                                            </button>
-                                        </form>
+                                        <div class="symo-action-group">
+                                            <!-- Restaurar Investimento -->
+                                            <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
+                                                  data-symo-confirm="Deseja restaurar este investimento e reativar suas movimentações vinculadas?"
+                                                  data-symo-confirm-title="Restaurar investimento"
+                                                  data-symo-confirm-btn="Restaurar"
+                                                  data-symo-confirm-variant="primary">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                <input type="hidden" name="entidade" value="investimentos">
+                                                <input type="hidden" name="id" value="<?= (int) $inv['id'] ?>">
+                                                <button type="submit" class="symo-action-btn symo-action-success" title="Restaurar Investimento">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                    <span>Restaurar</span>
+                                                </button>
+                                            </form>
 
-                                        <!-- Expurgar Definitivo -->
-                                        <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline" onsubmit="return confirm('ATENÇÃO: A exclusão definitiva apagará o investimento e todas as suas movimentações de forma irreversível. Continuar?');">
-                                            <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                            <input type="hidden" name="entidade" value="investimentos">
-                                            <input type="hidden" name="id" value="<?= (int) $inv['id'] ?>">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Expurgar Definitivamente">
-                                                <i class="bi bi-x-circle"></i>
-                                            </button>
-                                        </form>
+                                            <!-- Expurgar Definitivo -->
+                                            <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline"
+                                                  data-symo-confirm="ATENÇÃO: A exclusão definitiva apagará o investimento e todas as suas movimentações de forma irreversível. Continuar?"
+                                                  data-symo-confirm-title="Expurgar investimento"
+                                                  data-symo-confirm-btn="Expurgar"
+                                                  data-symo-confirm-variant="danger">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                <input type="hidden" name="entidade" value="investimentos">
+                                                <input type="hidden" name="id" value="<?= (int) $inv['id'] ?>">
+                                                <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Expurgar Definitivamente" aria-label="Expurgar Definitivamente">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -424,25 +468,36 @@ $csrfToken = CsrfHelper::generateToken();
                                     </td>
                                     <td class="text-end">
                                         <?php if (!isset($m['pode_operar']) || $m['pode_operar']): ?>
-                                            <!-- Restaurar Movimento -->
-                                            <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline" onsubmit="return confirm('Deseja restaurar esta movimentação? Os saldos serão recalculados.');">
-                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                                <input type="hidden" name="entidade" value="investimento_movimentos">
-                                                <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
-                                                <button type="submit" class="btn btn-outline-success btn-sm" title="Restaurar Movimento">
-                                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
-                                                </button>
-                                            </form>
+                                            <div class="symo-action-group">
+                                                <!-- Restaurar Movimento -->
+                                                <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
+                                                      data-symo-confirm="Deseja restaurar esta movimentação? Os saldos serão recalculados."
+                                                      data-symo-confirm-title="Restaurar movimentação"
+                                                      data-symo-confirm-btn="Restaurar"
+                                                      data-symo-confirm-variant="primary">
+                                                    <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                    <input type="hidden" name="entidade" value="investimento_movimentos">
+                                                    <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
+                                                    <button type="submit" class="symo-action-btn symo-action-success" title="Restaurar Movimento">
+                                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                                        <span>Restaurar</span>
+                                                    </button>
+                                                </form>
 
-                                            <!-- Expurgar Definitivo -->
-                                            <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline" onsubmit="return confirm('ATENÇÃO: A exclusão definitiva não pode ser desfeita. Continuar?');">
-                                                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                                                <input type="hidden" name="entidade" value="investimento_movimentos">
-                                                <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Expurgar Definitivamente">
-                                                    <i class="bi bi-x-circle"></i>
-                                                </button>
-                                            </form>
+                                                <!-- Expurgar Definitivo -->
+                                                <form action="<?= BASE_URL ?>/lixeira/expurgar" method="POST" class="d-inline"
+                                                      data-symo-confirm="ATENÇÃO: A exclusão definitiva não pode ser desfeita. Deseja expurgar esta movimentação permanentemente?"
+                                                      data-symo-confirm-title="Expurgar definitivamente"
+                                                      data-symo-confirm-btn="Expurgar"
+                                                      data-symo-confirm-variant="danger">
+                                                    <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                                                    <input type="hidden" name="entidade" value="investimento_movimentos">
+                                                    <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
+                                                    <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Expurgar Definitivamente" aria-label="Expurgar Definitivamente">
+                                                        <i class="bi bi-x-circle"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         <?php else: ?>
                                             <span class="text-muted small" title="Sem permissão para restaurar ou expurgar esta movimentação">Somente leitura</span>
                                         <?php endif; ?>

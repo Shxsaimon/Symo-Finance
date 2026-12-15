@@ -82,9 +82,10 @@ $statusClasses = [
                             <td><?= htmlspecialchars($telaLabels[$feedback['tela']] ?? $feedback['tela'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($tipoLabels[$feedback['tipo']] ?? $feedback['tipo'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
-                                <button type="button" class="btn-symo-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTextoFeedback"
+                                <button type="button" class="symo-action-btn symo-action-view" data-bs-toggle="modal" data-bs-target="#modalTextoFeedback"
                                         data-feedback-text="<?= htmlspecialchars($feedback['texto'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <i class="bi bi-eye"></i><span>Ler mensagem</span>
+                                    <i class="bi bi-eye"></i>
+                                    <span>Ler mensagem</span>
                                 </button>
                             </td>
                             <td>
@@ -111,12 +112,12 @@ $statusClasses = [
                                 </span>
                             </td>
                             <td class="text-end">
-                                <div class="d-inline-flex align-items-center gap-1" role="group" aria-label="Alterar status do feedback">
+                                <div class="symo-action-group" role="group" aria-label="Alterar status do feedback">
                                     <form method="POST" action="<?= BASE_URL ?>/feedbacks/status/<?= (int) $feedback['id'] ?>" class="d-inline">
                                         <?= CsrfHelper::inputField() ?>
                                         <input type="hidden" name="pagina" value="<?= (int) $paginaAtual ?>">
                                         <input type="hidden" name="status" value="em_analise">
-                                        <button type="submit" class="btn-symo-secondary btn-symo-status" title="Marcar como em análise" aria-label="Marcar como em análise" <?= $status === 'em_analise' ? 'disabled' : '' ?>>
+                                        <button type="submit" class="symo-action-btn symo-action-icon symo-action-neutral" title="Marcar como em análise" aria-label="Marcar como em análise" <?= $status === 'em_analise' ? 'disabled' : '' ?>>
                                             <i class="bi bi-hourglass-split" aria-hidden="true"></i>
                                         </button>
                                     </form>
@@ -124,7 +125,7 @@ $statusClasses = [
                                         <?= CsrfHelper::inputField() ?>
                                         <input type="hidden" name="pagina" value="<?= (int) $paginaAtual ?>">
                                         <input type="hidden" name="status" value="concluido">
-                                        <button type="submit" class="btn-symo-primary btn-symo-status" title="Marcar como concluído" aria-label="Marcar como concluído" <?= $status === 'concluido' ? 'disabled' : '' ?>>
+                                        <button type="submit" class="symo-action-btn symo-action-icon symo-action-success" title="Marcar como concluído" aria-label="Marcar como concluído" <?= $status === 'concluido' ? 'disabled' : '' ?>>
                                             <i class="bi bi-check-lg" aria-hidden="true"></i>
                                         </button>
                                     </form>

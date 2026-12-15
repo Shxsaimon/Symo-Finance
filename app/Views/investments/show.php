@@ -107,26 +107,30 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
         <?php elseif ($ehProprietario): ?>
             <form action="<?= BASE_URL ?>/investimentos/reativar/<?= $invId ?>" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                <button type="submit" class="btn-symo-primary"><i class="bi bi-arrow-counterclockwise"></i> Reativar</button>
+                <button type="submit" class="btn btn-outline-success fw-semibold d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-counterclockwise"></i> Reativar</button>
             </form>
-        <?php endif; ?>
-
-        <?php if ($ehProprietario): ?>
-            <?php if ((float) $investimento['saldo_atual'] <= 0): ?>
-                <form action="<?= BASE_URL ?>/investimentos/excluir/<?= $invId ?>" method="POST" onsubmit="return confirm('Deseja excluir este investimento? Ele será enviado para a lixeira e você poderá restaurá-lo a qualquer momento.');">
-                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                    <button type="submit" class="btn-symo-primary"><i class="bi bi-trash"></i> Excluir</button>
-                </form>
-            <?php else: ?>
-                <button type="button" class="btn-symo-primary opacity-50" onclick="alert('Para excluir o investimento, resgate ou ajuste seu saldo para R$ 0,00 primeiro.');" title="Zere o saldo para permitir a exclusão">
-                    <i class="bi bi-trash"></i> Excluir
-                </button>
-            <?php endif; ?>
         <?php endif; ?>
 
         <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalCompartilharInvestimento">
             <i class="bi bi-people"></i> Compartilhar
         </button>
+
+        <?php if ($ehProprietario): ?>
+            <?php if ((float) $investimento['saldo_atual'] <= 0): ?>
+                <form action="<?= BASE_URL ?>/investimentos/excluir/<?= $invId ?>" method="POST"
+                      data-symo-confirm="Deseja excluir este investimento? Ele será enviado para a lixeira e você poderá restaurá-lo a qualquer momento."
+                      data-symo-confirm-title="Excluir investimento"
+                      data-symo-confirm-btn="Excluir"
+                      data-symo-confirm-variant="danger">
+                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                    <button type="submit" class="btn-symo-danger"><i class="bi bi-trash"></i> Excluir</button>
+                </form>
+            <?php else: ?>
+                <button type="button" class="btn-symo-danger opacity-50" onclick="window.SymoToast?.warning('Para excluir o investimento, resgate ou ajuste seu saldo para R$ 0,00 primeiro.');" title="Zere o saldo para permitir a exclusão">
+                    <i class="bi bi-trash"></i> Excluir
+                </button>
+            <?php endif; ?>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -215,20 +219,26 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
                             <td class="text-end tabular-nums fw-semibold"><?= FormatHelper::currency($valor) ?></td>
                             <td class="text-end" style="padding-right: 1.5rem;">
                                 <?php if ($podeEditarEsteMov): ?>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary btn-editar-mov" data-bs-toggle="modal" data-bs-target="#modalEditarMovimento"
-                                        data-id="<?= (int) $m['id'] ?>"
-                                        data-tipo="<?= $e($m['tipo']) ?>"
-                                        data-valor="<?= $e(number_format($valor, 2, ',', '')) ?>"
-                                        data-data="<?= $e(substr((string) $m['data_movimento'], 0, 10)) ?>"
-                                        data-obs="<?= $e($m['observacoes'] ?? '') ?>" aria-label="Editar movimento"><i class="bi bi-pencil"></i></button>
-                                    <form action="<?= BASE_URL ?>/investimentos/movimentos/excluir/<?= (int) $m['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Excluir este movimento? Os saldos serão recalculados.');">
-                                        <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Excluir movimento"><i class="bi bi-trash"></i></button>
-                                    </form>
+                                    <div class="symo-action-group">
+                                        <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-editar-mov" data-bs-toggle="modal" data-bs-target="#modalEditarMovimento"
+                                            data-id="<?= (int) $m['id'] ?>"
+                                            data-tipo="<?= $e($m['tipo']) ?>"
+                                            data-valor="<?= $e(number_format($valor, 2, ',', '')) ?>"
+                                            data-data="<?= $e(substr((string) $m['data_movimento'], 0, 10)) ?>"
+                                            data-obs="<?= $e($m['observacoes'] ?? '') ?>" title="Editar movimento" aria-label="Editar movimento"><i class="bi bi-pencil"></i></button>
+                                        <form action="<?= BASE_URL ?>/investimentos/movimentos/excluir/<?= (int) $m['id'] ?>" method="POST" class="d-inline"
+                                              data-symo-confirm="Excluir este movimento? Os saldos serão recalculados."
+                                              data-symo-confirm-title="Excluir movimento"
+                                              data-symo-confirm-btn="Excluir"
+                                              data-symo-confirm-variant="danger">
+                                            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                            <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" title="Excluir movimento" aria-label="Excluir movimento"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
                                 <?php else: ?>
-                                    <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" title="<?= $e($motivoBloqueioMovimento !== '' ? $motivoBloqueioMovimento : 'Sem permissão para alterar este movimento.') ?>">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary opacity-50" disabled style="pointer-events: none;"><i class="bi bi-pencil"></i></button>
-                                        <button type="button" class="btn btn-sm btn-outline-danger opacity-50" disabled style="pointer-events: none;"><i class="bi bi-trash"></i></button>
+                                    <span class="symo-action-group" tabindex="0" data-bs-toggle="tooltip" title="<?= $e($motivoBloqueioMovimento !== '' ? $motivoBloqueioMovimento : 'Sem permissão para alterar este movimento.') ?>">
+                                        <button type="button" class="symo-action-btn symo-action-icon symo-action-edit" disabled><i class="bi bi-pencil"></i></button>
+                                        <button type="button" class="symo-action-btn symo-action-icon symo-action-danger" disabled><i class="bi bi-trash"></i></button>
                                     </span>
                                 <?php endif; ?>
                             </td>
@@ -310,12 +320,16 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
                                                 <?php endforeach; ?>
                                             </select>
                                         </form>
-                                        <form action="<?= BASE_URL ?>/compartilhamentos/revogar/<?= (int) $p['id'] ?>" method="POST" onsubmit="return confirm('Remover o acesso deste participante ao investimento?');">
+                                        <form action="<?= BASE_URL ?>/compartilhamentos/revogar/<?= (int) $p['id'] ?>" method="POST"
+                                              data-symo-confirm="Remover o acesso deste participante ao investimento?"
+                                              data-symo-confirm-title="Remover participante"
+                                              data-symo-confirm-btn="Remover"
+                                              data-symo-confirm-variant="danger">
                                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                             <input type="hidden" name="recurso_tipo" value="investimento">
                                             <input type="hidden" name="recurso_id" value="<?= $invId ?>">
                                             <input type="hidden" name="redirect_to" value="/investimentos/<?= $invId ?>">
-                                            <button type="submit" class="btn btn-outline-danger" title="Remover participante">
+                                            <button type="submit" class="symo-action-btn symo-action-icon symo-action-danger" style="width: 38px; height: 38px;" title="Remover participante" aria-label="Remover participante">
                                                 <i class="bi bi-person-x"></i>
                                             </button>
                                         </form>
@@ -350,7 +364,11 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
                         </div>
                     </form>
 
-                    <form action="<?= BASE_URL ?>/compartilhamentos/sair/<?= $compartilhamentoId ?>" method="POST" onsubmit="return confirm('Deseja realmente sair do compartilhamento deste investimento?');">
+                    <form action="<?= BASE_URL ?>/compartilhamentos/sair/<?= $compartilhamentoId ?>" method="POST"
+                          data-symo-confirm="Deseja realmente sair do compartilhamento deste investimento?"
+                          data-symo-confirm-title="Sair do compartilhamento"
+                          data-symo-confirm-btn="Sair do investimento"
+                          data-symo-confirm-variant="danger">
                         <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                         <input type="hidden" name="recurso_tipo" value="investimento">
                         <button type="submit" class="btn btn-outline-danger w-100">
