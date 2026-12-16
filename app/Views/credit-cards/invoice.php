@@ -100,7 +100,7 @@ $corCartao = !empty($fatura['cartao_cor']) ? htmlspecialchars($fatura['cartao_co
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 table-finance">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Data da Compra</th>
@@ -112,21 +112,36 @@ $corCartao = !empty($fatura['cartao_cor']) ? htmlspecialchars($fatura['cartao_co
             </thead>
             <tbody>
                 <?php if (empty($fatura['transacoes'])): ?>
-                    <tr>
-                        <td colspan="5" class="text-center py-5 text-muted">
-                            <i class="bi bi-cart-x fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhuma despesa vinculada a esta fatura até o momento.
+                    <tr class="symo-empty-row">
+                        <td colspan="5" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-bag-check"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhuma compra nesta fatura</h4>
+                                <p class="symo-empty-text">
+                                    Não há despesas vinculadas a este ciclo até o momento.
+                                </p>
+                                <?php if (($fatura['status'] ?? '') !== 'paga'): ?>
+                                    <div class="symo-empty-actions">
+                                        <a href="<?= BASE_URL ?>/transacoes" class="btn-symo-primary">
+                                            <i class="bi bi-plus-lg"></i>
+                                            <span>Ir para Lançamentos</span>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($fatura['transacoes'] as $t): ?>
                         <tr>
-                            <td style="padding-left: 1.5rem;" class="tabular-nums text-muted">
+                            <td style="padding-left: 1.5rem;" class="tabular-nums text-muted symo-m-meta" data-label="Data da Compra">
                                 <?= FormatHelper::date($t['data_transacao']) ?>
                             </td>
-                            <td>
+                            <td class="symo-m-meta" data-label="Categoria">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div style="width: 24px; height: 24px; border-radius: 4px; background-color: <?= htmlspecialchars($t['categoria_cor'] ?? '#793CFE', ENT_QUOTES, 'UTF-8') ?>20; color: <?= htmlspecialchars($t['categoria_cor'] ?? '#793CFE', ENT_QUOTES, 'UTF-8') ?>; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
+                                    <div style="width: 24px; height: 24px; border-radius: 6px; background-color: <?= htmlspecialchars($t['categoria_cor'] ?? '#793CFE', ENT_QUOTES, 'UTF-8') ?>20; color: <?= htmlspecialchars($t['categoria_cor'] ?? '#793CFE', ENT_QUOTES, 'UTF-8') ?>; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0;">
                                         <i class="bi <?= htmlspecialchars($t['categoria_icone'] ?? 'bi-tag', ENT_QUOTES, 'UTF-8') ?>"></i>
                                     </div>
                                     <span class="small fw-semibold" style="color: var(--symo-on-surface);">
@@ -134,8 +149,8 @@ $corCartao = !empty($fatura['cartao_cor']) ? htmlspecialchars($fatura['cartao_co
                                     </span>
                                 </div>
                             </td>
-                            <td>
-                                <span class="fw-bold" style="color: var(--symo-on-surface);">
+                            <td class="symo-m-title">
+                                <span class="fw-semibold" style="color: var(--symo-on-surface);">
                                     <?= htmlspecialchars(FormatHelper::transactionDescription($t), ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                                 <?php if (!empty($t['total_parcelas']) && (int)$t['total_parcelas'] > 1): ?>
@@ -144,10 +159,10 @@ $corCartao = !empty($fatura['cartao_cor']) ? htmlspecialchars($fatura['cartao_co
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-muted small">
+                            <td class="text-muted small symo-m-meta" data-label="Lançado por">
                                 <?= htmlspecialchars($t['usuario_nome'] ?? 'Sistema', ENT_QUOTES, 'UTF-8') ?>
                             </td>
-                            <td class="text-end tabular-nums fw-bold text-danger" style="padding-right: 1.5rem;">
+                            <td class="text-end tabular-nums fw-bold text-danger symo-m-value" style="padding-right: 1.5rem;">
                                 <?= FormatHelper::currency((float) $t['valor']) ?>
                             </td>
                         </tr>

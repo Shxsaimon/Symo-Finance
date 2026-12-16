@@ -165,7 +165,7 @@ $anoAtual = (int) date('Y');
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 table-finance">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Data</th>
@@ -179,10 +179,43 @@ $anoAtual = (int) date('Y');
             </thead>
             <tbody>
                 <?php if (empty($transacoes)): ?>
-                    <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhum lançamento encontrado para o período ou filtros selecionados.
+                    <?php
+                        $temFiltroTransacao = !empty($filters['tipo'])
+                            || !empty($filters['status'])
+                            || !empty($filters['conta_id'])
+                            || !empty($filters['categoria_id'])
+                            || (int) ($filters['mes'] ?? 0) !== (int) date('n')
+                            || (int) ($filters['ano'] ?? 0) !== (int) date('Y');
+                    ?>
+                    <tr class="symo-empty-row">
+                        <td colspan="7" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-receipt-cutoff"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhum lançamento encontrado</h4>
+                                <p class="symo-empty-text">
+                                    <?= $temFiltroTransacao
+                                        ? 'Não encontramos movimentações para o período ou filtros aplicados. Tente ajustar os filtros ou registre um novo lançamento.'
+                                        : 'Você ainda não registrou receitas ou despesas neste mês. Comece lançando sua primeira movimentação.' ?>
+                                </p>
+                                <div class="symo-empty-actions">
+                                    <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovaDespesa">
+                                        <i class="bi bi-dash-circle"></i>
+                                        <span>Nova Despesa</span>
+                                    </button>
+                                    <button type="button" class="btn-symo-revenue" data-bs-toggle="modal" data-bs-target="#modalNovaReceita">
+                                        <i class="bi bi-plus-circle"></i>
+                                        <span>Nova Receita</span>
+                                    </button>
+                                    <?php if ($temFiltroTransacao): ?>
+                                        <a href="<?= BASE_URL ?>/transacoes" class="btn btn-symo-secondary">
+                                            <i class="bi bi-x-lg"></i>
+                                            <span>Limpar filtros</span>
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -197,17 +230,19 @@ $anoAtual = (int) date('Y');
                         ?>
                         <tr>
                             <!-- Data da Transação / Compra -->
-                            <td style="padding-left: 1.5rem;" class="tabular-nums text-muted small">
-                                <span class="fw-semibold text-dark"><?= FormatHelper::date($t['data_transacao']) ?></span>
-                                <?php if (!empty($t['cartao_credito_id']) && !empty($t['fatura_id']) && !empty($t['data_vencimento']) && $t['data_vencimento'] !== $t['data_transacao']): ?>
-                                    <div class="text-muted" style="font-size: 0.72rem;">Venc: <?= FormatHelper::date($t['data_vencimento']) ?></div>
-                                <?php endif; ?>
+                            <td style="padding-left: 1.5rem;" class="tabular-nums text-muted small symo-m-meta" data-label="Data">
+                                <div>
+                                    <span class="fw-semibold" style="color: var(--symo-on-surface);"><?= FormatHelper::date($t['data_transacao']) ?></span>
+                                    <?php if (!empty($t['cartao_credito_id']) && !empty($t['fatura_id']) && !empty($t['data_vencimento']) && $t['data_vencimento'] !== $t['data_transacao']): ?>
+                                        <div class="text-muted" style="font-size: 0.72rem;">Venc: <?= FormatHelper::date($t['data_vencimento']) ?></div>
+                                    <?php endif; ?>
+                                </div>
                             </td>
 
                             <!-- Categoria -->
-                            <td>
+                            <td class="symo-m-meta" data-label="Categoria">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div style="width: 26px; height: 26px; border-radius: 6px; background-color: <?= $catCor ?>20; color: <?= $catCor ?>; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
+                                    <div style="width: 26px; height: 26px; border-radius: 6px; background-color: <?= $catCor ?>20; color: <?= $catCor ?>; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0;">
                                         <i class="bi <?= $catIcone ?>"></i>
                                     </div>
                                     <span class="small fw-semibold" style="color: var(--symo-on-surface);">
@@ -217,31 +252,31 @@ $anoAtual = (int) date('Y');
                             </td>
 
                             <!-- Descrição -->
-                            <td>
-                                <div class="fw-bold" style="color: var(--symo-on-surface);">
+                            <td class="symo-m-title">
+                                <div class="fw-semibold" style="color: var(--symo-on-surface);">
                                     <?= htmlspecialchars(FormatHelper::transactionDescription($t), ENT_QUOTES, 'UTF-8') ?>
                                     <?php if (!empty($t['total_parcelas']) && (int)$t['total_parcelas'] > 1): ?>
-                                        <span class="badge text-bg-light border text-muted ms-1" style="font-size: 0.75rem;">
+                                        <span class="badge text-bg-light border text-muted ms-1" style="font-size: 0.72rem;">
                                             <?= $t['numero_parcela'] ?>/<?= $t['total_parcelas'] ?>
                                         </span>
                                     <?php endif; ?>
                                 </div>
                                 <div class="text-muted small">
                                     Por: <?= htmlspecialchars($t['usuario_nome'] ?? 'Sistema', ENT_QUOTES, 'UTF-8') ?>
-                                    <?= !empty($t['meio_pagamento_nome']) ? '• ' . htmlspecialchars($t['meio_pagamento_nome'], ENT_QUOTES, 'UTF-8') : '' ?>
+                                    <?= !empty($t['meio_pagamento_nome']) ? ' • ' . htmlspecialchars($t['meio_pagamento_nome'], ENT_QUOTES, 'UTF-8') : '' ?>
                                 </div>
                             </td>
 
                             <!-- Origem / Destino (Conta ou Cartão) -->
-                            <td>
+                            <td class="symo-m-meta" data-label="Conta / Cartão">
                                 <?php if (!empty($t['cartao_nome'])): ?>
                                     <span class="badge text-bg-info-subtle text-info border border-info-subtle">
-                                        <i class="bi bi-credit-card-2-front me-1"></i>
+                                        <i class="bi bi-credit-card-2-front"></i>
                                         <?= htmlspecialchars($t['cartao_nome'], ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php elseif (!empty($t['conta_nome'])): ?>
                                     <span class="badge text-bg-light border text-dark">
-                                        <i class="bi bi-bank me-1 text-muted"></i>
+                                        <i class="bi bi-bank text-muted"></i>
                                         <?= htmlspecialchars($t['conta_nome'], ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php else: ?>
@@ -250,25 +285,25 @@ $anoAtual = (int) date('Y');
                             </td>
 
                             <!-- Status -->
-                            <td class="text-center">
+                            <td class="text-center symo-m-meta" data-label="Status">
                                 <?php if ($t['status'] === 'recebido' || $t['status'] === 'pago'): ?>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                        <i class="bi bi-check-circle me-1"></i> <?= $isReceita ? 'Recebido' : 'Pago' ?>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-check-circle"></i> <?= $isReceita ? 'Recebido' : 'Pago' ?>
                                     </span>
                                 <?php else: ?>
-                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
-                                        <i class="bi bi-clock me-1"></i> Pendente
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                        <i class="bi bi-clock"></i> Pendente
                                     </span>
                                 <?php endif; ?>
                             </td>
 
                             <!-- Valor -->
-                            <td class="text-end tabular-nums fw-bold fs-6 <?= $isReceita ? 'text-success' : 'text-danger' ?>">
+                            <td class="text-end tabular-nums fw-bold fs-6 symo-m-value <?= $isReceita ? 'text-success' : 'text-danger' ?>">
                                 <?= $isReceita ? '+ ' : '- ' ?><?= FormatHelper::currency((float) $t['valor']) ?>
                             </td>
 
                             <!-- Ações -->
-                            <td class="text-end" style="padding-right: 1.5rem;">
+                            <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                 <div class="symo-action-group">
                                     <?php if ($podeEditar && empty($t['fatura_id'])): ?>
                                         <!-- Alternar Status Rápido -->

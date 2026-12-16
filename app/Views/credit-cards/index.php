@@ -24,18 +24,24 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
 
 <!-- Grid de Cartões de Crédito -->
 <?php if (empty($cartoes)): ?>
-    <div class="symo-card text-center py-5">
-        <i class="bi bi-credit-card-2-front fs-1 text-secondary d-block mb-3"></i>
-        <h4 class="h5 fw-bold" style="color: var(--symo-on-surface);">Nenhum cartão de crédito cadastrado</h4>
-        <p class="text-muted mb-4" style="max-width: 480px; margin: 0 auto;">
-            Cadastre seus cartões de crédito para controlar compras parceladas, limites disponíveis e o fechamento de faturas mensais.
-        </p>
-        <?php if ($isAdmin): ?>
-            <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovoCartao">
-                <i class="bi bi-plus-lg"></i>
-                <span>Cadastrar Primeiro Cartão</span>
-            </button>
-        <?php endif; ?>
+    <div class="symo-card p-0">
+        <div class="symo-empty-state">
+            <div class="symo-empty-illustration" aria-hidden="true">
+                <i class="bi bi-credit-card-2-front"></i>
+            </div>
+            <h4 class="symo-empty-title">Nenhum cartão de crédito cadastrado</h4>
+            <p class="symo-empty-text">
+                Cadastre seus cartões para acompanhar limites disponíveis, compras parceladas e o fechamento automático de faturas mensais.
+            </p>
+            <?php if ($isAdmin): ?>
+                <div class="symo-empty-actions">
+                    <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovoCartao">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Cadastrar Primeiro Cartão</span>
+                    </button>
+                </div>
+            <?php endif; ?>
+        </div>
     </div>
 <?php else: ?>
     <div class="row g-4 mb-4">

@@ -217,7 +217,7 @@ $statusBadgeMap = [
             </div>
 
             <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
-                <table class="table table-sm table-hover align-middle mb-0" id="migrations-status-table" style="font-size: 0.85rem;">
+                <table class="table table-sm table-hover align-middle mb-0 symo-table symo-mobile-cards symo-mobile-flush" id="migrations-status-table" style="font-size: 0.85rem;">
                     <thead>
                         <tr class="table-light">
                             <th role="button" tabindex="0" class="user-select-none js-sort-migration" data-sort-key="versao" title="Ordenar por Arquivo / Versão" style="cursor: pointer;">
@@ -233,32 +233,42 @@ $statusBadgeMap = [
                     </thead>
                     <tbody>
                         <?php if (empty($migrationsSortedDesc)): ?>
-                            <tr>
-                                <td colspan="3" class="text-center py-3 text-muted">Nenhuma migração encontrada.</td>
+                            <tr class="symo-empty-row">
+                                <td colspan="3" class="p-0">
+                                    <div class="symo-empty-state symo-empty-state-sm symo-empty-state-neutral">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-database"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Nenhuma migração encontrada</h4>
+                                        <p class="symo-empty-text">Não há arquivos de migration registrados no diretório.</p>
+                                    </div>
+                                </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($migrationsSortedDesc as $m): ?>
                                 <tr data-versao="<?= htmlspecialchars($m['versao'], ENT_QUOTES, 'UTF-8') ?>"
                                     data-status="<?= $m['executada'] ? '1' : '0' ?>"
                                     data-lote="<?= $m['lote'] !== null ? (int) $m['lote'] : -1 ?>">
-                                    <td>
-                                        <code class="text-dark"><?= htmlspecialchars($m['arquivo'], ENT_QUOTES, 'UTF-8') ?></code>
-                                        <?php if ($m['executada'] && !empty($m['executada_em'])): ?>
-                                            <small class="text-muted d-block" style="font-size: 0.725rem;"><?= FormatHelper::datetime($m['executada_em']) ?></small>
-                                        <?php endif; ?>
+                                    <td class="symo-m-head">
+                                        <div>
+                                            <code class="text-dark"><?= htmlspecialchars($m['arquivo'], ENT_QUOTES, 'UTF-8') ?></code>
+                                            <?php if ($m['executada'] && !empty($m['executada_em'])): ?>
+                                                <small class="text-muted d-block" style="font-size: 0.725rem;"><?= FormatHelper::datetime($m['executada_em']) ?></small>
+                                            <?php endif; ?>
+                                        </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php if ($m['executada']): ?>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill" style="font-size: 0.7rem;">
-                                                <i class="bi bi-check-lg me-1"></i>Executada
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">
+                                                <i class="bi bi-check-lg"></i>Executada
                                             </span>
                                         <?php else: ?>
-                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill" style="font-size: 0.7rem;">
-                                                <i class="bi bi-clock me-1"></i>Pendente
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.7rem;">
+                                                <i class="bi bi-clock"></i>Pendente
                                             </span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="tabular-nums text-muted">
+                                    <td class="tabular-nums text-muted" data-label="Lote">
                                         <?= $m['lote'] !== null ? '#' . $m['lote'] : '—' ?>
                                     </td>
                                 </tr>
@@ -286,13 +296,18 @@ $statusBadgeMap = [
             A tabela <code>atualizacoes_sistema</code> ainda não foi criada no banco conectado. Aplique a <strong>Migration 025</strong> pela aba <em>Atualizações e Migrations</em> ou via CLI (<code>php migrate.php</code>).
         </div>
     <?php elseif (empty($updateHistory)): ?>
-        <div class="text-center py-5 text-muted">
-            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-            Nenhuma atualização registrada pelo painel até o momento.
+        <div class="symo-empty-state symo-empty-state-neutral">
+            <div class="symo-empty-illustration" aria-hidden="true">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <h4 class="symo-empty-title">Nenhuma atualização registrada ainda</h4>
+            <p class="symo-empty-text">
+                Quando você autorizar e publicar uma nova versão pelo painel, o histórico completo de commits e migrations aparecerá aqui.
+            </p>
         </div>
     <?php else: ?>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" style="font-size: 0.875rem;">
+            <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards symo-mobile-flush" style="font-size: 0.875rem;">
                 <thead>
                     <tr class="table-light">
                         <th>Data / Hora</th>
@@ -312,33 +327,39 @@ $statusBadgeMap = [
                         $migrationsCount = is_array($item['migrations'] ?? null) ? count($item['migrations']) : 0;
                         ?>
                         <tr>
-                            <td class="tabular-nums text-nowrap">
-                                <?= FormatHelper::datetime((string) $item['iniciado_em']) ?>
-                                <?php if (!empty($item['concluido_em'])): ?>
-                                    <small class="text-muted d-block">Fim: <?= FormatHelper::datetime((string) $item['concluido_em']) ?></small>
-                                <?php endif; ?>
+                            <td class="tabular-nums text-nowrap" data-label="Data / Hora">
+                                <div>
+                                    <?= FormatHelper::datetime((string) $item['iniciado_em']) ?>
+                                    <?php if (!empty($item['concluido_em'])): ?>
+                                        <small class="text-muted d-block">Fim: <?= FormatHelper::datetime((string) $item['concluido_em']) ?></small>
+                                    <?php endif; ?>
+                                </div>
                             </td>
-                            <td>
-                                <span class="fw-semibold"><?= htmlspecialchars((string) $item['versao_alvo'], ENT_QUOTES, 'UTF-8') ?></span>
-                                <?php if (!empty($item['versao_anterior'])): ?>
-                                    <small class="text-muted d-block">de <?= htmlspecialchars((string) $item['versao_anterior'], ENT_QUOTES, 'UTF-8') ?></small>
-                                <?php endif; ?>
+                            <td class="symo-m-head">
+                                <div>
+                                    <span class="fw-semibold" style="color: var(--symo-on-surface);"><?= htmlspecialchars((string) $item['versao_alvo'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    <?php if (!empty($item['versao_anterior'])): ?>
+                                        <small class="text-muted d-block">de <?= htmlspecialchars((string) $item['versao_anterior'], ENT_QUOTES, 'UTF-8') ?></small>
+                                    <?php endif; ?>
+                                </div>
                             </td>
-                            <td class="font-monospace small">
+                            <td class="font-monospace small" data-label="SHA Alvo">
                                 <?= htmlspecialchars(substr((string) $item['sha_alvo'], 0, 7), ENT_QUOTES, 'UTF-8') ?>
                             </td>
-                            <td>
-                                <span class="badge border px-2 py-1 rounded-pill <?= $badge['class'] ?>">
-                                    <?= htmlspecialchars($badge['label'], ENT_QUOTES, 'UTF-8') ?>
-                                </span>
-                                <?php if (!empty($item['mensagem_erro'])): ?>
-                                    <small class="text-danger d-block mt-1"><?= htmlspecialchars((string) $item['mensagem_erro'], ENT_QUOTES, 'UTF-8') ?></small>
-                                <?php endif; ?>
+                            <td data-label="Status">
+                                <div>
+                                    <span class="badge border <?= $badge['class'] ?>">
+                                        <?= htmlspecialchars($badge['label'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                    <?php if (!empty($item['mensagem_erro'])): ?>
+                                        <small class="text-danger d-block mt-1"><?= htmlspecialchars((string) $item['mensagem_erro'], ENT_QUOTES, 'UTF-8') ?></small>
+                                    <?php endif; ?>
+                                </div>
                             </td>
-                            <td>
+                            <td data-label="Autorizado por">
                                 <?= htmlspecialchars((string) ($item['autor_nome'] ?? 'Sistema'), ENT_QUOTES, 'UTF-8') ?>
                             </td>
-                            <td class="small text-muted tabular-nums">
+                            <td class="small text-muted tabular-nums" data-label="Lote">
                                 <?= $commitsCount ?> commit(s) · <?= $migrationsCount ?> migration(s)
                             </td>
                         </tr>

@@ -43,7 +43,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
     <div class="tab-pane fade show active" id="despesas-pane" role="tabpanel" aria-labelledby="despesas-tab" tabindex="0">
         <div class="symo-card p-0 overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 table-finance">
+                <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
                     <thead class="table-light">
                         <tr class="label-caps">
                             <th scope="col" style="padding-left: 1.5rem;">Ícone & Nome</th>
@@ -56,38 +56,52 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                     </thead>
                     <tbody>
                         <?php if (empty($despesas)): ?>
-                            <tr>
-                                <td colspan="<?= $isAdmin ? 4 : 3 ?>" class="text-center py-5 text-muted">
-                                    Nenhuma categoria de despesa cadastrada.
+                            <tr class="symo-empty-row">
+                                <td colspan="<?= $isAdmin ? 4 : 3 ?>" class="p-0">
+                                    <div class="symo-empty-state">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-tags"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Nenhuma categoria de despesa</h4>
+                                        <p class="symo-empty-text">
+                                            Crie categorias personalizadas para classificar seus gastos e enxergar para onde vai seu dinheiro.
+                                        </p>
+                                        <div class="symo-empty-actions">
+                                            <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovaCategoria">
+                                                <i class="bi bi-plus-lg"></i>
+                                                <span>Nova Categoria</span>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($despesas as $d): ?>
                                 <tr>
-                                    <td style="padding-left: 1.5rem;">
+                                    <td style="padding-left: 1.5rem;" class="symo-m-title">
                                         <div class="d-flex align-items-center gap-3">
-                                            <div style="width: 38px; height: 38px; border-radius: 8px; background-color: <?= htmlspecialchars($d['cor'], ENT_QUOTES, 'UTF-8') ?>20; color: <?= htmlspecialchars($d['cor'], ENT_QUOTES, 'UTF-8') ?>; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                                            <div style="width: 36px; height: 36px; border-radius: 8px; background-color: <?= htmlspecialchars($d['cor'], ENT_QUOTES, 'UTF-8') ?>20; color: <?= htmlspecialchars($d['cor'], ENT_QUOTES, 'UTF-8') ?>; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
                                                 <i class="bi <?= htmlspecialchars($d['icone'], ENT_QUOTES, 'UTF-8') ?>"></i>
                                             </div>
-                                            <span class="fw-bold" style="color: var(--symo-on-surface);">
+                                            <span class="fw-semibold" style="color: var(--symo-on-surface);">
                                                 <?= htmlspecialchars($d['nome'], ENT_QUOTES, 'UTF-8') ?>
                                             </span>
                                         </div>
                                     </td>
-                                    <td>
-                                        <span class="badge text-bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                    <td class="symo-m-meta" data-label="Tipo">
+                                        <span class="badge text-bg-danger-subtle text-danger border border-danger-subtle">
                                             Despesa
                                         </span>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center symo-m-value">
                                         <?php if ($d['status'] === 'ativa'): ?>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Ativa</span>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Ativa</span>
                                         <?php else: ?>
-                                            <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">Inativa</span>
+                                            <span class="badge bg-secondary-subtle text-secondary border">Inativa</span>
                                         <?php endif; ?>
                                     </td>
                                     <?php if ($isAdmin): ?>
-                                        <td class="text-end" style="padding-right: 1.5rem;">
+                                        <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                             <div class="symo-action-group">
                                                 <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-category"
                                                         data-id="<?= $d['id'] ?>"
@@ -132,7 +146,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
     <div class="tab-pane fade" id="receitas-pane" role="tabpanel" aria-labelledby="receitas-tab" tabindex="0">
         <div class="symo-card p-0 overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 table-finance">
+                <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
                     <thead class="table-light">
                         <tr class="label-caps">
                             <th scope="col" style="padding-left: 1.5rem;">Ícone & Nome</th>
@@ -145,38 +159,52 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                     </thead>
                     <tbody>
                         <?php if (empty($receitas)): ?>
-                            <tr>
-                                <td colspan="<?= $isAdmin ? 4 : 3 ?>" class="text-center py-5 text-muted">
-                                    Nenhuma categoria de receita cadastrada.
+                            <tr class="symo-empty-row">
+                                <td colspan="<?= $isAdmin ? 4 : 3 ?>" class="p-0">
+                                    <div class="symo-empty-state">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-tags"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Nenhuma categoria de receita</h4>
+                                        <p class="symo-empty-text">
+                                            Cadastre categorias como Salário, Freelance ou Dividendos para organizar suas entradas.
+                                        </p>
+                                        <div class="symo-empty-actions">
+                                            <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovaCategoria">
+                                                <i class="bi bi-plus-lg"></i>
+                                                <span>Nova Categoria</span>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($receitas as $r): ?>
                                 <tr>
-                                    <td style="padding-left: 1.5rem;">
+                                    <td style="padding-left: 1.5rem;" class="symo-m-title">
                                         <div class="d-flex align-items-center gap-3">
-                                            <div style="width: 38px; height: 38px; border-radius: 8px; background-color: <?= htmlspecialchars($r['cor'], ENT_QUOTES, 'UTF-8') ?>20; color: <?= htmlspecialchars($r['cor'], ENT_QUOTES, 'UTF-8') ?>; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                                            <div style="width: 36px; height: 36px; border-radius: 8px; background-color: <?= htmlspecialchars($r['cor'], ENT_QUOTES, 'UTF-8') ?>20; color: <?= htmlspecialchars($r['cor'], ENT_QUOTES, 'UTF-8') ?>; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
                                                 <i class="bi <?= htmlspecialchars($r['icone'], ENT_QUOTES, 'UTF-8') ?>"></i>
                                             </div>
-                                            <span class="fw-bold" style="color: var(--symo-on-surface);">
+                                            <span class="fw-semibold" style="color: var(--symo-on-surface);">
                                                 <?= htmlspecialchars($r['nome'], ENT_QUOTES, 'UTF-8') ?>
                                             </span>
                                         </div>
                                     </td>
-                                    <td>
-                                        <span class="badge text-bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                    <td class="symo-m-meta" data-label="Tipo">
+                                        <span class="badge text-bg-success-subtle text-success border border-success-subtle">
                                             Receita
                                         </span>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center symo-m-value">
                                         <?php if ($r['status'] === 'ativa'): ?>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Ativa</span>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Ativa</span>
                                         <?php else: ?>
-                                            <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">Inativa</span>
+                                            <span class="badge bg-secondary-subtle text-secondary border">Inativa</span>
                                         <?php endif; ?>
                                     </td>
                                     <?php if ($isAdmin): ?>
-                                        <td class="text-end" style="padding-right: 1.5rem;">
+                                        <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                             <div class="symo-action-group">
                                                 <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-edit-category"
                                                         data-id="<?= $r['id'] ?>"

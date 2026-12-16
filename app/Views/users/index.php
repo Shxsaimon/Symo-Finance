@@ -26,7 +26,7 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
 <!-- Tabela de Usuários Cadastrados -->
 <div class="symo-card shadow-sm border-0 p-0 overflow-hidden mb-4">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 symo-table">
+        <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
             <thead>
                 <tr>
                     <th style="width: 60px;">Avatar</th>
@@ -40,10 +40,23 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
             </thead>
             <tbody>
                 <?php if (empty($users)): ?>
-                    <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            <i class="bi bi-people fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhum usuário encontrado no sistema.
+                    <tr class="symo-empty-row">
+                        <td colspan="7" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhum usuário encontrado</h4>
+                                <p class="symo-empty-text">
+                                    Cadastre um novo usuário para liberar acesso à plataforma.
+                                </p>
+                                <div class="symo-empty-actions">
+                                    <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovoUsuario">
+                                        <i class="bi bi-person-plus-fill"></i>
+                                        <span>Novo Usuário</span>
+                                    </button>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -51,27 +64,39 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                         <?php 
                         $isSelf = ((int)$u['id'] === $loggedUserId);
                         $avatarUrl = !empty($u['avatar']) ? BASE_URL . '/media/avatar/' . (int) $u['id'] : null;
+                        $inicialUser = htmlspecialchars(mb_strtoupper(mb_substr($u['nome'] ?? 'U', 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, 'UTF-8');
                         ?>
                         <tr>
-                            <td>
+                            <td class="symo-m-hide">
                                 <?php if ($avatarUrl): ?>
                                     <img src="<?= $avatarUrl ?>" alt="<?= htmlspecialchars($u['nome'], ENT_QUOTES, 'UTF-8') ?>" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover; border: 2px solid var(--symo-neutral-200);">
                                 <?php else: ?>
                                     <div style="width: 40px; height: 40px; border-radius: 50%; background: <?= $u['perfil'] === 'admin' ? 'linear-gradient(135deg, var(--symo-primary-brand), var(--symo-secondary-brand))' : 'linear-gradient(135deg, #3BD7D7, #0284C7)' ?>; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem;">
-                                        <?= htmlspecialchars(mb_strtoupper(mb_substr($u['nome'] ?? 'U', 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
+                                        <?= $inicialUser ?>
                                     </div>
                                 <?php endif; ?>
                             </td>
-                            <td>
-                                <div class="fw-bold" style="color: var(--symo-on-surface);">
-                                    <?= htmlspecialchars($u['nome'], ENT_QUOTES, 'UTF-8') ?>
-                                    <?php if ($isSelf): ?>
-                                        <span class="badge bg-light text-dark border ms-1" style="font-size: 0.7rem;">Você</span>
-                                    <?php endif; ?>
+                            <td class="symo-m-head">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="d-md-none flex-shrink-0">
+                                        <?php if ($avatarUrl): ?>
+                                            <img src="<?= $avatarUrl ?>" alt="" class="rounded-circle" style="width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--symo-neutral-200);">
+                                        <?php else: ?>
+                                            <div style="width: 34px; height: 34px; border-radius: 50%; background: <?= $u['perfil'] === 'admin' ? 'linear-gradient(135deg, var(--symo-primary-brand), var(--symo-secondary-brand))' : 'linear-gradient(135deg, #3BD7D7, #0284C7)' ?>; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">
+                                                <?= $inicialUser ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="fw-semibold" style="color: var(--symo-on-surface);">
+                                        <?= htmlspecialchars($u['nome'], ENT_QUOTES, 'UTF-8') ?>
+                                        <?php if ($isSelf): ?>
+                                            <span class="badge bg-light text-dark border ms-1" style="font-size: 0.7rem;">Você</span>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             </td>
-                            <td>
-                                <div class="d-flex align-items-center gap-1">
+                            <td data-label="E-mail">
+                                <div class="d-flex align-items-center gap-1 justify-content-end justify-content-md-start">
                                     <span class="text-muted"><?= htmlspecialchars($u['email'], ENT_QUOTES, 'UTF-8') ?></span>
                                     <?php if (!empty($u['email_verificado_em'])): ?>
                                         <i class="bi bi-patch-check-fill text-success" title="E-mail verificado em <?= FormatHelper::datetime($u['email_verificado_em']) ?>" style="font-size: 0.85rem;"></i>
@@ -80,7 +105,7 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                                     <?php endif; ?>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Perfil">
                                 <?php if ($u['perfil'] === 'dev'): ?>
                                     <span class="badge-role-dev">
                                         <i class="bi bi-code-slash me-1"></i>DEV
@@ -91,21 +116,21 @@ $loggedUserId = (int) ($currentUser['id'] ?? 0);
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <?php if ($u['status'] === 'ativo'): ?>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
-                                        <i class="bi bi-check-circle-fill me-1"></i>Ativo
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-check-circle-fill"></i>Ativo
                                     </span>
                                 <?php else: ?>
-                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded-pill">
-                                        <i class="bi bi-dash-circle-fill me-1"></i>Inativo
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                        <i class="bi bi-dash-circle-fill"></i>Inativo
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-muted" style="font-size: 0.875rem;">
+                            <td class="text-muted tabular-nums" style="font-size: 0.875rem;" data-label="Cadastro">
                                 <?= FormatHelper::datetime($u['criado_em']) ?>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end symo-m-actions">
                                 <div class="symo-action-group">
                                     <!-- Botão Editar -->
                                     <button type="button" class="symo-action-btn symo-action-icon symo-action-edit" title="Editar Usuário" aria-label="Editar Usuário"

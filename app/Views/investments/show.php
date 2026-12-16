@@ -184,7 +184,7 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
         <h5 class="mb-0 fw-bold fs-6"><i class="bi bi-clock-history me-2 text-muted"></i>Histórico de movimentos</h5>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Data</th>
@@ -197,7 +197,27 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
             </thead>
             <tbody>
                 <?php if (empty($movimentos)): ?>
-                    <tr><td colspan="6" class="text-center py-4 text-muted">Nenhum movimento registrado.</td></tr>
+                    <tr class="symo-empty-row">
+                        <td colspan="6" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhum movimento registrado</h4>
+                                <p class="symo-empty-text">
+                                    Registre aportes, resgates, rendimentos ou atualizações de valor para acompanhar a evolução desta posição.
+                                </p>
+                                <?php if ($podeMovimentar && ($investimento['status'] ?? 'ativo') === 'ativo'): ?>
+                                    <div class="symo-empty-actions">
+                                        <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalMovimento" data-tipo="aporte">
+                                            <i class="bi bi-plus-lg"></i>
+                                            <span>Registrar Aporte</span>
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </td>
+                    </tr>
                 <?php else: ?>
                     <?php foreach ($movimentos as $m): ?>
                         <?php
@@ -209,15 +229,17 @@ $tiposBadge = ['aporte' => 'text-bg-primary', 'resgate' => 'text-bg-warning', 'r
                             );
                         ?>
                         <tr>
-                            <td style="padding-left: 1.5rem;"><?= FormatHelper::date($m['data_movimento']) ?></td>
-                            <td><span class="badge <?= $tiposBadge[$m['tipo']] ?? 'text-bg-secondary' ?>"><?= $e(Investment::TIPOS_MOVIMENTO[$m['tipo']] ?? $m['tipo']) ?></span></td>
-                            <td><?= !empty($m['conta_nome']) ? $e($m['conta_nome']) : '<span class="text-muted">—</span>' ?></td>
-                            <td>
-                                <div><?= !empty($m['observacoes']) ? $e($m['observacoes']) : '<span class="text-muted">—</span>' ?></div>
-                                <div class="text-muted small">Por: <?= $e($m['usuario_nome'] ?? 'Usuário') ?></div>
+                            <td style="padding-left: 1.5rem;" class="tabular-nums text-muted small symo-m-meta" data-label="Data"><?= FormatHelper::date($m['data_movimento']) ?></td>
+                            <td class="symo-m-title"><span class="badge <?= $tiposBadge[$m['tipo']] ?? 'text-bg-secondary' ?>"><?= $e(Investment::TIPOS_MOVIMENTO[$m['tipo']] ?? $m['tipo']) ?></span></td>
+                            <td class="symo-m-meta" data-label="Conta"><?= !empty($m['conta_nome']) ? $e($m['conta_nome']) : '<span class="text-muted">—</span>' ?></td>
+                            <td class="symo-m-meta" data-label="Detalhes">
+                                <div>
+                                    <div><?= !empty($m['observacoes']) ? $e($m['observacoes']) : '<span class="text-muted">—</span>' ?></div>
+                                    <div class="text-muted small">Por: <?= $e($m['usuario_nome'] ?? 'Usuário') ?></div>
+                                </div>
                             </td>
-                            <td class="text-end tabular-nums fw-semibold"><?= FormatHelper::currency($valor) ?></td>
-                            <td class="text-end" style="padding-right: 1.5rem;">
+                            <td class="text-end tabular-nums fw-bold symo-m-value"><?= FormatHelper::currency($valor) ?></td>
+                            <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                 <?php if ($podeEditarEsteMov): ?>
                                     <div class="symo-action-group">
                                         <button type="button" class="symo-action-btn symo-action-icon symo-action-edit btn-editar-mov" data-bs-toggle="modal" data-bs-target="#modalEditarMovimento"

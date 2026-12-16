@@ -265,7 +265,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 table-finance">
+            <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
                 <thead class="table-light">
                     <tr class="label-caps">
                         <th scope="col" style="padding-left: 1.5rem;">Categoria</th>
@@ -277,10 +277,27 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                 </thead>
                 <tbody>
                     <?php if (empty($dadosAgrupados)): ?>
-                        <tr>
-                            <td colspan="5" class="text-center py-5 text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
-                                Nenhum lançamento encontrado para os filtros selecionados.
+                        <tr class="symo-empty-row">
+                            <td colspan="5" class="p-0">
+                                <div class="symo-empty-state">
+                                    <div class="symo-empty-illustration" aria-hidden="true">
+                                        <i class="bi bi-pie-chart"></i>
+                                    </div>
+                                    <h4 class="symo-empty-title">Nenhum dado para os filtros selecionados</h4>
+                                    <p class="symo-empty-text">
+                                        Não há lançamentos neste período ou combinação de filtros. Limpe os filtros para visualizar o mês atual.
+                                    </p>
+                                    <div class="symo-empty-actions">
+                                        <a href="<?= BASE_URL ?>/relatorios" class="btn-symo-primary">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            <span>Limpar filtros</span>
+                                        </a>
+                                        <a href="<?= BASE_URL ?>/transacoes" class="btn btn-symo-secondary">
+                                            <i class="bi bi-plus-lg"></i>
+                                            <span>Ir para Lançamentos</span>
+                                        </a>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     <?php else: ?>
@@ -291,24 +308,24 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                                 $catIcone = !empty($item['icone']) ? htmlspecialchars($item['icone'], ENT_QUOTES, 'UTF-8') : 'bi-tag';
                             ?>
                             <tr>
-                                <td style="padding-left: 1.5rem;">
+                                <td style="padding-left: 1.5rem;" class="symo-m-title">
                                     <div class="d-flex align-items-center gap-2">
-                                        <div style="width: 28px; height: 28px; border-radius: 6px; background-color: <?= $catCor ?>20; color: <?= $catCor ?>; display: flex; align-items: center; justify-content: center;">
+                                        <div style="width: 28px; height: 28px; border-radius: 6px; background-color: <?= $catCor ?>20; color: <?= $catCor ?>; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                             <i class="bi <?= $catIcone ?>"></i>
                                         </div>
-                                        <span class="fw-bold" style="color: var(--symo-on-surface);"><?= htmlspecialchars($item['nome'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="fw-semibold" style="color: var(--symo-on-surface);"><?= htmlspecialchars($item['nome'], ENT_QUOTES, 'UTF-8') ?></span>
                                     </div>
                                 </td>
-                                <td>
+                                <td class="symo-m-meta" data-label="Tipo">
                                     <span class="badge <?= $isReceita ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
                                         <?= ucfirst((string)$item['tipo']) ?>
                                     </span>
                                 </td>
-                                <td class="text-center tabular-nums fw-semibold">
+                                <td class="text-center tabular-nums fw-semibold symo-m-meta" data-label="Lançamentos">
                                     <?= $item['total_operacoes'] ?>
                                 </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2">
+                                <td class="symo-m-progress" data-label="Participação">
+                                    <div class="d-flex align-items-center gap-2 w-100">
                                         <div class="progress flex-grow-1" style="height: 8px;">
                                             <div class="progress-bar <?= $isReceita ? 'bg-success' : 'bg-danger' ?>" 
                                                  role="progressbar" 
@@ -321,7 +338,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                                         <span class="tabular-nums small fw-bold text-muted" style="min-width: 45px; text-align: right;"><?= $item['percentual'] ?>%</span>
                                     </div>
                                 </td>
-                                <td class="text-end tabular-nums fw-bold fs-6 <?= $isReceita ? 'text-success' : 'text-danger' ?>" style="padding-right: 1.5rem;">
+                                <td class="text-end tabular-nums fw-bold fs-6 symo-m-value <?= $isReceita ? 'text-success' : 'text-danger' ?>" style="padding-right: 1.5rem;">
                                     <?= $isReceita ? '+' : '-' ?> <?= FormatHelper::currency((float)$item['total_valor']) ?>
                                 </td>
                             </tr>
@@ -343,7 +360,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 table-finance">
+            <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
                 <thead class="table-light">
                     <tr class="label-caps">
                         <th scope="col" style="padding-left: 1.5rem;">Data</th>
@@ -357,10 +374,27 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                 </thead>
                 <tbody>
                     <?php if (empty($dadosAnaliticos)): ?>
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
-                                Nenhum lançamento encontrado para os filtros selecionados.
+                        <tr class="symo-empty-row">
+                            <td colspan="7" class="p-0">
+                                <div class="symo-empty-state">
+                                    <div class="symo-empty-illustration" aria-hidden="true">
+                                        <i class="bi bi-bar-chart-line"></i>
+                                    </div>
+                                    <h4 class="symo-empty-title">Nenhum lançamento encontrado</h4>
+                                    <p class="symo-empty-text">
+                                        Nenhum registro corresponde aos filtros informados. Limpe os filtros ou selecione outro período para gerar o extrato.
+                                    </p>
+                                    <div class="symo-empty-actions">
+                                        <a href="<?= BASE_URL ?>/relatorios" class="btn-symo-primary">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            <span>Limpar filtros</span>
+                                        </a>
+                                        <a href="<?= BASE_URL ?>/transacoes" class="btn btn-symo-secondary">
+                                            <i class="bi bi-plus-lg"></i>
+                                            <span>Ir para Lançamentos</span>
+                                        </a>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     <?php else: ?>
@@ -372,14 +406,14 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                             ?>
                             <tr>
                                 <!-- Data da Compra -->
-                                <td style="padding-left: 1.5rem;" class="tabular-nums text-muted small">
-                                    <span class="fw-semibold text-dark"><?= FormatHelper::date($t['data_transacao']) ?></span>
+                                <td style="padding-left: 1.5rem;" class="tabular-nums text-muted small symo-m-meta" data-label="Data">
+                                    <span class="fw-semibold" style="color: var(--symo-on-surface);"><?= FormatHelper::date($t['data_transacao']) ?></span>
                                 </td>
 
                                 <!-- Categoria -->
-                                <td>
+                                <td class="symo-m-meta" data-label="Categoria">
                                     <div class="d-flex align-items-center gap-2">
-                                        <div style="width: 26px; height: 26px; border-radius: 6px; background-color: <?= $catCor ?>20; color: <?= $catCor ?>; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
+                                        <div style="width: 26px; height: 26px; border-radius: 6px; background-color: <?= $catCor ?>20; color: <?= $catCor ?>; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0;">
                                             <i class="bi <?= $catIcone ?>"></i>
                                         </div>
                                         <span class="small fw-semibold" style="color: var(--symo-on-surface);">
@@ -389,16 +423,16 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                                 </td>
 
                                 <!-- Descrição -->
-                                <td>
-                                    <div class="fw-bold" style="color: var(--symo-on-surface);">
+                                <td class="symo-m-title">
+                                    <div class="fw-semibold" style="color: var(--symo-on-surface);">
                                         <?= htmlspecialchars(FormatHelper::transactionDescription($t), ENT_QUOTES, 'UTF-8') ?>
                                         <?php if (!empty($t['total_parcelas']) && (int)$t['total_parcelas'] > 1): ?>
-                                            <span class="badge text-bg-light border text-muted ms-1" style="font-size: 0.75rem;">
+                                            <span class="badge text-bg-light border text-muted ms-1" style="font-size: 0.72rem;">
                                                 <?= $t['numero_parcela'] ?>/<?= $t['total_parcelas'] ?>
                                             </span>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="small text-muted" style="font-size: 0.75rem;">
+                                    <div class="small text-muted">
                                         Por: <?= htmlspecialchars($t['usuario_nome'] ?? 'Usuário', ENT_QUOTES, 'UTF-8') ?>
                                         <?php if (!empty($t['observacoes'])): ?>
                                             • <em><?= htmlspecialchars($t['observacoes'], ENT_QUOTES, 'UTF-8') ?></em>
@@ -407,7 +441,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                                 </td>
 
                                 <!-- Origem / Destino -->
-                                <td>
+                                <td class="symo-m-meta" data-label="Conta / Cartão">
                                     <?php if (!empty($t['conta_nome'])): ?>
                                         <span class="badge bg-light text-dark border d-inline-flex align-items-center gap-1">
                                             <span style="width: 8px; height: 8px; border-radius: 50%; background-color: <?= htmlspecialchars($t['conta_cor'] ?? '#6F02FF', ENT_QUOTES, 'UTF-8') ?>;"></span>
@@ -424,15 +458,17 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                                 </td>
 
                                 <!-- Meio de Pagamento e Vencimento -->
-                                <td class="small text-muted">
-                                    <div><?= htmlspecialchars($t['meio_pagamento_nome'] ?? '—', ENT_QUOTES, 'UTF-8') ?></div>
-                                    <?php if (!empty($t['cartao_credito_id']) && !empty($t['fatura_id']) && !empty($t['data_vencimento']) && $t['data_vencimento'] !== $t['data_transacao']): ?>
-                                        <div class="tabular-nums" style="font-size: 0.72rem;">Venc: <?= FormatHelper::date($t['data_vencimento']) ?></div>
-                                    <?php endif; ?>
+                                <td class="small text-muted symo-m-meta" data-label="Meio / Venc.">
+                                    <div>
+                                        <div><?= htmlspecialchars($t['meio_pagamento_nome'] ?? '—', ENT_QUOTES, 'UTF-8') ?></div>
+                                        <?php if (!empty($t['cartao_credito_id']) && !empty($t['fatura_id']) && !empty($t['data_vencimento']) && $t['data_vencimento'] !== $t['data_transacao']): ?>
+                                            <div class="tabular-nums" style="font-size: 0.72rem;">Venc: <?= FormatHelper::date($t['data_vencimento']) ?></div>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
 
                                 <!-- Status -->
-                                <td class="text-center">
+                                <td class="text-center symo-m-meta" data-label="Status">
                                     <?php if ($t['status'] === 'pago' || $t['status'] === 'recebido'): ?>
                                         <span class="badge bg-success-subtle text-success border border-success-subtle">
                                             <i class="bi bi-check2"></i> <?= ucfirst((string)$t['status']) ?>
@@ -445,7 +481,7 @@ $exportUrl = BASE_URL . '/relatorios/exportar-csv?' . $queryParams;
                                 </td>
 
                                 <!-- Valor -->
-                                <td class="text-end tabular-nums fw-bold fs-6 <?= $isReceita ? 'text-success' : 'text-danger' ?>" style="padding-right: 1.5rem;">
+                                <td class="text-end tabular-nums fw-bold fs-6 symo-m-value <?= $isReceita ? 'text-success' : 'text-danger' ?>" style="padding-right: 1.5rem;">
                                     <?= $isReceita ? '+' : '-' ?> <?= FormatHelper::currency((float)$t['valor']) ?>
                                 </td>
                             </tr>

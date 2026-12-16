@@ -2155,3 +2155,665 @@ dialog.symo-confirm-dialog[open]:where(:not([data-closing]))::backdrop {
     transform: translateY(0);
   }
 }
+
+/* ==========================================================================
+   Etapa 21.5 — Tabelas Desktop Modernas & Badges Semânticos (Claro e Escuro)
+   ========================================================================== */
+.symo-table,
+.table-finance {
+  --bs-table-hover-bg: rgba(111, 2, 255, 0.028);
+  margin-bottom: 0;
+}
+
+[data-bs-theme="dark"] .symo-table,
+[data-bs-theme="dark"] .table-finance {
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.032);
+}
+
+.symo-table > thead > tr > th,
+.table-finance > thead > tr > th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--symo-on-surface);
+  background-color: #f8f8fa;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--symo-neutral-200) !important;
+  white-space: nowrap;
+}
+
+.symo-table.symo-table-plain-head > thead > tr > th,
+.table-finance.symo-table-plain-head > thead > tr > th {
+  background-color: transparent !important;
+  padding-top: 0.4rem;
+  padding-bottom: 0.55rem;
+}
+
+[data-bs-theme="dark"] .symo-table > thead > tr > th,
+[data-bs-theme="dark"] .table-finance > thead > tr > th {
+  background-color: #1c1c22;
+  color: var(--symo-on-surface);
+  border-bottom-color: var(--symo-neutral-200) !important;
+}
+
+[data-bs-theme="dark"] .symo-table.symo-table-plain-head > thead > tr > th,
+[data-bs-theme="dark"] .table-finance.symo-table-plain-head > thead > tr > th {
+  background-color: transparent !important;
+}
+
+@media (min-width: 768px) {
+  .symo-table:not(.table-sm) > tbody > tr:not(.symo-empty-row),
+  .table-finance:not(.table-sm) > tbody > tr:not(.symo-empty-row) {
+    height: 66px;
+  }
+}
+
+.symo-table > tbody > tr > td,
+.table-finance > tbody > tr > td {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.34;
+  border-bottom: 1px solid var(--symo-neutral-100);
+  transition: background-color 0.14s ease;
+}
+
+/* Mantém textos secundários (.small / small) em 14px nítidos sem efeito cascata de 0.875em */
+.symo-table > tbody > tr > td.small,
+.symo-table > tbody > tr > td .small:not(.badge),
+.symo-table > tbody > tr > td small:not(.badge),
+.table-finance > tbody > tr > td.small,
+.table-finance > tbody > tr > td .small:not(.badge),
+.table-finance > tbody > tr > td small:not(.badge) {
+  font-size: 0.875rem;
+  line-height: 1.32;
+}
+
+.symo-table.table-sm > tbody > tr > td,
+.table-finance.table-sm > tbody > tr > td {
+  padding: 0.48rem 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.32;
+}
+
+.symo-table.table-sm > tbody > tr > td.small,
+.symo-table.table-sm > tbody > tr > td .small:not(.badge),
+.symo-table.table-sm > tbody > tr > td small:not(.badge),
+.table-finance.table-sm > tbody > tr > td.small,
+.table-finance.table-sm > tbody > tr > td .small:not(.badge),
+.table-finance.table-sm > tbody > tr > td small:not(.badge) {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+[data-bs-theme="dark"] .symo-table > tbody > tr > td,
+[data-bs-theme="dark"] .table-finance > tbody > tr > td {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.symo-table > tbody > tr:last-child > td,
+.table-finance > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.symo-table > tbody > tr.symo-empty-row:hover > td,
+.table-finance > tbody > tr.symo-empty-row:hover > td {
+  --bs-table-accent-bg: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Badges de status suaves modernos com contraste AA calibrado nos dois temas */
+.symo-table .badge,
+.table-finance .badge {
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.74rem;
+  padding: 0.32rem 0.66rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  vertical-align: middle;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.symo-table .badge > i,
+.table-finance .badge > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 0.88em;
+  flex-shrink: 0;
+}
+
+.symo-table .badge > i::before,
+.table-finance .badge > i::before {
+  display: block;
+  line-height: 1 !important;
+  vertical-align: 0 !important;
+}
+
+/* Badges auxiliares dentro de título/descrição (ex.: parcela 1/12, compartilhada) permanecem compactos para não alterar a altura da linha */
+.symo-table td.symo-m-title .badge,
+.table-finance td.symo-m-title .badge {
+  padding: 0.18rem 0.5rem;
+  font-size: 0.7rem;
+}
+
+.symo-table .badge.bg-success-subtle,
+.table-finance .badge.bg-success-subtle,
+.symo-table .badge.text-bg-success-subtle,
+.table-finance .badge.text-bg-success-subtle,
+.symo-table .badge.text-bg-success,
+.table-finance .badge.text-bg-success {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+.symo-table .badge.bg-warning-subtle,
+.table-finance .badge.bg-warning-subtle,
+.symo-table .badge.text-bg-warning,
+.table-finance .badge.text-bg-warning {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+
+.symo-table .badge.bg-danger-subtle,
+.table-finance .badge.bg-danger-subtle,
+.symo-table .badge.text-bg-danger-subtle,
+.table-finance .badge.text-bg-danger-subtle {
+  background-color: #fef2f2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca !important;
+}
+
+.symo-table .badge.bg-info-subtle,
+.table-finance .badge.bg-info-subtle,
+.symo-table .badge.text-bg-info-subtle,
+.table-finance .badge.text-bg-info-subtle {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+}
+
+.symo-table .badge.bg-primary-subtle,
+.table-finance .badge.bg-primary-subtle {
+  background-color: #f5f0ff !important;
+  color: #5300c4 !important;
+  border: 1px solid #ddd0ff !important;
+}
+
+.symo-table .badge.bg-secondary-subtle,
+.table-finance .badge.bg-secondary-subtle,
+.symo-table .badge.text-bg-secondary,
+.table-finance .badge.text-bg-secondary {
+  background-color: #f4f4f6 !important;
+  color: #3f3f46 !important;
+  border: 1px solid #e4e4e7 !important;
+}
+
+[data-bs-theme="dark"] .symo-table .badge.bg-success-subtle,
+[data-bs-theme="dark"] .table-finance .badge.bg-success-subtle,
+[data-bs-theme="dark"] .symo-table .badge.text-bg-success-subtle,
+[data-bs-theme="dark"] .table-finance .badge.text-bg-success-subtle,
+[data-bs-theme="dark"] .symo-table .badge.text-bg-success,
+[data-bs-theme="dark"] .table-finance .badge.text-bg-success {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+[data-bs-theme="dark"] .symo-table .badge.bg-warning-subtle,
+[data-bs-theme="dark"] .table-finance .badge.bg-warning-subtle,
+[data-bs-theme="dark"] .symo-table .badge.text-bg-warning,
+[data-bs-theme="dark"] .table-finance .badge.text-bg-warning {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  color: #fbbf24 !important;
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+
+[data-bs-theme="dark"] .symo-table .badge.bg-danger-subtle,
+[data-bs-theme="dark"] .table-finance .badge.bg-danger-subtle,
+[data-bs-theme="dark"] .symo-table .badge.text-bg-danger-subtle,
+[data-bs-theme="dark"] .table-finance .badge.text-bg-danger-subtle {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.28) !important;
+}
+
+[data-bs-theme="dark"] .symo-table .badge.bg-info-subtle,
+[data-bs-theme="dark"] .table-finance .badge.bg-info-subtle,
+[data-bs-theme="dark"] .symo-table .badge.text-bg-info-subtle,
+[data-bs-theme="dark"] .table-finance .badge.text-bg-info-subtle {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+[data-bs-theme="dark"] .symo-table .badge.bg-primary-subtle,
+[data-bs-theme="dark"] .table-finance .badge.bg-primary-subtle {
+  background-color: rgba(139, 75, 255, 0.2) !important;
+  color: #c4b5fd !important;
+  border-color: rgba(167, 139, 250, 0.3) !important;
+}
+
+[data-bs-theme="dark"] .symo-table .badge.bg-secondary-subtle,
+[data-bs-theme="dark"] .table-finance .badge.bg-secondary-subtle,
+[data-bs-theme="dark"] .symo-table .badge.text-bg-secondary,
+[data-bs-theme="dark"] .table-finance .badge.text-bg-secondary {
+  background-color: #27272f !important;
+  color: #d4d4d8 !important;
+  border-color: #35353f !important;
+}
+
+[data-bs-theme="dark"] .symo-table .badge.bg-light,
+[data-bs-theme="dark"] .table-finance .badge.bg-light {
+  background-color: #24242b !important;
+  color: #e4e4e7 !important;
+  border-color: #35353f !important;
+}
+
+/* ==========================================================================
+   Etapa 21.5 — Mobile em Cards Compactos Empilhados (Zero Scroll Horizontal)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  .table-responsive:has(> .symo-mobile-feed),
+  .table-responsive:has(> .symo-mobile-cards) {
+    overflow-x: visible;
+  }
+
+  .symo-mobile-feed,
+  .symo-mobile-cards,
+  .symo-mobile-feed > tbody,
+  .symo-mobile-cards > tbody,
+  .symo-mobile-feed > tfoot,
+  .symo-mobile-cards > tfoot {
+    display: block;
+    width: 100%;
+  }
+
+  .symo-mobile-feed > thead,
+  .symo-mobile-cards > thead {
+    display: none;
+  }
+
+  .symo-mobile-feed > tbody,
+  .symo-mobile-cards > tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0.75rem;
+  }
+
+  .symo-mobile-feed.symo-mobile-flush > tbody,
+  .symo-mobile-cards.symo-mobile-flush > tbody {
+    padding: 0.2rem 0 0 0;
+  }
+
+  /* Modo 1: Feed / Extrato Bancário Compacto (Grid 2 colunas) */
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.42rem 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--symo-neutral-200);
+    background-color: var(--symo-surface-container-lowest);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  [data-bs-theme="dark"] .symo-mobile-feed > tbody > tr:not(.symo-empty-row),
+  [data-bs-theme="dark"] .symo-mobile-cards > tbody > tr:not(.symo-empty-row) {
+    background-color: #1c1c22;
+    border-color: #2c2c35;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-title {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: left !important;
+    font-size: 0.92rem;
+    word-break: break-word;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-title .text-truncate {
+    max-width: 100% !important;
+    white-space: normal;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-value {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right !important;
+    white-space: nowrap;
+    align-self: start;
+    font-size: 0.94rem;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-meta {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    text-align: right !important;
+    font-size: 0.82rem;
+    padding-top: 0.12rem !important;
+    word-break: break-word;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-meta[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.035em;
+    color: var(--symo-outline);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-meta .d-flex {
+    justify-content: flex-end;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-progress {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding-top: 0.25rem !important;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-progress[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.035em;
+    color: var(--symo-outline);
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-hide {
+    display: none !important;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 0.35rem;
+    padding-top: 0.65rem !important;
+    border-top: 1px solid var(--symo-neutral-100) !important;
+  }
+
+  .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-actions:not(:has(button, a, span)),
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-actions:not(:has(button, a, span)) {
+    display: none !important;
+  }
+
+  [data-bs-theme="dark"] .symo-mobile-feed > tbody > tr:not(.symo-empty-row) > td.symo-m-actions,
+  [data-bs-theme="dark"] .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-actions {
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Rodapé totalizador de relatórios no mobile */
+  .symo-mobile-feed > tfoot {
+    padding: 0 0.75rem 0.75rem;
+    border-top: 0 !important;
+    background: transparent !important;
+  }
+
+  .symo-mobile-feed > tfoot > tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--symo-neutral-200);
+    background-color: var(--symo-surface-container-low);
+  }
+
+  [data-bs-theme="dark"] .symo-mobile-feed > tfoot > tr {
+    background-color: #1f1f26;
+    border-color: #32323c;
+  }
+
+  .symo-mobile-feed > tfoot > tr > td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+    background: transparent !important;
+  }
+
+  /* Modo 2: Card Estruturado Compacto (telas administrativas e técnicas) */
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--symo-neutral-200);
+    background-color: var(--symo-surface-container-lowest);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: right !important;
+    padding: 0 !important;
+    border: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    font-size: 0.86rem;
+    background: transparent !important;
+    box-shadow: none !important;
+    word-break: break-word;
+  }
+
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.035em;
+    color: var(--symo-outline);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-head {
+    order: -1;
+    justify-content: flex-start;
+    text-align: left !important;
+    padding-bottom: 0.55rem !important;
+    margin-bottom: 0.1rem;
+    border-bottom: 1px solid var(--symo-neutral-100) !important;
+  }
+
+  [data-bs-theme="dark"] .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-head {
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-head::before,
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-actions::before {
+    display: none;
+    content: none;
+  }
+
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-actions {
+    justify-content: flex-end;
+    padding-top: 0.65rem !important;
+    margin-top: 0.2rem;
+    border-top: 1px solid var(--symo-neutral-100) !important;
+  }
+
+  .symo-mobile-cards > tbody > tr:not(.symo-empty-row) > td.symo-m-hide {
+    display: none !important;
+  }
+
+  /* Empty state dentro de tabela mantém largura cheia limpa no mobile */
+  .symo-mobile-feed > tbody > tr.symo-empty-row,
+  .symo-mobile-cards > tbody > tr.symo-empty-row {
+    display: block !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .symo-mobile-feed > tbody > tr.symo-empty-row > td,
+  .symo-mobile-cards > tbody > tr.symo-empty-row > td {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: center !important;
+  }
+}
+
+/* ==========================================================================
+   Etapa 21.5 — Empty States Ilustrados/Temáticos com CTAs Diretos
+   ========================================================================== */
+.symo-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+}
+
+.symo-empty-state.symo-empty-state-sm {
+  padding: 1.75rem 1rem;
+}
+
+.symo-empty-illustration {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  background-color: #f3eeff;
+  color: var(--symo-primary-brand, #6f02ff);
+  border: 1px solid #e4d8ff;
+  box-shadow: 0 0 0 7px rgba(111, 2, 255, 0.05);
+  font-size: 1.75rem;
+}
+
+.symo-empty-state-sm .symo-empty-illustration {
+  width: 52px;
+  height: 52px;
+  border-radius: 1rem;
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 0 0 5px rgba(111, 2, 255, 0.05);
+}
+
+[data-bs-theme="dark"] .symo-empty-illustration {
+  background-color: rgba(139, 75, 255, 0.14);
+  color: var(--symo-primary-text, #a78bfa);
+  border-color: rgba(167, 139, 250, 0.24);
+  box-shadow: 0 0 0 7px rgba(139, 75, 255, 0.06);
+}
+
+/* Variante positiva (ex.: Tudo em dia!) */
+.symo-empty-state-success .symo-empty-illustration {
+  background-color: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
+  box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.06);
+}
+
+[data-bs-theme="dark"] .symo-empty-state-success .symo-empty-illustration {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.24);
+  box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.06);
+}
+
+/* Variante neutra (Lixeira, Auditoria, Feedbacks, Sistema) */
+.symo-empty-state-neutral .symo-empty-illustration {
+  background-color: #f4f4f6;
+  color: #52525b;
+  border-color: #e4e4e7;
+  box-shadow: 0 0 0 7px rgba(113, 113, 122, 0.06);
+}
+
+[data-bs-theme="dark"] .symo-empty-state-neutral .symo-empty-illustration {
+  background-color: #24242b;
+  color: #a1a1aa;
+  border-color: #35353f;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.03);
+}
+
+.symo-empty-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--symo-on-surface);
+  margin: 0 0 0.35rem 0;
+}
+
+.symo-empty-state-sm .symo-empty-title {
+  font-size: 0.92rem;
+}
+
+.symo-empty-text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--symo-outline);
+  max-width: 420px;
+  margin: 0;
+}
+
+.symo-empty-state-sm .symo-empty-text {
+  font-size: 0.82rem;
+  max-width: 320px;
+}
+
+.symo-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+
+.symo-empty-state-sm .symo-empty-actions {
+  margin-top: 0.85rem;
+}
+
+.symo-empty-actions .btn,
+.symo-empty-actions .btn-symo-primary,
+.symo-empty-actions .btn-symo-revenue,
+.symo-empty-actions .btn-symo-secondary {
+  min-height: 38px;
+  padding: 0.45rem 1rem;
+  font-size: 0.85rem;
+}

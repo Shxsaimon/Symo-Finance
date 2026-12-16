@@ -117,7 +117,7 @@ $anoAtual = (int) date('Y');
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 table-finance">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Data</th>
@@ -131,10 +131,34 @@ $anoAtual = (int) date('Y');
             </thead>
             <tbody>
                 <?php if (empty($transferencias)): ?>
-                    <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            <i class="bi bi-arrow-repeat fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhuma transferência realizada no período selecionado.
+                    <?php
+                        $temFiltroTransferencia = !empty($filters['conta_id'])
+                            || (int) ($filters['mes'] ?? 0) !== (int) date('n')
+                            || (int) ($filters['ano'] ?? 0) !== (int) date('Y');
+                    ?>
+                    <tr class="symo-empty-row">
+                        <td colspan="7" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhuma transferência neste período</h4>
+                                <p class="symo-empty-text">
+                                    Movimente valores entre suas próprias contas sem distorcer receitas ou despesas no seu fluxo de caixa.
+                                </p>
+                                <div class="symo-empty-actions">
+                                    <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovaTransferencia">
+                                        <i class="bi bi-plus-lg"></i>
+                                        <span>Nova Transferência</span>
+                                    </button>
+                                    <?php if ($temFiltroTransferencia): ?>
+                                        <a href="<?= BASE_URL ?>/transferencias" class="btn btn-symo-secondary">
+                                            <i class="bi bi-x-lg"></i>
+                                            <span>Limpar filtros</span>
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -146,29 +170,32 @@ $anoAtual = (int) date('Y');
                         ?>
                         <tr>
                             <!-- Data -->
-                            <td style="padding-left: 1.5rem;" class="tabular-nums text-muted small">
+                            <td style="padding-left: 1.5rem;" class="tabular-nums text-muted small symo-m-meta" data-label="Data">
                                 <?= FormatHelper::date($t['data_transferencia']) ?>
                             </td>
 
                             <!-- Origem -->
-                            <td>
+                            <td class="symo-m-title">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div style="width: 10px; height: 10px; border-radius: 50%; background-color: <?= $corOrigem ?>;"></div>
+                                    <div style="width: 10px; height: 10px; border-radius: 50%; background-color: <?= $corOrigem ?>; flex-shrink: 0;"></div>
                                     <span class="fw-semibold" style="color: var(--symo-on-surface);">
                                         <?= htmlspecialchars($t['conta_origem_nome'], ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 </div>
+                                <div class="d-md-none small text-muted mt-1">
+                                    <i class="bi bi-arrow-right me-1"></i><?= htmlspecialchars($t['conta_destino_nome'], ENT_QUOTES, 'UTF-8') ?>
+                                </div>
                             </td>
 
                             <!-- Ícone Direcional -->
-                            <td class="text-center text-muted">
+                            <td class="text-center text-muted symo-m-hide">
                                 <i class="bi bi-arrow-right fs-5 text-secondary"></i>
                             </td>
 
                             <!-- Destino -->
-                            <td>
+                            <td class="symo-m-hide">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div style="width: 10px; height: 10px; border-radius: 50%; background-color: <?= $corDestino ?>;"></div>
+                                    <div style="width: 10px; height: 10px; border-radius: 50%; background-color: <?= $corDestino ?>; flex-shrink: 0;"></div>
                                     <span class="fw-semibold" style="color: var(--symo-on-surface);">
                                         <?= htmlspecialchars($t['conta_destino_nome'], ENT_QUOTES, 'UTF-8') ?>
                                     </span>
@@ -176,24 +203,26 @@ $anoAtual = (int) date('Y');
                             </td>
 
                             <!-- Autor / Observações -->
-                            <td>
-                                <div class="small fw-semibold" style="color: var(--symo-on-surface);">
-                                    <?= htmlspecialchars($t['usuario_nome'], ENT_QUOTES, 'UTF-8') ?>
-                                </div>
-                                <?php if (!empty($t['observacoes'])): ?>
-                                    <div class="text-muted small">
-                                        <?= htmlspecialchars($t['observacoes'], ENT_QUOTES, 'UTF-8') ?>
+                            <td class="symo-m-meta" data-label="Autor / Obs.">
+                                <div>
+                                    <div class="small fw-semibold" style="color: var(--symo-on-surface);">
+                                        <?= htmlspecialchars($t['usuario_nome'], ENT_QUOTES, 'UTF-8') ?>
                                     </div>
-                                <?php endif; ?>
+                                    <?php if (!empty($t['observacoes'])): ?>
+                                        <div class="text-muted small">
+                                            <?= htmlspecialchars($t['observacoes'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
                             </td>
 
                             <!-- Valor -->
-                            <td class="text-end tabular-nums fw-bold fs-6" style="color: var(--symo-primary-brand);">
+                            <td class="text-end tabular-nums fw-bold fs-6 symo-m-value" style="color: var(--symo-primary-text, var(--symo-primary-brand));">
                                 <?= FormatHelper::currency((float) $t['valor']) ?>
                             </td>
 
                             <!-- Ações -->
-                            <td class="text-end" style="padding-right: 1.5rem;">
+                            <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                 <?php if ($podeExcluir): ?>
                                     <div class="symo-action-group">
                                         <form action="<?= BASE_URL ?>/transferencias/excluir/<?= $t['id'] ?>" method="POST" class="d-inline"

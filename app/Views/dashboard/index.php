@@ -183,9 +183,20 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
                 </h3>
             </div>
             <?php if (empty($despesasCategoria)): ?>
-                <div class="text-center py-5 text-muted">
-                    <i class="bi bi-tags fs-1 d-block mb-2 text-secondary"></i>
-                    Nenhuma despesa registrada neste mês.
+                <div class="symo-empty-state symo-empty-state-sm">
+                    <div class="symo-empty-illustration" aria-hidden="true">
+                        <i class="bi bi-pie-chart"></i>
+                    </div>
+                    <h4 class="symo-empty-title">Sem despesas neste mês</h4>
+                    <p class="symo-empty-text">
+                        Quando você registrar despesas em <?= $mesesNomes[$mes] ?>, a distribuição por categoria aparecerá aqui.
+                    </p>
+                    <div class="symo-empty-actions">
+                        <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovoLancamento">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Novo Lançamento</span>
+                        </button>
+                    </div>
                 </div>
             <?php else: ?>
                 <div style="position: relative; height: 210px;" class="mb-3">
@@ -224,13 +235,18 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
             </div>
 
             <?php if (empty($proximosVencimentos)): ?>
-                <div class="text-center py-4 text-muted small">
-                    <i class="bi bi-check-circle-fill fs-3 text-success d-block mb-1"></i>
-                    Tudo em dia! Nenhum compromisso pendente para os próximos dias.
+                <div class="symo-empty-state symo-empty-state-sm symo-empty-state-success">
+                    <div class="symo-empty-illustration" aria-hidden="true">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <h4 class="symo-empty-title">Tudo em dia!</h4>
+                    <p class="symo-empty-text">
+                        Nenhum compromisso pendente ou vencido nos próximos 7 dias.
+                    </p>
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 table-sm" style="font-size: 0.88rem;">
+                    <table class="table table-hover align-middle mb-0 table-sm symo-table symo-table-plain-head symo-mobile-feed symo-mobile-flush" style="font-size: 0.88rem;">
                         <thead>
                             <tr class="label-caps">
                                 <th>Vencimento</th>
@@ -248,19 +264,21 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
                                 ?>
                                 <tr>
                                     <!-- Vencimento com Badge de Urgência -->
-                                    <td class="tabular-nums">
-                                        <?= FormatHelper::date($item['data_vencimento_efetiva'] ?? $item['data_vencimento']) ?>
-                                        <?php if ($dias < 0): ?>
-                                            <span class="badge text-bg-danger d-block mt-1" style="font-size: 0.7rem;">Venceu há <?= abs($dias) ?>d</span>
-                                        <?php elseif ($dias === 0): ?>
-                                            <span class="badge text-bg-warning text-dark d-block mt-1" style="font-size: 0.7rem;">Vence Hoje</span>
-                                        <?php else: ?>
-                                            <span class="badge text-bg-light border text-muted d-block mt-1" style="font-size: 0.7rem;">Em <?= $dias ?>d</span>
-                                        <?php endif; ?>
+                                    <td class="tabular-nums symo-m-meta" data-label="Vencimento">
+                                        <div class="d-flex d-md-block align-items-center gap-2">
+                                            <span><?= FormatHelper::date($item['data_vencimento_efetiva'] ?? $item['data_vencimento']) ?></span>
+                                            <?php if ($dias < 0): ?>
+                                                <span class="badge bg-danger-subtle text-danger d-md-inline-flex mt-md-1" style="font-size: 0.7rem;">Venceu há <?= abs($dias) ?>d</span>
+                                            <?php elseif ($dias === 0): ?>
+                                                <span class="badge bg-warning-subtle text-warning d-md-inline-flex mt-md-1" style="font-size: 0.7rem;">Vence Hoje</span>
+                                            <?php else: ?>
+                                                <span class="badge text-bg-light border text-muted d-md-inline-flex mt-md-1" style="font-size: 0.7rem;">Em <?= $dias ?>d</span>
+                                            <?php endif; ?>
+                                        </div>
                                     </td>
 
                                     <!-- Descrição / Categoria -->
-                                    <td>
+                                    <td class="symo-m-title">
                                         <div class="fw-semibold text-truncate" style="max-width: 180px;">
                                             <?= htmlspecialchars(FormatHelper::transactionDescription($item), ENT_QUOTES, 'UTF-8') ?>
                                             <?php if (!empty($item['total_parcelas']) && (int)$item['total_parcelas'] > 1): ?>
@@ -276,23 +294,25 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
                                     </td>
 
                                     <!-- Conta / Cartão -->
-                                    <td class="small text-muted">
-                                        <?php if (!empty($item['conta_nome'])): ?>
-                                            <i class="bi bi-bank me-1"></i><?= htmlspecialchars($item['conta_nome'], ENT_QUOTES, 'UTF-8') ?>
-                                        <?php elseif (!empty($item['cartao_nome'])): ?>
-                                            <i class="bi bi-credit-card me-1"></i><?= htmlspecialchars($item['cartao_nome'], ENT_QUOTES, 'UTF-8') ?>
-                                        <?php else: ?>
-                                            —
-                                        <?php endif; ?>
+                                    <td class="small text-muted symo-m-meta" data-label="Conta / Cartão">
+                                        <span>
+                                            <?php if (!empty($item['conta_nome'])): ?>
+                                                <i class="bi bi-bank me-1"></i><?= htmlspecialchars($item['conta_nome'], ENT_QUOTES, 'UTF-8') ?>
+                                            <?php elseif (!empty($item['cartao_nome'])): ?>
+                                                <i class="bi bi-credit-card me-1"></i><?= htmlspecialchars($item['cartao_nome'], ENT_QUOTES, 'UTF-8') ?>
+                                            <?php else: ?>
+                                                —
+                                            <?php endif; ?>
+                                        </span>
                                     </td>
 
                                     <!-- Valor -->
-                                    <td class="text-end tabular-nums fw-bold <?= $isReceita ? 'text-success' : 'text-danger' ?>">
+                                    <td class="text-end tabular-nums fw-bold symo-m-value <?= $isReceita ? 'text-success' : 'text-danger' ?>">
                                         <?= $isReceita ? '+' : '-' ?> <?= FormatHelper::currency((float) $item['valor']) ?>
                                     </td>
 
                                     <!-- Ação -->
-                                    <td class="text-center">
+                                    <td class="text-center symo-m-actions">
                                         <?php if (!empty($item['cartao_credito_id'])): ?>
                                             <a href="<?= BASE_URL ?>/faturas/<?= (int) $item['fatura_id'] ?>" class="symo-action-btn symo-action-primary" title="Ver fatura do cartão">
                                                 <i class="bi bi-receipt"></i>
@@ -334,9 +354,20 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
             </div>
 
             <?php if (empty($cartoes)): ?>
-                <div class="text-center py-4 text-muted small">
-                    <i class="bi bi-credit-card fs-3 d-block mb-1 text-secondary"></i>
-                    Nenhum cartão cadastrado.
+                <div class="symo-empty-state symo-empty-state-sm">
+                    <div class="symo-empty-illustration" aria-hidden="true">
+                        <i class="bi bi-credit-card-2-front"></i>
+                    </div>
+                    <h4 class="symo-empty-title">Nenhum cartão cadastrado</h4>
+                    <p class="symo-empty-text">
+                        Cadastre seus cartões para acompanhar limites e faturas diretamente no painel.
+                    </p>
+                    <div class="symo-empty-actions">
+                        <a href="<?= BASE_URL ?>/cartoes" class="btn-symo-primary">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Cadastrar Cartão</span>
+                        </a>
+                    </div>
                 </div>
             <?php else: ?>
                 <div class="d-flex flex-column gap-3">

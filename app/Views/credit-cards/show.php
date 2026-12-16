@@ -80,7 +80,7 @@ $barraCor = ($porcentagem > 80) ? 'bg-danger' : (($porcentagem > 50) ? 'bg-warni
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 table-finance">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Mês de Referência</th>
@@ -93,44 +93,57 @@ $barraCor = ($porcentagem > 80) ? 'bg-danger' : (($porcentagem > 50) ? 'bg-warni
             </thead>
             <tbody>
                 <?php if (empty($faturas)): ?>
-                    <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
-                            <i class="bi bi-receipt fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhuma fatura registrada para este cartão até o momento.
+                    <tr class="symo-empty-row">
+                        <td colspan="6" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-receipt"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhuma fatura registrada ainda</h4>
+                                <p class="symo-empty-text">
+                                    As faturas mensais são geradas automaticamente assim que você registra despesas neste cartão de crédito.
+                                </p>
+                                <div class="symo-empty-actions">
+                                    <a href="<?= BASE_URL ?>/transacoes" class="btn-symo-primary">
+                                        <i class="bi bi-plus-lg"></i>
+                                        <span>Ir para Lançamentos</span>
+                                    </a>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($faturas as $f): ?>
                         <tr>
-                            <td style="padding-left: 1.5rem;" class="fw-bold" style="color: var(--symo-on-surface);">
-                                <i class="bi bi-calendar-month me-2" style="color: var(--symo-primary-brand);"></i>
+                            <td style="padding-left: 1.5rem; color: var(--symo-on-surface);" class="fw-semibold symo-m-title">
+                                <i class="bi bi-calendar-month me-2" style="color: var(--symo-primary-text, var(--symo-primary-brand));"></i>
                                 <?= sprintf('%02d/%04d', (int) $f['mes_referencia'], (int) $f['ano_referencia']) ?>
                             </td>
-                            <td class="tabular-nums text-muted">
+                            <td class="tabular-nums text-muted symo-m-meta" data-label="Fechamento">
                                 <?= FormatHelper::date($f['data_fechamento']) ?>
                             </td>
-                            <td class="tabular-nums fw-semibold">
+                            <td class="tabular-nums fw-semibold symo-m-meta" data-label="Vencimento">
                                 <?= FormatHelper::date($f['data_vencimento']) ?>
                             </td>
-                            <td class="text-end tabular-nums fw-bold <?= (float)$f['valor_total'] > 0 ? 'text-danger' : 'text-muted' ?>">
+                            <td class="text-end tabular-nums fw-bold symo-m-value <?= (float)$f['valor_total'] > 0 ? 'text-danger' : 'text-muted' ?>">
                                 <?= FormatHelper::currency((float) $f['valor_total']) ?>
                             </td>
-                            <td class="text-center">
+                            <td class="text-center symo-m-meta" data-label="Status">
                                 <?php if ($f['status'] === 'paga'): ?>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                        <i class="bi bi-check-circle me-1"></i> Paga
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-check-circle"></i> Paga
                                     </span>
                                 <?php elseif ($f['status'] === 'fechada'): ?>
-                                    <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1">
-                                        <i class="bi bi-lock me-1"></i> Fechada
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle">
+                                        <i class="bi bi-lock"></i> Fechada
                                     </span>
                                 <?php else: ?>
-                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
-                                        <i class="bi bi-clock me-1"></i> Aberta
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                        <i class="bi bi-clock"></i> Aberta
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end" style="padding-right: 1.5rem;">
+                            <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                 <div class="symo-action-group">
                                     <!-- Ver Lançamentos da Fatura -->
                                     <a href="<?= BASE_URL ?>/faturas/<?= $f['id'] ?>" class="symo-action-btn symo-action-icon symo-action-view" title="Ver Lançamentos da Fatura" aria-label="Ver Lançamentos da Fatura">

@@ -51,7 +51,7 @@ $csrfToken = CsrfHelper::generateToken();
         <!-- 1. ABA DE TRANSAÇÕES -->
         <?php if ($activeTab === 'transacoes'): ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 symo-table">
+                <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
                     <thead>
                         <tr>
                             <th style="width: 100px;">Data Orig.</th>
@@ -65,45 +65,54 @@ $csrfToken = CsrfHelper::generateToken();
                     </thead>
                     <tbody>
                         <?php if (empty($transacoes)): ?>
-                            <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
-                                    <i class="bi bi-trash3 fs-1 d-block mb-2 text-secondary"></i>
-                                    A lixeira de transações está vazia.
+                            <tr class="symo-empty-row">
+                                <td colspan="7" class="p-0">
+                                    <div class="symo-empty-state symo-empty-state-neutral">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-trash3"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Lixeira de transações vazia</h4>
+                                        <p class="symo-empty-text">
+                                            Lançamentos excluídos aparecem aqui para que você possa restaurá-los com recálculo automático de saldo.
+                                        </p>
+                                    </div>
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($transacoes as $t): ?>
                                 <tr>
-                                    <td class="tabular-nums text-muted" style="font-size: 0.85rem;">
+                                    <td class="tabular-nums text-muted" style="font-size: 0.85rem;" data-label="Data Orig.">
                                         <?= FormatHelper::date($t['data_transacao']) ?>
                                     </td>
-                                    <td>
-                                        <div class="fw-bold" style="color: var(--symo-on-surface);">
-                                            <?= htmlspecialchars($t['descricao'], ENT_QUOTES, 'UTF-8') ?>
+                                    <td class="symo-m-head">
+                                        <div>
+                                            <div class="fw-semibold" style="color: var(--symo-on-surface);">
+                                                <?= htmlspecialchars($t['descricao'], ENT_QUOTES, 'UTF-8') ?>
+                                            </div>
+                                            <small class="text-muted">Por: <?= htmlspecialchars((string) ($t['usuario_nome'] ?? 'Sistema'), ENT_QUOTES, 'UTF-8') ?></small>
                                         </div>
-                                        <small class="text-muted">Por: <?= htmlspecialchars((string) ($t['usuario_nome'] ?? 'Sistema'), ENT_QUOTES, 'UTF-8') ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Categoria / Origem">
                                         <div style="font-size: 0.85rem;">
                                             <span class="fw-semibold"><?= htmlspecialchars($t['categoria_nome'] ?? 'Sem categoria', ENT_QUOTES, 'UTF-8') ?></span>
                                             <small class="text-muted d-block"><?= htmlspecialchars($t['conta_nome'] ?? ($t['cartao_nome'] ? 'Cartão: ' . $t['cartao_nome'] : '—'), ENT_QUOTES, 'UTF-8') ?></small>
                                         </div>
                                     </td>
-                                    <td>
-                                        <span class="badge <?= $t['tipo'] === 'receita' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?> px-2 py-1 rounded-pill">
+                                    <td data-label="Tipo">
+                                        <span class="badge <?= $t['tipo'] === 'receita' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
                                             <?= ucfirst($t['tipo']) ?>
                                         </span>
                                     </td>
-                                    <td class="text-end tabular-nums fw-bold <?= $t['tipo'] === 'receita' ? 'text-success' : 'text-danger' ?>">
+                                    <td class="text-end tabular-nums fw-bold <?= $t['tipo'] === 'receita' ? 'text-success' : 'text-danger' ?>" data-label="Valor">
                                         <?= ($t['tipo'] === 'receita' ? '+ ' : '- ') . FormatHelper::currency((float)$t['valor']) ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Excluído por / Em">
                                         <div style="font-size: 0.8rem;">
                                             <span class="fw-semibold"><?= htmlspecialchars($t['excluido_por_nome'] ?? 'Sistema', ENT_QUOTES, 'UTF-8') ?></span>
                                             <small class="text-muted d-block"><?= FormatHelper::datetime($t['excluido_em']) ?></small>
                                         </div>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end symo-m-actions">
                                         <?php if (!isset($t['pode_operar']) || $t['pode_operar']): ?>
                                             <div class="symo-action-group">
                                                 <!-- Restaurar Transação -->
@@ -149,7 +158,7 @@ $csrfToken = CsrfHelper::generateToken();
         <!-- 2. ABA DE CONTAS BANCÁRIAS -->
         <?php elseif ($activeTab === 'contas'): ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 symo-table">
+                <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
                     <thead>
                         <tr>
                             <th>Nome da Conta</th>
@@ -160,31 +169,38 @@ $csrfToken = CsrfHelper::generateToken();
                     </thead>
                     <tbody>
                         <?php if (empty($contas)): ?>
-                            <tr>
-                                <td colspan="4" class="text-center py-5 text-muted">
-                                    <i class="bi bi-bank fs-1 d-block mb-2 text-secondary"></i>
-                                    Nenhuma conta bancária na lixeira.
+                            <tr class="symo-empty-row">
+                                <td colspan="4" class="p-0">
+                                    <div class="symo-empty-state symo-empty-state-neutral">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-bank"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Nenhuma conta bancária na lixeira</h4>
+                                        <p class="symo-empty-text">
+                                            Contas excluídas logicamente ficarão disponíveis aqui caso você precise restaurá-las.
+                                        </p>
+                                    </div>
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($contas as $c): ?>
                                 <tr>
-                                    <td>
+                                    <td class="symo-m-head">
                                         <div class="d-flex align-items-center gap-2">
-                                            <div style="width: 12px; height: 12px; border-radius: 50%; background-color: <?= htmlspecialchars($c['cor'] ?? '#6F02FF', ENT_QUOTES, 'UTF-8') ?>;"></div>
-                                            <span class="fw-bold" style="color: var(--symo-on-surface);"><?= htmlspecialchars($c['nome'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            <div style="width: 12px; height: 12px; border-radius: 50%; background-color: <?= htmlspecialchars($c['cor'] ?? '#6F02FF', ENT_QUOTES, 'UTF-8') ?>; flex-shrink: 0;"></div>
+                                            <span class="fw-semibold" style="color: var(--symo-on-surface);"><?= htmlspecialchars($c['nome'], ENT_QUOTES, 'UTF-8') ?></span>
                                         </div>
                                     </td>
-                                    <td class="tabular-nums fw-bold">
+                                    <td class="tabular-nums fw-bold" data-label="Saldo na Exclusão">
                                         <?= FormatHelper::currency((float)$c['saldo_atual']) ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Excluído por / Em">
                                         <div style="font-size: 0.8rem;">
                                             <span class="fw-semibold"><?= htmlspecialchars($c['excluido_por_nome'] ?? 'Sistema', ENT_QUOTES, 'UTF-8') ?></span>
                                             <small class="text-muted d-block"><?= FormatHelper::datetime($c['excluido_em']) ?></small>
                                         </div>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end symo-m-actions">
                                         <div class="symo-action-group">
                                             <!-- Restaurar Conta -->
                                             <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
@@ -226,7 +242,7 @@ $csrfToken = CsrfHelper::generateToken();
         <!-- 3. ABA DE CATEGORIAS -->
         <?php elseif ($activeTab === 'categorias'): ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 symo-table">
+                <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
                     <thead>
                         <tr>
                             <th>Categoria</th>
@@ -237,35 +253,42 @@ $csrfToken = CsrfHelper::generateToken();
                     </thead>
                     <tbody>
                         <?php if (empty($categorias)): ?>
-                            <tr>
-                                <td colspan="4" class="text-center py-5 text-muted">
-                                    <i class="bi bi-tags fs-1 d-block mb-2 text-secondary"></i>
-                                    Nenhuma categoria na lixeira.
+                            <tr class="symo-empty-row">
+                                <td colspan="4" class="p-0">
+                                    <div class="symo-empty-state symo-empty-state-neutral">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-tags"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Nenhuma categoria na lixeira</h4>
+                                        <p class="symo-empty-text">
+                                            Categorias removidas aparecerão aqui para restauração ou expurgo definitivo.
+                                        </p>
+                                    </div>
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($categorias as $cat): ?>
                                 <tr>
-                                    <td>
+                                    <td class="symo-m-head">
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="badge p-2 rounded-circle" style="background-color: <?= htmlspecialchars($cat['cor'] ?? '#793CFE', ENT_QUOTES, 'UTF-8') ?>; color: white;">
                                                 <i class="bi <?= htmlspecialchars($cat['icone'] ?? 'bi-tag', ENT_QUOTES, 'UTF-8') ?>"></i>
                                             </span>
-                                            <span class="fw-bold" style="color: var(--symo-on-surface);"><?= htmlspecialchars($cat['nome'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            <span class="fw-semibold" style="color: var(--symo-on-surface);"><?= htmlspecialchars($cat['nome'], ENT_QUOTES, 'UTF-8') ?></span>
                                         </div>
                                     </td>
-                                    <td>
-                                        <span class="badge <?= $cat['tipo'] === 'receita' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?> px-2 py-1 rounded-pill">
+                                    <td data-label="Tipo">
+                                        <span class="badge <?= $cat['tipo'] === 'receita' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
                                             <?= ucfirst($cat['tipo']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Excluído por / Em">
                                         <div style="font-size: 0.8rem;">
                                             <span class="fw-semibold"><?= htmlspecialchars($cat['excluido_por_nome'] ?? 'Sistema', ENT_QUOTES, 'UTF-8') ?></span>
                                             <small class="text-muted d-block"><?= FormatHelper::datetime($cat['excluido_em']) ?></small>
                                         </div>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end symo-m-actions">
                                         <div class="symo-action-group">
                                             <!-- Restaurar Categoria -->
                                             <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
@@ -313,7 +336,7 @@ $csrfToken = CsrfHelper::generateToken();
                 <span class="badge text-bg-secondary rounded-pill"><?= count($investimentos) ?></span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 symo-table">
+                <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
                     <thead>
                         <tr>
                             <th>Investimento</th>
@@ -326,47 +349,56 @@ $csrfToken = CsrfHelper::generateToken();
                     </thead>
                     <tbody>
                         <?php if (empty($investimentos)): ?>
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    <i class="bi bi-trash3 fs-2 d-block mb-2 text-secondary"></i>
-                                    A lixeira de posições de investimento está vazia.
+                            <tr class="symo-empty-row">
+                                <td colspan="6" class="p-0">
+                                    <div class="symo-empty-state symo-empty-state-sm symo-empty-state-neutral">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-piggy-bank"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Nenhuma posição na lixeira</h4>
+                                        <p class="symo-empty-text">
+                                            Posições de investimento excluídas aparecerão aqui para recuperação.
+                                        </p>
+                                    </div>
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($investimentos as $inv): ?>
                                 <tr>
-                                    <td>
-                                        <div class="fw-bold" style="color: var(--symo-on-surface);">
-                                            <?= htmlspecialchars($inv['nome'], ENT_QUOTES, 'UTF-8') ?>
+                                    <td class="symo-m-head">
+                                        <div>
+                                            <div class="fw-semibold" style="color: var(--symo-on-surface);">
+                                                <?= htmlspecialchars($inv['nome'], ENT_QUOTES, 'UTF-8') ?>
+                                            </div>
+                                            <?php if (!empty($inv['custodiante']) || !empty($inv['finalidade'])): ?>
+                                                <small class="text-muted">
+                                                    <?= htmlspecialchars(implode(' · ', array_filter([$inv['custodiante'] ?? '', $inv['finalidade'] ?? ''])), ENT_QUOTES, 'UTF-8') ?>
+                                                </small>
+                                            <?php endif; ?>
                                         </div>
-                                        <?php if (!empty($inv['custodiante']) || !empty($inv['finalidade'])): ?>
-                                            <small class="text-muted">
-                                                <?= htmlspecialchars(implode(' · ', array_filter([$inv['custodiante'] ?? '', $inv['finalidade'] ?? ''])), ENT_QUOTES, 'UTF-8') ?>
-                                            </small>
-                                        <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Conta Vinculada">
                                         <span class="badge bg-light text-dark border">
                                             <?= htmlspecialchars($inv['conta_nome'] ?? 'Conta indisponível', ENT_QUOTES, 'UTF-8') ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Classe">
                                         <span class="text-muted small">
                                             <?= htmlspecialchars(Investment::CLASSES[$inv['classe']] ?? $inv['classe'], ENT_QUOTES, 'UTF-8') ?>
                                         </span>
                                     </td>
-                                    <td>
-                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill">
+                                    <td data-label="Movimentações">
+                                        <span class="badge bg-secondary-subtle text-secondary">
                                             <?= (int) $inv['total_movimentos'] ?> vinculada(s)
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Excluído por / Em">
                                         <div style="font-size: 0.8rem;">
                                             <span class="fw-semibold"><?= htmlspecialchars($inv['excluido_por_nome'] ?? 'Sistema', ENT_QUOTES, 'UTF-8') ?></span>
                                             <small class="text-muted d-block"><?= FormatHelper::datetime($inv['excluido_em']) ?></small>
                                         </div>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end symo-m-actions">
                                         <div class="symo-action-group">
                                             <!-- Restaurar Investimento -->
                                             <form action="<?= BASE_URL ?>/lixeira/restaurar" method="POST" class="d-inline"
@@ -411,7 +443,7 @@ $csrfToken = CsrfHelper::generateToken();
                 <span class="badge text-bg-secondary rounded-pill"><?= count($movimentosInvestimento) ?></span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 symo-table">
+                <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
                     <thead>
                         <tr>
                             <th style="width: 100px;">Data Orig.</th>
@@ -424,27 +456,36 @@ $csrfToken = CsrfHelper::generateToken();
                     </thead>
                     <tbody>
                         <?php if (empty($movimentosInvestimento)): ?>
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    <i class="bi bi-trash3 fs-2 d-block mb-2 text-secondary"></i>
-                                    Nenhuma movimentação de investimento na lixeira.
+                            <tr class="symo-empty-row">
+                                <td colspan="6" class="p-0">
+                                    <div class="symo-empty-state symo-empty-state-sm symo-empty-state-neutral">
+                                        <div class="symo-empty-illustration" aria-hidden="true">
+                                            <i class="bi bi-list-check"></i>
+                                        </div>
+                                        <h4 class="symo-empty-title">Nenhuma movimentação na lixeira</h4>
+                                        <p class="symo-empty-text">
+                                            Aportes, resgates ou rendimentos excluídos ficarão disponíveis aqui para restauração.
+                                        </p>
+                                    </div>
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($movimentosInvestimento as $m): ?>
                                 <tr>
-                                    <td class="tabular-nums text-muted" style="font-size: 0.85rem;">
+                                    <td class="tabular-nums text-muted" style="font-size: 0.85rem;" data-label="Data Orig.">
                                         <?= FormatHelper::date($m['data_movimento']) ?>
                                     </td>
-                                    <td>
-                                        <div class="fw-bold" style="color: var(--symo-on-surface);">
-                                            <?= htmlspecialchars($m['investimento_nome'], ENT_QUOTES, 'UTF-8') ?>
+                                    <td class="symo-m-head">
+                                        <div>
+                                            <div class="fw-semibold" style="color: var(--symo-on-surface);">
+                                                <?= htmlspecialchars($m['investimento_nome'], ENT_QUOTES, 'UTF-8') ?>
+                                            </div>
+                                            <?php if (!empty($m['conta_nome'])): ?>
+                                                <small class="text-muted d-block">Conta: <?= htmlspecialchars($m['conta_nome'], ENT_QUOTES, 'UTF-8') ?></small>
+                                            <?php endif; ?>
                                         </div>
-                                        <?php if (!empty($m['conta_nome'])): ?>
-                                            <small class="text-muted d-block">Conta: <?= htmlspecialchars($m['conta_nome'], ENT_QUOTES, 'UTF-8') ?></small>
-                                        <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Tipo">
                                         <?php
                                             $tipoBadge = match ($m['tipo']) {
                                                 'aporte'     => 'bg-primary-subtle text-primary border border-primary-subtle',
@@ -453,20 +494,20 @@ $csrfToken = CsrfHelper::generateToken();
                                                 default      => 'bg-secondary-subtle text-secondary border border-secondary-subtle',
                                             };
                                         ?>
-                                        <span class="badge <?= $tipoBadge ?> px-2 py-1 rounded-pill">
+                                        <span class="badge <?= $tipoBadge ?>">
                                             <?= htmlspecialchars(Investment::TIPOS_MOVIMENTO[$m['tipo']] ?? ucfirst($m['tipo']), ENT_QUOTES, 'UTF-8') ?>
                                         </span>
                                     </td>
-                                    <td class="text-end tabular-nums fw-bold">
+                                    <td class="text-end tabular-nums fw-bold" data-label="Valor">
                                         <?= FormatHelper::currency((float) $m['valor']) ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Excluído por / Em">
                                         <div style="font-size: 0.8rem;">
                                             <span class="fw-semibold"><?= htmlspecialchars($m['excluido_por_nome'] ?? 'Sistema', ENT_QUOTES, 'UTF-8') ?></span>
                                             <small class="text-muted d-block"><?= FormatHelper::datetime($m['excluido_em']) ?></small>
                                         </div>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end symo-m-actions">
                                         <?php if (!isset($m['pode_operar']) || $m['pode_operar']): ?>
                                             <div class="symo-action-group">
                                                 <!-- Restaurar Movimento -->

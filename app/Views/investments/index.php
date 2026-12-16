@@ -114,7 +114,7 @@ $qs = $qsFiltros($filters);
         <span class="badge text-bg-secondary rounded-pill"><?= count($investimentos) ?> registros</span>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Investimento</th>
@@ -127,10 +127,38 @@ $qs = $qsFiltros($filters);
             </thead>
             <tbody>
                 <?php if (empty($investimentos)): ?>
-                    <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
-                            <i class="bi bi-piggy-bank fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhum investimento encontrado para os filtros selecionados.
+                    <?php
+                        $temFiltroInv = ($filters['status'] ?? 'ativo') !== 'ativo'
+                            || !empty($filters['conta_id'])
+                            || !empty($filters['classe'])
+                            || !empty($filters['custodiante'])
+                            || !empty($filters['finalidade']);
+                    ?>
+                    <tr class="symo-empty-row">
+                        <td colspan="6" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-piggy-bank"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhum investimento encontrado</h4>
+                                <p class="symo-empty-text">
+                                    <?= $temFiltroInv
+                                        ? 'Nenhuma posição corresponde aos filtros informados. Limpe os filtros ou cadastre uma nova posição.'
+                                        : 'Cadastre suas reservas, caixinhas e aplicações para acompanhar seu patrimônio investido separado do saldo corrente.' ?>
+                                </p>
+                                <div class="symo-empty-actions">
+                                    <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovoInvestimento">
+                                        <i class="bi bi-plus-lg"></i>
+                                        <span>Novo Investimento</span>
+                                    </button>
+                                    <?php if ($temFiltroInv): ?>
+                                        <a href="<?= BASE_URL ?>/investimentos" class="btn btn-symo-secondary">
+                                            <i class="bi bi-x-lg"></i>
+                                            <span>Limpar filtros</span>
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -145,21 +173,21 @@ $qs = $qsFiltros($filters);
                                 : in_array($inv['compartilhamento_exibir_dashboard'] ?? true, [true, 1, '1', 't', 'true'], true);
                         ?>
                         <tr>
-                            <td style="padding-left: 1.5rem;">
+                            <td style="padding-left: 1.5rem;" class="symo-m-title">
                                 <div class="d-flex align-items-center flex-wrap gap-1">
-                                    <a href="<?= BASE_URL ?>/investimentos/<?= (int) $inv['id'] ?>" class="fw-semibold text-decoration-none" style="color: var(--symo-primary-brand);"><?= $e($inv['nome']) ?></a>
+                                    <a href="<?= BASE_URL ?>/investimentos/<?= (int) $inv['id'] ?>" class="fw-semibold text-decoration-none" style="color: var(--symo-primary-text, var(--symo-primary-brand));"><?= $e($inv['nome']) ?></a>
                                     <?php if (!$ehProprietario): ?>
                                         <span class="badge rounded-pill" style="background-color: var(--symo-primary-fixed); color: var(--symo-on-primary-fixed); font-size: 0.7rem;">
-                                            <i class="bi bi-people-fill me-1"></i>Compartilhado por <?= $e($inv['proprietario_nome'] ?? 'Titular') ?>
+                                            <i class="bi bi-people-fill"></i>Compartilhado por <?= $e($inv['proprietario_nome'] ?? 'Titular') ?>
                                         </span>
                                     <?php elseif ($qtdAtivos > 0 || $qtdPendentes > 0): ?>
                                         <span class="badge rounded-pill" style="background-color: var(--symo-primary-fixed); color: var(--symo-on-primary-fixed); font-size: 0.7rem;">
-                                            <i class="bi bi-people-fill me-1"></i>Compartilhado (<?= $qtdAtivos ?><?= $qtdPendentes > 0 ? " + {$qtdPendentes} pend." : '' ?>)
+                                            <i class="bi bi-people-fill"></i>Compartilhado (<?= $qtdAtivos ?><?= $qtdPendentes > 0 ? " + {$qtdPendentes} pend." : '' ?>)
                                         </span>
                                     <?php endif; ?>
                                     <?php if (!$exibirDash): ?>
                                         <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.68rem;" title="Oculto do card de Investimentos no Dashboard">
-                                            <i class="bi bi-eye-slash me-1"></i>Fora do Dashboard
+                                            <i class="bi bi-eye-slash"></i>Fora do Dashboard
                                         </span>
                                     <?php endif; ?>
                                 </div>
@@ -167,18 +195,20 @@ $qs = $qsFiltros($filters);
                                     <div class="text-muted small"><?= $e($inv['custodiante']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td>
-                                <?= $e($inv['conta_nome']) ?>
-                                <?php if ($inv['conta_status'] !== 'ativa'): ?>
-                                    <span class="badge text-bg-warning ms-1">Inativa</span>
-                                <?php endif; ?>
+                            <td class="symo-m-meta" data-label="Conta vinculada">
+                                <span>
+                                    <?= $e($inv['conta_nome']) ?>
+                                    <?php if ($inv['conta_status'] !== 'ativa'): ?>
+                                        <span class="badge text-bg-warning ms-1">Inativa</span>
+                                    <?php endif; ?>
+                                </span>
                             </td>
-                            <td><?= $e(Investment::CLASSES[$inv['classe']] ?? 'Não informado') ?></td>
-                            <td><?= !empty($inv['finalidade']) ? $e($inv['finalidade']) : '<span class="text-muted">—</span>' ?></td>
-                            <td>
+                            <td class="symo-m-meta" data-label="Classe"><?= $e(Investment::CLASSES[$inv['classe']] ?? 'Não informado') ?></td>
+                            <td class="symo-m-meta" data-label="Finalidade"><?= !empty($inv['finalidade']) ? $e($inv['finalidade']) : '<span class="text-muted">—</span>' ?></td>
+                            <td class="symo-m-meta" data-label="Status">
                                 <span class="badge <?= $inv['status'] === 'ativo' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= $inv['status'] === 'ativo' ? 'Ativo' : 'Encerrado' ?></span>
                             </td>
-                            <td class="text-end tabular-nums fw-bold" style="padding-right: 1.5rem;"><?= FormatHelper::currency((float) $inv['saldo_atual']) ?></td>
+                            <td class="text-end tabular-nums fw-bold symo-m-value" style="padding-right: 1.5rem;"><?= FormatHelper::currency((float) $inv['saldo_atual']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>

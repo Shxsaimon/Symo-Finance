@@ -17,6 +17,23 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [2.11.1] — 2026-12-15 — Tabelas Modernas, Mobile em Cards Compactos Empilhados e Empty States com CTAs (Fase 21 — Etapa 21.5 · Parte 2)
+
+### Adicionado
+- **Visualização Mobile em Cards Compactos Empilhados (`public/css/custom.css` + 14 views com tabelas):**
+  - Eliminada a rolagem horizontal em **100% das 23 tabelas** da aplicação em telas pequenas (`< 768px`), sem duplicação de markup HTML/PHP:
+  - **Modo Feed / Extrato Bancário Compacto (`.symo-mobile-feed`):** aplicado em `transactions`, `dashboard` (*Compromissos Pendentes*), `accounts`, `categories` (Despesas e Receitas), `payment-methods`, `transfers`, `investments`, `investments/show`, `credit-cards/show`, `credit-cards/invoice` e `reports` (Visão Sintética e Extrato Analítico com totalizador adaptado), destacando título/descrição à esquerda, valor/status à direita, metadados limpos no centro e ações no rodapé;
+  - **Modo Card Estruturado (`.symo-mobile-cards`):** aplicado nas listagens administrativas (`trash` nas 5 abas, `users`, `audit`, `feedback` e `system` em Migrations e Histórico de Atualizações), com cabeçalho destacado, rótulos discretos por campo (`data-label`) e ocultação automática da faixa de ações quando vazia.
+- **Componente Global de Empty States Ilustrados com CTAs (`.symo-empty-state` em `public/css/custom.css` + 15 views):**
+  - Novo padrão visual com medalhão temático em camadas suaves (variantes padrão violeta Symo, positiva verde esmeralda `.symo-empty-state-success` para *"Tudo em dia!"* no Dashboard e neutra grafite `.symo-empty-state-neutral` para módulos administrativos), título, texto orientativo e botões de ação direta (CTA de criação ou atalho **Limpar filtros** quando há filtro ativo) em todas as listagens e widgets.
+
+### Modificado
+- **Refinamento Visual das Tabelas Desktop e Badges Semânticos (`public/css/custom.css` + views):**
+  - Unificação tipográfica e de espaçamento nas tabelas desktop (`.symo-table` / `.table-finance`): cabeçalhos limpos em caixa alta leve, linhas respiradas com divisórias sutis de `1px`, hover grafite neutro no modo escuro e remoção da borda inferior da última linha;
+  - Badges de status padronizados em formato pílula suave com contraste AA calibrado nos modos claro e escuro (corrigindo especialmente o contraste de estados *Pendente / Aberta* e *Fechada / Cartão*).
+
+---
+
 ## [2.11.0] — 2026-12-15 — Validação Visual Inline em Formulários e Máscaras Monetárias/Datas (Fase 21 — Etapa 21.5 · Parte 1)
 
 ### Adicionado

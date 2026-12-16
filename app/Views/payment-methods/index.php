@@ -34,7 +34,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 table-finance">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Nome</th>
@@ -45,41 +45,57 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             </thead>
             <tbody>
                 <?php if (empty($meios)): ?>
-                    <tr>
-                        <td colspan="4" class="text-center py-5 text-muted">
-                            Nenhum meio de pagamento cadastrado.
+                    <tr class="symo-empty-row">
+                        <td colspan="4" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhum meio de pagamento disponível</h4>
+                                <p class="symo-empty-text">
+                                    Não há opções cadastradas no catálogo de meios de pagamento no momento.
+                                </p>
+                                <?php if ($isDev): ?>
+                                    <div class="symo-empty-actions">
+                                        <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovoMeio">
+                                            <i class="bi bi-plus-lg"></i>
+                                            <span>Novo Meio de Pagamento</span>
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($meios as $m): ?>
                         <tr>
-                            <td style="padding-left: 1.5rem;" class="fw-bold" style="color: var(--symo-on-surface);">
+                            <td style="padding-left: 1.5rem; color: var(--symo-on-surface);" class="fw-semibold symo-m-title">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="bi <?= (int)$m['eh_credito'] === 1 ? 'bi-credit-card-2-front text-primary' : 'bi-cash-stack text-success' ?> fs-5"></i>
                                     <span><?= htmlspecialchars($m['nome'], ENT_QUOTES, 'UTF-8') ?></span>
                                 </div>
                             </td>
-                            <td>
+                            <td class="symo-m-meta" data-label="Modalidade">
                                 <?php if ((int) $m['eh_credito'] === 1): ?>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
                                         Cartão de Crédito
                                     </span>
                                 <?php else: ?>
-                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">
+                                    <span class="badge bg-secondary-subtle text-secondary border">
                                         À Vista / Débito / Pix
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center">
+                            <td class="text-center symo-m-value">
                                 <?php if ($m['status_global'] === 'inativo' || (int) $m['arquivado'] === 1): ?>
-                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">Inativo globalmente</span>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inativo globalmente</span>
                                 <?php elseif ($m['status'] === 'ativo'): ?>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Ativo para você</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Ativo para você</span>
                                 <?php else: ?>
-                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">Inativo para você</span>
+                                    <span class="badge bg-secondary-subtle text-secondary border">Inativo para você</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end" style="padding-right: 1.5rem;">
+                            <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                 <div class="symo-action-group">
                                     <?php if ($m['status_global'] === 'ativo' && (int) $m['arquivado'] !== 1): ?>
                                         <form action="<?= BASE_URL ?>/meios-pagamento/status/<?= $m['id'] ?>" method="POST" class="d-inline">

@@ -48,7 +48,7 @@ $statusClasses = [
 
 <div class="symo-card shadow-sm border-0 p-0 overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 symo-table">
+        <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
             <thead>
                 <tr>
                     <th style="min-width: 150px;">Recebido em</th>
@@ -63,34 +63,43 @@ $statusClasses = [
             </thead>
             <tbody>
                 <?php if (empty($feedbacks)): ?>
-                    <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
-                            <i class="bi bi-chat-square-text fs-1 d-block mb-2"></i>
-                            Ainda não há feedbacks recebidos.
+                    <tr class="symo-empty-row">
+                        <td colspan="8" class="p-0">
+                            <div class="symo-empty-state symo-empty-state-neutral">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-chat-square-text"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhum feedback recebido ainda</h4>
+                                <p class="symo-empty-text">
+                                    Sugestões, dúvidas e correções enviadas pelos usuários aparecerão listadas aqui para triagem.
+                                </p>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($feedbacks as $feedback): ?>
                         <tr>
-                            <td class="tabular-nums small text-nowrap">
+                            <td class="tabular-nums small text-nowrap" data-label="Recebido em">
                                 <?= htmlspecialchars(FormatHelper::datetime($feedback['criado_em']), ENT_QUOTES, 'UTF-8') ?>
                             </td>
-                            <td>
-                                <div class="fw-semibold"><?= htmlspecialchars($feedback['usuario_nome'] ?? 'Usuário removido', ENT_QUOTES, 'UTF-8') ?></div>
-                                <small class="text-muted"><?= htmlspecialchars($feedback['usuario_email'] ?? '', ENT_QUOTES, 'UTF-8') ?></small>
+                            <td class="symo-m-head">
+                                <div>
+                                    <div class="fw-semibold" style="color: var(--symo-on-surface);"><?= htmlspecialchars($feedback['usuario_nome'] ?? 'Usuário removido', ENT_QUOTES, 'UTF-8') ?></div>
+                                    <small class="text-muted"><?= htmlspecialchars($feedback['usuario_email'] ?? '', ENT_QUOTES, 'UTF-8') ?></small>
+                                </div>
                             </td>
-                            <td><?= htmlspecialchars($telaLabels[$feedback['tela']] ?? $feedback['tela'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars($tipoLabels[$feedback['tipo']] ?? $feedback['tipo'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td>
+                            <td data-label="Origem"><?= htmlspecialchars($telaLabels[$feedback['tela']] ?? $feedback['tela'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td data-label="Tipo"><?= htmlspecialchars($tipoLabels[$feedback['tipo']] ?? $feedback['tipo'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td data-label="Mensagem">
                                 <button type="button" class="symo-action-btn symo-action-view" data-bs-toggle="modal" data-bs-target="#modalTextoFeedback"
                                         data-feedback-text="<?= htmlspecialchars($feedback['texto'], ENT_QUOTES, 'UTF-8') ?>">
                                     <i class="bi bi-eye"></i>
                                     <span>Ler mensagem</span>
                                 </button>
                             </td>
-                            <td>
+                            <td data-label="Imagens">
                                 <?php $imageCount = 0; ?>
-                                <div class="d-flex flex-wrap gap-2">
+                                <div class="d-flex flex-wrap gap-2 justify-content-end justify-content-md-start">
                                     <?php foreach ($feedback['imagens'] as $imageIndex => $imageUrl): ?>
                                         <?php if (!is_string($imageUrl) || !filter_var($imageUrl, FILTER_VALIDATE_URL)) { continue; } ?>
                                         <?php $imageCount++; ?>
@@ -105,13 +114,13 @@ $statusClasses = [
                                 </div>
                                 <?php if ($imageCount === 0): ?><span class="text-muted small">Sem anexos</span><?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <?php $status = (string) ($feedback['status'] ?? 'novo'); ?>
-                                <span class="badge rounded-pill <?= $statusClasses[$status] ?? 'bg-secondary-subtle text-secondary' ?>">
+                                <span class="badge <?= $statusClasses[$status] ?? 'bg-secondary-subtle text-secondary' ?>">
                                     <?= htmlspecialchars($statusLabels[$status] ?? $status, ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end symo-m-actions">
                                 <div class="symo-action-group" role="group" aria-label="Alterar status do feedback">
                                     <form method="POST" action="<?= BASE_URL ?>/feedbacks/status/<?= (int) $feedback['id'] ?>" class="d-inline">
                                         <?= CsrfHelper::inputField() ?>

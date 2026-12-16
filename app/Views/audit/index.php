@@ -129,7 +129,7 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
 <!-- Tabela de Logs de Auditoria -->
 <div class="symo-card shadow-sm border-0 p-0 overflow-hidden mb-4">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 symo-table">
+        <table class="table table-hover align-middle mb-0 symo-table symo-mobile-cards">
             <thead>
                 <tr>
                     <th style="width: 140px;">Data e Hora</th>
@@ -143,30 +143,45 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
             </thead>
             <tbody>
                 <?php if (empty($logs)): ?>
-                    <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            <i class="bi bi-shield-slash fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhum registro de auditoria localizado para os filtros informados.
+                    <tr class="symo-empty-row">
+                        <td colspan="7" class="p-0">
+                            <div class="symo-empty-state symo-empty-state-neutral">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhum evento de auditoria encontrado</h4>
+                                <p class="symo-empty-text">
+                                    Não há registros que correspondam aos filtros informados. Limpe os filtros para ver a trilha completa.
+                                </p>
+                                <div class="symo-empty-actions">
+                                    <a href="<?= BASE_URL ?>/auditoria" class="btn btn-symo-secondary">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                        <span>Limpar filtros</span>
+                                    </a>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($logs as $log): ?>
                         <tr>
-                            <td class="tabular-nums" style="font-size: 0.85rem; font-weight: 500;">
+                            <td class="tabular-nums" style="font-size: 0.85rem; font-weight: 500;" data-label="Data e Hora">
                                 <?= FormatHelper::datetime($log['criado_em']) ?>
                             </td>
-                            <td>
-                                <div class="fw-semibold" style="color: var(--symo-on-surface); font-size: 0.875rem;">
-                                    <?= htmlspecialchars($log['usuario_nome'] ?? 'Sistema / Anônimo', ENT_QUOTES, 'UTF-8') ?>
+                            <td class="symo-m-head">
+                                <div>
+                                    <div class="fw-semibold" style="color: var(--symo-on-surface); font-size: 0.875rem;">
+                                        <?= htmlspecialchars($log['usuario_nome'] ?? 'Sistema / Anônimo', ENT_QUOTES, 'UTF-8') ?>
+                                    </div>
+                                    <?php if (!empty($log['usuario_perfil'])): ?>
+                                        <small class="text-muted text-uppercase" style="font-size: 0.7rem;"><?= htmlspecialchars($log['usuario_perfil'], ENT_QUOTES, 'UTF-8') ?></small>
+                                    <?php endif; ?>
                                 </div>
-                                <?php if (!empty($log['usuario_perfil'])): ?>
-                                    <small class="text-muted text-uppercase" style="font-size: 0.7rem;"><?= htmlspecialchars($log['usuario_perfil'], ENT_QUOTES, 'UTF-8') ?></small>
-                                <?php endif; ?>
                             </td>
-                            <td class="tabular-nums text-muted" style="font-size: 0.825rem;">
+                            <td class="tabular-nums text-muted" style="font-size: 0.825rem;" data-label="IP">
                                 <?= htmlspecialchars($log['endereco_ip'], ENT_QUOTES, 'UTF-8') ?>
                             </td>
-                            <td>
+                            <td data-label="Ação">
                                 <?php
                                 $badgeClass = match ($log['acao']) {
                                     'INSERT'      => 'bg-success-subtle text-success border-success-subtle',
@@ -177,19 +192,19 @@ defined('APP_RUNNING') or die('Acesso direto proibido.');
                                     default       => 'bg-secondary-subtle text-secondary border-secondary-subtle',
                                 };
                                 ?>
-                                <span class="badge border px-2 py-1 rounded-pill <?= $badgeClass ?>" style="font-size: 0.75rem;">
+                                <span class="badge border <?= $badgeClass ?>" style="font-size: 0.75rem;">
                                     <?= htmlspecialchars($log['acao'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Tabela">
                                 <code class="px-2 py-1 bg-light rounded text-dark" style="font-size: 0.825rem;">
                                     <?= htmlspecialchars($log['tabela'], ENT_QUOTES, 'UTF-8') ?>
                                 </code>
                             </td>
-                            <td class="tabular-nums fw-bold text-muted">
+                            <td class="tabular-nums fw-bold text-muted" data-label="ID Registro">
                                 #<?= (int)$log['registro_id'] ?>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end symo-m-actions">
                                 <button type="button" class="symo-action-btn symo-action-view"
                                         onclick="verDetalhesAuditoria(<?= (int)$log['id'] ?>)">
                                     <i class="bi bi-code-square"></i>

@@ -61,7 +61,7 @@ $csrf = CsrfHelper::getToken();
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 table-finance">
+        <table class="table table-hover align-middle mb-0 table-finance symo-mobile-feed">
             <thead class="table-light">
                 <tr class="label-caps">
                     <th scope="col" style="padding-left: 1.5rem;">Conta / Instituição</th>
@@ -74,10 +74,23 @@ $csrf = CsrfHelper::getToken();
             </thead>
             <tbody>
                 <?php if (empty($contas)): ?>
-                    <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
-                            <i class="bi bi-wallet fs-1 d-block mb-2 text-secondary"></i>
-                            Nenhuma conta cadastrada até o momento.
+                    <tr class="symo-empty-row">
+                        <td colspan="6" class="p-0">
+                            <div class="symo-empty-state">
+                                <div class="symo-empty-illustration" aria-hidden="true">
+                                    <i class="bi bi-bank"></i>
+                                </div>
+                                <h4 class="symo-empty-title">Nenhuma conta bancária cadastrada</h4>
+                                <p class="symo-empty-text">
+                                    Cadastre suas contas correntes, poupanças ou carteiras para acompanhar saldos e lançar receitas e despesas.
+                                </p>
+                                <div class="symo-empty-actions">
+                                    <button type="button" class="btn-symo-primary" data-bs-toggle="modal" data-bs-target="#modalNovaConta">
+                                        <i class="bi bi-plus-lg"></i>
+                                        <span>Cadastrar Primeira Conta</span>
+                                    </button>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -89,24 +102,24 @@ $csrf = CsrfHelper::getToken();
                             $qtdPendentes = count(array_filter($participantes, static fn ($p) => ($p['status'] ?? '') === 'pendente'));
                         ?>
                         <tr>
-                            <td style="padding-left: 1.5rem;">
+                            <td style="padding-left: 1.5rem;" class="symo-m-title">
                                 <div class="d-flex align-items-center gap-2">
                                     <div style="width: 14px; height: 14px; border-radius: 4px; background-color: <?= htmlspecialchars($c['cor'], ENT_QUOTES, 'UTF-8') ?>; flex-shrink: 0;" title="Cor da conta"></div>
-                                    <div>
-                                        <div class="fw-bold d-flex align-items-center flex-wrap gap-1" style="color: var(--symo-on-surface);">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold d-flex align-items-center flex-wrap gap-1" style="color: var(--symo-on-surface);">
                                             <span><?= htmlspecialchars($c['nome'], ENT_QUOTES, 'UTF-8') ?></span>
                                             <?php if (!$ehProprietario): ?>
                                                 <span class="badge rounded-pill" style="background-color: var(--symo-primary-fixed); color: var(--symo-on-primary-fixed); font-size: 0.7rem;" title="Conta compartilhada com você">
-                                                    <i class="bi bi-people-fill me-1"></i>Compartilhada por <?= htmlspecialchars((string) ($c['proprietario_nome'] ?? 'Titular'), ENT_QUOTES, 'UTF-8') ?>
+                                                    <i class="bi bi-people-fill"></i>Compartilhada por <?= htmlspecialchars((string) ($c['proprietario_nome'] ?? 'Titular'), ENT_QUOTES, 'UTF-8') ?>
                                                 </span>
                                             <?php elseif ($qtdAtivos > 0 || $qtdPendentes > 0): ?>
                                                 <span class="badge rounded-pill" style="background-color: var(--symo-primary-fixed); color: var(--symo-on-primary-fixed); font-size: 0.7rem;" title="Você compartilha esta conta">
-                                                    <i class="bi bi-people-fill me-1"></i>Compartilhada (<?= $qtdAtivos ?><?= $qtdPendentes > 0 ? " + {$qtdPendentes} pend." : '' ?>)
+                                                    <i class="bi bi-people-fill"></i>Compartilhada (<?= $qtdAtivos ?><?= $qtdPendentes > 0 ? " + {$qtdPendentes} pend." : '' ?>)
                                                 </span>
                                             <?php endif; ?>
                                             <?php if ((int) $c['considerar_no_saldo_atual'] === 0): ?>
                                                 <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.68rem;" title="Oculta do Dashboard">
-                                                    <i class="bi bi-eye-slash me-1"></i>Fora do Dashboard
+                                                    <i class="bi bi-eye-slash"></i>Fora do Dashboard
                                                 </span>
                                             <?php endif; ?>
                                         </div>
@@ -116,25 +129,25 @@ $csrf = CsrfHelper::getToken();
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td class="symo-m-meta" data-label="Tipo">
                                 <span class="badge text-bg-light border text-capitalize">
                                     <?= htmlspecialchars($c['tipo'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </td>
-                            <td class="text-end tabular-nums text-muted">
+                            <td class="text-end tabular-nums text-muted symo-m-meta" data-label="Saldo Inicial">
                                 <?= FormatHelper::currency((float) $c['saldo_inicial']) ?>
                             </td>
-                            <td class="text-end tabular-nums fw-bold <?= (float)$c['saldo_atual'] >= 0 ? 'text-success' : 'text-danger' ?>">
+                            <td class="text-end tabular-nums fw-bold symo-m-value <?= (float)$c['saldo_atual'] >= 0 ? 'text-success' : 'text-danger' ?>">
                                 <?= FormatHelper::currency((float) $c['saldo_atual']) ?>
                             </td>
-                            <td class="text-center">
+                            <td class="text-center symo-m-meta" data-label="Status">
                                 <?php if ($c['status'] === 'ativa'): ?>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Ativa</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Ativa</span>
                                 <?php else: ?>
-                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">Inativa</span>
+                                    <span class="badge bg-secondary-subtle text-secondary border">Inativa</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end" style="padding-right: 1.5rem;">
+                            <td class="text-end symo-m-actions" style="padding-right: 1.5rem;">
                                 <div class="symo-action-group">
                                     <!-- Botão Compartilhamento (Proprietário gerencia participantes / Participante vê acesso e preferência de Dashboard) -->
                                     <button type="button" class="symo-action-btn symo-action-icon symo-action-neutral"
