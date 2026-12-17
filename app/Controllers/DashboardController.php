@@ -39,7 +39,7 @@ class DashboardController extends Controller
         $anoAtual = (int) date('Y');
 
         $mes = !empty($_GET['mes']) ? max(1, min(12, (int) $_GET['mes'])) : $mesAtual;
-        $ano = !empty($_GET['ano']) ? (int) $_GET['ano'] : $anoAtual;
+        $ano = !empty($_GET['ano']) ? max(2000, min(2100, (int) $_GET['ano'])) : $anoAtual;
 
         // 1. Saldo Atual das contas ativas marcadas para inclusão no Dashboard
         $saldoAtual = $this->accountModel->getCurrentBalance();

@@ -805,35 +805,107 @@ html.symo-sidebar-animate .sidebar-symo {
   }
 }
 
-/* Navegação de mês (Investimentos) */
+/* Navegação unificada de Mês/Ano (Dashboard e Investimentos) */
 .symo-month-nav {
   display: inline-flex;
   align-items: stretch;
+  max-width: 100%;
   border: 1px solid var(--symo-neutral-300);
   border-radius: var(--symo-rounded-default);
-  background-color: #ffffff;
+  background-color: var(--symo-surface-container-lowest, #ffffff);
+  box-shadow: var(--symo-shadow-soft);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .symo-month-nav > a,
-.symo-month-nav > span {
+.symo-month-nav > span,
+.symo-month-nav > .symo-month-nav-trigger {
   display: inline-flex;
   align-items: center;
-  padding: 0.25rem 0.75rem;
+  justify-content: center;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--symo-primary-brand);
   text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.symo-month-nav > span {
+.symo-month-nav > a {
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 0.3rem 0.55rem;
+  color: var(--symo-primary-brand);
+}
+
+.symo-month-nav > span,
+.symo-month-nav > .symo-month-nav-trigger {
+  min-width: 0;
+  padding: 0.3rem 0.72rem;
+  gap: 0.35rem;
   color: var(--symo-on-surface);
+  background: transparent;
+  border: 0;
   border-left: 1px solid var(--symo-neutral-200);
   border-right: 1px solid var(--symo-neutral-200);
+  white-space: nowrap;
 }
 
-.symo-month-nav > a:hover {
-  background-color: var(--symo-surface-container-low);
+.symo-month-nav > .symo-month-nav-trigger {
+  cursor: pointer;
+}
+
+.symo-month-nav > .symo-month-nav-trigger .symo-month-nav-caret {
+  font-size: 0.68em;
+  opacity: 0.6;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.symo-month-nav > a:hover,
+.symo-month-nav > a:focus-visible,
+.symo-month-nav > .symo-month-nav-trigger:hover,
+.symo-month-nav > .symo-month-nav-trigger:focus-visible {
+  background-color: rgba(111, 2, 255, 0.06);
+  outline: none;
+}
+
+.symo-month-nav > .symo-month-nav-trigger:hover .symo-month-nav-caret,
+.symo-month-nav > .symo-month-nav-trigger:focus-visible .symo-month-nav-caret {
+  opacity: 1;
+  color: var(--symo-primary-brand);
+}
+
+.symo-month-nav-lg {
+  min-height: 46px;
+}
+
+.symo-month-nav-lg > a {
+  min-width: 32px;
+  padding: 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.symo-month-nav-lg > .symo-month-nav-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0.4rem;
+  gap: 0.28rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.symo-month-nav-compact {
+  min-height: 34px;
+}
+
+.symo-month-nav-compact > a {
+  min-width: 32px;
+  padding: 0 0.45rem;
+  font-size: 0.8rem;
+}
+
+.symo-month-nav-compact > .symo-month-nav-trigger {
+  padding: 0 0.62rem;
+  font-size: 0.8rem;
 }
 
 .symo-back-link {
@@ -1122,13 +1194,37 @@ html[data-bs-theme="dark"].is-scrolling,
 }
 
 [data-bs-theme="dark"] .symo-month-nav {
-  background-color: var(--symo-surface-container-lowest);
-  border-color: var(--symo-neutral-300);
+  background-color: #1c1c22;
+  border-color: #35353f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+[data-bs-theme="dark"] .symo-month-nav > span,
+[data-bs-theme="dark"] .symo-month-nav > .symo-month-nav-trigger {
+  color: #f4f4f6;
+  border-left-color: #2e2e38;
+  border-right-color: #2e2e38;
 }
 
 [data-bs-theme="dark"] .symo-month-nav > a,
 [data-bs-theme="dark"] .symo-back-link {
-  color: var(--symo-primary-text);
+  color: #a78bfa;
+}
+
+[data-bs-theme="dark"] .symo-month-nav > a:hover,
+[data-bs-theme="dark"] .symo-month-nav > a:focus-visible,
+[data-bs-theme="dark"] .symo-month-nav > .symo-month-nav-trigger:hover,
+[data-bs-theme="dark"] .symo-month-nav > .symo-month-nav-trigger:focus-visible {
+  background-color: #27272f;
+}
+
+[data-bs-theme="dark"] .symo-month-nav > a:hover {
+  color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .symo-month-nav > .symo-month-nav-trigger:hover .symo-month-nav-caret,
+[data-bs-theme="dark"] .symo-month-nav > .symo-month-nav-trigger:focus-visible .symo-month-nav-caret {
+  color: #c4b5fd;
 }
 
 [data-bs-theme="dark"] .table {
@@ -2816,4 +2912,457 @@ dialog.symo-confirm-dialog[open]:where(:not([data-closing]))::backdrop {
   min-height: 38px;
   padding: 0.45rem 1rem;
   font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   Etapa 21.6 — Modal Seletor de Mês/Ano, Ações Dashboard e Gráficos Mobile
+   ========================================================================== */
+dialog.symo-month-picker-dialog {
+  width: min(364px, calc(100vw - 2rem));
+}
+
+.symo-month-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--symo-neutral-200);
+}
+
+[data-bs-theme="dark"] .symo-month-picker-header {
+  border-bottom-color: #2c2c35;
+}
+
+.symo-month-picker-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+  background-color: rgba(111, 2, 255, 0.1);
+  color: var(--symo-primary-brand);
+}
+
+[data-bs-theme="dark"] .symo-month-picker-icon {
+  background-color: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
+.symo-month-picker-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--symo-on-surface);
+  line-height: 1.25;
+}
+
+.symo-month-picker-close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--symo-outline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.symo-month-picker-close:hover,
+.symo-month-picker-close:focus-visible {
+  background-color: var(--symo-surface-container-low);
+  color: var(--symo-on-surface);
+  outline: none;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-close:hover,
+[data-bs-theme="dark"] .symo-month-picker-close:focus-visible {
+  background-color: #27272f;
+  color: #f4f4f6;
+}
+
+.symo-month-picker-body {
+  padding: 1.15rem 1.25rem;
+}
+
+.symo-month-picker-year-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  margin-bottom: 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--symo-surface-container-low);
+  border: 1px solid var(--symo-neutral-200);
+}
+
+[data-bs-theme="dark"] .symo-month-picker-year-bar {
+  background-color: #1f1f24;
+  border-color: #2e2e38;
+}
+
+.symo-month-picker-year-btn {
+  width: 38px;
+  height: 36px;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--symo-primary-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.symo-month-picker-year-btn:hover:not(:disabled),
+.symo-month-picker-year-btn:focus-visible:not(:disabled) {
+  background-color: rgba(111, 2, 255, 0.1);
+  outline: none;
+}
+
+.symo-month-picker-year-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-year-btn {
+  color: #a78bfa;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-year-btn:hover:not(:disabled),
+[data-bs-theme="dark"] .symo-month-picker-year-btn:focus-visible:not(:disabled) {
+  background-color: #2c2c35;
+  color: #c4b5fd;
+}
+
+.symo-month-picker-year-label {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--symo-on-surface);
+  letter-spacing: 0.01em;
+}
+
+.symo-month-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.symo-month-picker-cell {
+  position: relative;
+  min-height: 44px;
+  padding: 0.5rem 0.4rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--symo-neutral-200);
+  background-color: var(--symo-surface-container-lowest, #ffffff);
+  color: var(--symo-on-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.symo-month-picker-cell:hover,
+.symo-month-picker-cell:focus-visible {
+  background-color: rgba(111, 2, 255, 0.08);
+  border-color: rgba(111, 2, 255, 0.35);
+  color: var(--symo-primary-brand);
+  outline: none;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-cell {
+  background-color: #1f1f24;
+  border-color: #2e2e38;
+  color: #e4e4e7;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-cell:hover,
+[data-bs-theme="dark"] .symo-month-picker-cell:focus-visible {
+  background-color: rgba(167, 139, 250, 0.16);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #f4f4f6;
+}
+
+.symo-month-picker-cell.is-today:not(.is-selected) {
+  border-color: rgba(111, 2, 255, 0.45);
+  color: var(--symo-primary-brand);
+}
+
+.symo-month-picker-cell.is-today:not(.is-selected)::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--symo-primary-brand);
+}
+
+[data-bs-theme="dark"] .symo-month-picker-cell.is-today:not(.is-selected) {
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-cell.is-today:not(.is-selected)::after {
+  background-color: #a78bfa;
+}
+
+.symo-month-picker-cell.is-selected {
+  background-color: var(--symo-primary-brand);
+  border-color: var(--symo-primary-brand);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(111, 2, 255, 0.28);
+}
+
+.symo-month-picker-cell.is-selected:hover,
+.symo-month-picker-cell.is-selected:focus-visible {
+  background-color: var(--symo-primary);
+  border-color: var(--symo-primary);
+  color: #ffffff;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-cell.is-selected {
+  background-color: #6f02ff;
+  border-color: #8b5cf6;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(111, 2, 255, 0.4);
+}
+
+.symo-month-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.9rem 1.25rem;
+  background-color: var(--symo-surface-container-low);
+  border-top: 1px solid var(--symo-neutral-200);
+}
+
+[data-bs-theme="dark"] .symo-month-picker-footer {
+  background-color: #141418;
+  border-top-color: #2c2c35;
+}
+
+.symo-month-picker-today-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(111, 2, 255, 0.24);
+  background-color: rgba(111, 2, 255, 0.08);
+  color: var(--symo-primary-brand);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.symo-month-picker-today-btn:hover,
+.symo-month-picker-today-btn:focus-visible {
+  background-color: rgba(111, 2, 255, 0.15);
+  border-color: rgba(111, 2, 255, 0.4);
+  outline: none;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-today-btn {
+  background-color: rgba(139, 92, 246, 0.16);
+  border-color: rgba(167, 139, 250, 0.32);
+  color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .symo-month-picker-today-btn:hover,
+[data-bs-theme="dark"] .symo-month-picker-today-btn:focus-visible {
+  background-color: rgba(139, 92, 246, 0.26);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.symo-month-picker-footer .symo-confirm-btn-cancel {
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+}
+
+/* Barra de ações do Dashboard e responsividade mobile do seletor de mês */
+.symo-dashboard-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.symo-dashboard-actions .symo-month-nav-lg,
+.symo-dashboard-actions .btn-symo-primary {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 575.98px) {
+  .symo-dashboard-actions {
+    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+  }
+
+  .symo-dashboard-actions .symo-month-nav-lg > a {
+    min-width: 44px;
+  }
+
+  .symo-month-nav-compact > a {
+    min-width: 30px;
+    padding: 0 0.38rem;
+  }
+
+  .symo-month-nav-compact > .symo-month-nav-trigger {
+    padding: 0 0.52rem;
+    font-size: 0.78rem;
+    gap: 0.25rem;
+  }
+}
+
+/* Gráfico Evolução Financeira — Paginação Mobile (3 meses) + Swipe */
+.symo-chart-swipe-area {
+  position: relative;
+  height: 280px;
+  touch-action: pan-y;
+}
+
+.symo-chart-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.symo-chart-dot-income {
+  background-color: #10b981;
+}
+
+.symo-chart-dot-expense {
+  background-color: #ef4444;
+}
+
+.symo-chart-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--symo-neutral-200);
+}
+
+[data-bs-theme="dark"] .symo-chart-pager {
+  border-top-color: #2c2c35;
+}
+
+.symo-chart-pager-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 0.5rem;
+  border: 1px solid var(--symo-neutral-300);
+  background-color: var(--symo-surface-container-lowest, #ffffff);
+  color: var(--symo-primary-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.symo-chart-pager-btn:hover:not(:disabled),
+.symo-chart-pager-btn:focus-visible:not(:disabled) {
+  background-color: rgba(111, 2, 255, 0.08);
+  border-color: rgba(111, 2, 255, 0.35);
+  outline: none;
+}
+
+.symo-chart-pager-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+[data-bs-theme="dark"] .symo-chart-pager-btn {
+  background-color: #1f1f24;
+  border-color: #35353f;
+  color: #a78bfa;
+}
+
+[data-bs-theme="dark"] .symo-chart-pager-btn:hover:not(:disabled),
+[data-bs-theme="dark"] .symo-chart-pager-btn:focus-visible:not(:disabled) {
+  background-color: #27272f;
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #c4b5fd;
+}
+
+.symo-chart-pager-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  min-width: 0;
+}
+
+.symo-chart-pager-range {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--symo-on-surface);
+  white-space: nowrap;
+}
+
+.symo-chart-pager-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.symo-chart-pager-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--symo-neutral-300);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.symo-chart-pager-dot.is-active {
+  width: 20px;
+  background-color: var(--symo-primary-brand);
+}
+
+[data-bs-theme="dark"] .symo-chart-pager-dot {
+  background-color: #3f3f4a;
+}
+
+[data-bs-theme="dark"] .symo-chart-pager-dot.is-active {
+  background-color: #8b5cf6;
+}
+
+.symo-top-cat-row {
+  border-bottom: 1px solid var(--symo-neutral-200);
+}
+
+.symo-top-cat-row:last-child {
+  border-bottom: 0;
+}
+
+[data-bs-theme="dark"] .symo-top-cat-row {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
 }

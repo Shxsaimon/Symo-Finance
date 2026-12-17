@@ -9,11 +9,34 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 ## Categorias de Alterações
 
 - **Adicionado:** para novas funcionalidades, telas, opções ou capacidades.
-- **Modificado:** para alterações em funcionalidades ou comportamentos existentes.
+- **Modificado:*  * para alterações em funcionalidades ou comportamentos existentes.
 - **Descontinuado:** para recursos que serão removidos em versões futuras (aviso prévio).
 - **Removido:** para recursos que foram efetivamente removidos do sistema.
 - **Corrigido:** para qualquer correção de bug, erro de cálculo, falha visual ou link quebrado.
 - **Segurança:** para correções preventivas de vulnerabilidades ou melhorias de isolamento/proteção.
+
+---
+
+## [2.12.0] — 2026-12-17 — Seletor Unificado de Mês/Ano e Gráficos do Dashboard Adaptados ao Mobile e Temas (Fase 21 — Etapa 21.6 · Parte 1)
+
+### Adicionado
+- **Seletor Unificado de Mês/Ano com Picker Central (`feedback-components.php`, `public/js/app.js`, `public/css/custom.css`, `dashboard/index.php`, `investments/index.php` e `investments/show.php`):**
+  - Substituídos os dois `<select>` separados do cabeçalho do Dashboard pelo componente unificado `< Mês/Ano >` (`.symo-month-nav`) com navegação por setas (incluindo virada de ano automática), botão central clicável e mesma altura, fonte (`1rem`) e largura do botão **Novo Lançamento** via CSS Grid (`repeat(2, 1fr)`);
+  - Criado o modal nativo global `#symoMonthPickerDialog` (`<dialog closedby="any">` com fallback de light-dismiss, suporte a teclado e atalho rápido **Mês atual**) com grade `4×3` dos meses (`Jan`–`Dez`) e alternador de ano (`2000`–`2100`), estilizado nos temas claro e escuro grafite neutro;
+  - Aplicado o mesmo picker central clicável também nos seletores de período de **Investimentos** (`/investimentos` e `/investimentos/{id}`), preservando os filtros ativos na URL.
+- **Paginação Mobile de 3 Meses e Suporte a Swipe no Gráfico de Evolução Financeira (`app/Views/dashboard/index.php` e `public/css/custom.css`):**
+  - No mobile (`< 768px`), o gráfico *Evolução Financeira (Últimos 6 Meses)* passa a exibir **3 meses por vez** em largura confortável (iniciando pelos 3 meses mais recentes), com controles discretos `<` / `>`, indicador de intervalo/páginas, suporte a **arraste/swipe horizontal** no canvas sem interferir na rolagem vertical da página e proporção ajustada das colunas (`borderRadius: 4` no mobile vs. `6` no desktop);
+  - Mantida a visualização integral de 6 meses no desktop (`>= 768px`), com transição automática ao redimensionar, escala Y proporcional ao semestre e rótulos compactos (`k`/`M`) no eixo Y mobile.
+
+### Modificado
+- **Tooltips e Harmonização de Cores do Chart.js nos Modos Claro e Escuro (`app/Views/dashboard/index.php`):**
+  - Tooltips de ambos os gráficos (*Evolução Financeira* e *Despesas por Categoria*) estilizados conforme o Design System do Symo nos dois temas, exibindo também o **Balanço do mês** no rodapé do tooltip de barras e **valor + percentual** no Donut com `hoverOffset` suave;
+  - Eliminado o halo branco pixelado nos indicadores de cor dos tooltips (`multiKeyBackground: 'transparent'`) com cálculo de **contraste WCAG adaptativo** (borda limpa de `1px` aplicada automaticamente apenas quando a cor da categoria tiver baixo contraste em relação ao fundo do tema ativo);
+  - Atualização ao vivo de ambos os gráficos (Barras e Donut) ao alternar o tema via evento `symo:themechange`.
+
+### Corrigido
+- **Corte de setas do seletor de Mês/Ano no mobile (`public/css/custom.css`, `investments/index.php`, `investments/show.php` e `dashboard/index.php`):**
+  - Corrigido o transbordamento horizontal que escondia a seta direita do `.symo-month-nav` em telas pequenas de smartphone, adotando quebra flexível segura, rótulo compacto no mobile (`Jan/2026`–`Dez/2026`) nos cards de Investimentos e barra em largura total com alvos de toque de `44px` no Dashboard mobile.
 
 ---
 

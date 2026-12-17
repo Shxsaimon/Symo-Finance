@@ -407,7 +407,7 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
 ---
 
 ### Fase 21 — Revisão Geral de UX/UI, Design Tokens e Padronização de Componentes Frontend
-- **Estado:** Em progresso (Etapas 21.1 a 21.5/6 concluídas).
+- **Estado:** Em progresso (Etapas 21.1 a 21.5 e 21.6 · Parte 1 concluídas).
 - **Objetivo:** Reformulação completa da experiência visual, de feedback e ergonômica do Symo, substituindo interações nativas do navegador e layouts densos de estilo contábil/ERP por uma interface moderna, consistente, acolhedora e fluida tanto no desktop quanto no mobile.
 - **Regras já alinhadas:**
   - **Temas e Cores:**
@@ -452,10 +452,10 @@ Este documento detalha o planejamento de implementação fase a fase dos grandes
     - [x] Implementar validação visual com mensagens sob os campos e máscaras monetárias/datas fluidas.
     - [x] Redesenhar tabelas desktop com estilo moderno e implementar visualização em cards empilhados no mobile.
     - [x] Revisar e implementar empty states ilustrados com CTAs diretos em todas as listagens.
-  - **Etapa 21.6 — Dashboard, Gráficos e Revisão Tela a Tela:**
-    - [ ] Padronizar o seletor de Mês/Ano do Dashboard com setas e picker central.
-    - [ ] Adaptar o gráfico de evolução financeira de 6 meses para visualização em 3 meses paginados no mobile e harmonizar tooltips/cores do Chart.js nos dois temas.
-    - [ ] Executar revisão e refinamento tela a tela em todo o sistema.
+  - **Etapa 21.6 — Dashboard, Gráficos e Revisão Tela a Tela (Parte 1/2 concluída — `v2.12.0`):**
+    - [x] Padronizar o seletor de Mês/Ano do Dashboard com setas e picker central (estendido também a Investimentos e corrigido para telas mobile).
+    - [x] Adaptar o gráfico de evolução financeira de 6 meses para visualização em 3 meses paginados no mobile (com swipe horizontal) e harmonizar tooltips/cores do Chart.js nos dois temas.
+    - [ ] Executar revisão e refinamento tela a tela em todo o sistema e encerrar a documentação final da fase.
 - **Critérios de aceite:** 100% das telas harmonizadas; nenhum `confirm()` nativo em uso; alternância de tema fluida; mobile sem rolagem horizontal em tabelas; gráficos legíveis em telas pequenas; formulários com validação clara e proteção contra duplo clique.
 
 ---

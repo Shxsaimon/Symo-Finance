@@ -11,6 +11,11 @@ $mesesNomes = [
     5 => 'Maio', 6 => 'Junho', 7 => 'Julho', 8 => 'Agosto',
     9 => 'Setembro', 10 => 'Outubro', 11 => 'Novembro', 12 => 'Dezembro'
 ];
+$mesesCurtos = [
+    1 => 'Jan', 2 => 'Fev', 3 => 'Mar', 4 => 'Abr',
+    5 => 'Mai', 6 => 'Jun', 7 => 'Jul', 8 => 'Ago',
+    9 => 'Set', 10 => 'Out', 11 => 'Nov', 12 => 'Dez'
+];
 $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $mesAnterior = (new DateTimeImmutable(sprintf('%04d-%02d-01', $ano, $mes)))->modify('-1 month');
 $mesSeguinte = (new DateTimeImmutable(sprintf('%04d-%02d-01', $ano, $mes)))->modify('+1 month');
@@ -49,12 +54,24 @@ $qs = $qsFiltros($filters);
     </div>
     <div class="col-12 col-md-6">
         <div class="symo-card h-100">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
                 <span class="label-caps text-secondary"><i class="bi bi-graph-up-arrow me-1"></i> Rendimentos do Mês</span>
-                <div class="symo-month-nav">
-                    <a href="<?= BASE_URL ?>/investimentos?mes=<?= $mesAnterior->format('n') ?>&amp;ano=<?= $mesAnterior->format('Y') ?><?= $e($qs) ?>" aria-label="Mês anterior"><i class="bi bi-chevron-left"></i></a>
-                    <span><?= $mesesNomes[$mes] ?>/<?= $ano ?></span>
-                    <a href="<?= BASE_URL ?>/investimentos?mes=<?= $mesSeguinte->format('n') ?>&amp;ano=<?= $mesSeguinte->format('Y') ?><?= $e($qs) ?>" aria-label="Próximo mês"><i class="bi bi-chevron-right"></i></a>
+                <div class="symo-month-nav symo-month-nav-compact">
+                    <a href="<?= BASE_URL ?>/investimentos?mes=<?= $mesAnterior->format('n') ?>&amp;ano=<?= $mesAnterior->format('Y') ?><?= $e($qs) ?>" aria-label="Mês anterior" title="Mês anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                    <button type="button"
+                            class="symo-month-nav-trigger"
+                            data-symo-month-picker
+                            data-month="<?= (int) $mes ?>"
+                            data-year="<?= (int) $ano ?>"
+                            data-url-base="<?= BASE_URL ?>/investimentos"
+                            data-url-extra="<?= $e(ltrim($qs, '&')) ?>"
+                            data-picker-title="Período de rendimentos"
+                            aria-label="Selecionar mês e ano: <?= $mesesNomes[$mes] ?> de <?= $ano ?>"
+                            title="Selecionar mês e ano">
+                        <span><span class="d-none d-sm-inline"><?= $mesesNomes[$mes] ?></span><span class="d-sm-none"><?= $mesesCurtos[$mes] ?></span>/<?= $ano ?></span>
+                        <i class="bi bi-chevron-down symo-month-nav-caret" aria-hidden="true"></i>
+                    </button>
+                    <a href="<?= BASE_URL ?>/investimentos?mes=<?= $mesSeguinte->format('n') ?>&amp;ano=<?= $mesSeguinte->format('Y') ?><?= $e($qs) ?>" aria-label="Próximo mês" title="Próximo mês"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
                 </div>
             </div>
             <div class="fs-2 fw-bold tabular-nums text-success"><?= FormatHelper::currency($rendimentoMes) ?></div>

@@ -1262,6 +1262,201 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.SymoConfirm = openSymoConfirm;
 
+    // 4.1b. Modal Nativo Global de Seleção de Mês/Ano (<dialog>, Etapa 21.6)
+    const monthPickerDialog = document.getElementById('symoMonthPickerDialog');
+    if (monthPickerDialog) {
+        const pickerTitleEl = document.getElementById('symoMonthPickerTitle');
+        const pickerYearLabel = document.getElementById('symoMonthPickerYearLabel');
+        const pickerPrevYearBtn = document.getElementById('symoMonthPickerPrevYear');
+        const pickerNextYearBtn = document.getElementById('symoMonthPickerNextYear');
+        const pickerCloseBtn = document.getElementById('symoMonthPickerCloseBtn');
+        const pickerCancelBtn = document.getElementById('symoMonthPickerCancelBtn');
+        const pickerTodayBtn = document.getElementById('symoMonthPickerTodayBtn');
+        const pickerCells = Array.from(monthPickerDialog.querySelectorAll('[data-picker-month]'));
+
+        const MIN_PICKER_YEAR = 2000;
+        const MAX_PICKER_YEAR = 2100;
+
+        let pickerState = {
+            selectedMonth: 1,
+            selectedYear: new Date().getFullYear(),
+            viewYear: new Date().getFullYear(),
+            urlBase: '',
+            urlExtra: '',
+            onSelect: null,
+        };
+
+        const renderMonthPicker = () => {
+            const now = new Date();
+            const nowMonth = now.getMonth() + 1;
+            const nowYear = now.getFullYear();
+
+            if (pickerYearLabel) {
+                pickerYearLabel.textContent = String(pickerState.viewYear);
+            }
+            if (pickerPrevYearBtn) {
+                pickerPrevYearBtn.disabled = pickerState.viewYear <= MIN_PICKER_YEAR;
+            }
+            if (pickerNextYearBtn) {
+                pickerNextYearBtn.disabled = pickerState.viewYear >= MAX_PICKER_YEAR;
+            }
+
+            pickerCells.forEach((btn) => {
+                const m = Number(btn.getAttribute('data-picker-month'));
+                const isSelected = (m === pickerState.selectedMonth && pickerState.viewYear === pickerState.selectedYear);
+                const isToday = (m === nowMonth && pickerState.viewYear === nowYear);
+                btn.classList.toggle('is-selected', isSelected);
+                btn.classList.toggle('is-today', isToday);
+                btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
+        };
+
+        const navigateToSelectedPeriod = (month, year) => {
+            if (typeof pickerState.onSelect === 'function') {
+                const cb = pickerState.onSelect;
+                closeDialogSmoothly(monthPickerDialog, 'select');
+                cb(month, year);
+                return;
+            }
+
+            const base = pickerState.urlBase || window.location.pathname;
+            try {
+                const target = new URL(base, window.location.origin);
+                // Garante estritamente navegação interna na mesma origem
+                if (target.origin !== window.location.origin) {
+                    closeDialogSmoothly(monthPickerDialog, 'cancel');
+                    return;
+                }
+                const params = new URLSearchParams(target.search);
+                if (pickerState.urlExtra) {
+                    const extraParams = new URLSearchParams(pickerState.urlExtra.replace(/^[?&]+/, ''));
+                    extraParams.forEach((val, key) => {
+                        if (key !== 'mes' && key !== 'ano') {
+                            params.set(key, val);
+                        }
+                    });
+                }
+                params.set('mes', String(month));
+                params.set('ano', String(year));
+                target.search = params.toString();
+                closeDialogSmoothly(monthPickerDialog, 'select');
+                window.location.assign(target.pathname + target.search + target.hash);
+            } catch (e) {
+                closeDialogSmoothly(monthPickerDialog, 'cancel');
+            }
+        };
+
+        const openMonthPicker = (opts = {}) => {
+            if (typeof monthPickerDialog.showModal !== 'function') return;
+            const now = new Date();
+            const m = Math.max(1, Math.min(12, Number(opts.month) || (now.getMonth() + 1)));
+            const y = Math.max(MIN_PICKER_YEAR, Math.min(MAX_PICKER_YEAR, Number(opts.year) || now.getFullYear()));
+
+            pickerState = {
+                selectedMonth: m,
+                selectedYear: y,
+                viewYear: y,
+                urlBase: typeof opts.urlBase === 'string' ? opts.urlBase : window.location.pathname,
+                urlExtra: typeof opts.urlExtra === 'string' ? opts.urlExtra : '',
+                onSelect: typeof opts.onSelect === 'function' ? opts.onSelect : null,
+            };
+
+            if (pickerTitleEl) {
+                pickerTitleEl.textContent = opts.title || 'Selecionar período';
+            }
+
+            renderMonthPicker();
+            monthPickerDialog.returnValue = '';
+            monthPickerDialog.showModal();
+
+            const activeCell = pickerCells.find((btn) => Number(btn.getAttribute('data-picker-month')) === m);
+            if (activeCell) {
+                activeCell.focus();
+            }
+        };
+
+        // Isolamento de foco/Esc perante modais Bootstrap
+        monthPickerDialog.addEventListener('focusin', (e) => e.stopPropagation());
+        monthPickerDialog.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') e.stopPropagation();
+        });
+
+        // Fallback de clique fora (light-dismiss) para navegadores sem closedby (ex.: Safari)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutsidePicker = (e) => {
+                const r = monthPickerDialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutsidePicker = false;
+            monthPickerDialog.addEventListener('pointerdown', (e) => {
+                pressedOutsidePicker = isOutsidePicker(e);
+            });
+            monthPickerDialog.addEventListener('pointerup', (e) => {
+                if (pressedOutsidePicker && isOutsidePicker(e)) {
+                    closeDialogSmoothly(monthPickerDialog, 'cancel');
+                }
+            });
+        }
+
+        monthPickerDialog.addEventListener('cancel', (e) => {
+            if (!supportsTopLayerExit()) {
+                e.preventDefault();
+                closeDialogSmoothly(monthPickerDialog, 'cancel');
+            }
+        });
+
+        monthPickerDialog.addEventListener('close', () => {
+            monthPickerDialog.returnValue = '';
+        });
+
+        pickerPrevYearBtn?.addEventListener('click', () => {
+            if (pickerState.viewYear > MIN_PICKER_YEAR) {
+                pickerState.viewYear -= 1;
+                renderMonthPicker();
+            }
+        });
+
+        pickerNextYearBtn?.addEventListener('click', () => {
+            if (pickerState.viewYear < MAX_PICKER_YEAR) {
+                pickerState.viewYear += 1;
+                renderMonthPicker();
+            }
+        });
+
+        pickerCells.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const chosenMonth = Number(btn.getAttribute('data-picker-month'));
+                if (chosenMonth >= 1 && chosenMonth <= 12) {
+                    navigateToSelectedPeriod(chosenMonth, pickerState.viewYear);
+                }
+            });
+        });
+
+        pickerTodayBtn?.addEventListener('click', () => {
+            const now = new Date();
+            navigateToSelectedPeriod(now.getMonth() + 1, now.getFullYear());
+        });
+
+        pickerCloseBtn?.addEventListener('click', () => closeDialogSmoothly(monthPickerDialog, 'cancel'));
+        pickerCancelBtn?.addEventListener('click', () => closeDialogSmoothly(monthPickerDialog, 'cancel'));
+
+        // Delegação de clique para qualquer gatilho [data-symo-month-picker]
+        document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('[data-symo-month-picker]');
+            if (!trigger) return;
+            e.preventDefault();
+            openMonthPicker({
+                month: trigger.getAttribute('data-month'),
+                year: trigger.getAttribute('data-year'),
+                urlBase: trigger.getAttribute('data-url-base') || window.location.pathname,
+                urlExtra: trigger.getAttribute('data-url-extra') || '',
+                title: trigger.getAttribute('data-picker-title') || 'Selecionar período',
+            });
+        });
+
+        window.SymoMonthPicker = { open: openMonthPicker };
+    }
+
     // 4.2. Proteção Anti-Duplo Clique, Spinner de Loading e Confirmação Declarativa em Formulários
     const setFormLoadingState = (form, submitter) => {
         if (!form || form.dataset.symoSubmitting === '1') return;

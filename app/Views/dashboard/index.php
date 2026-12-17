@@ -12,7 +12,13 @@ $mesesNomes = [
     5 => 'Mai', 6 => 'Jun', 7 => 'Jul', 8 => 'Ago',
     9 => 'Set', 10 => 'Out', 11 => 'Nov', 12 => 'Dez'
 ];
-$anoAtual = (int) date('Y');
+$mesesCompletos = [
+    1 => 'Janeiro', 2 => 'Fevereiro', 3 => 'Março', 4 => 'Abril',
+    5 => 'Maio', 6 => 'Junho', 7 => 'Julho', 8 => 'Agosto',
+    9 => 'Setembro', 10 => 'Outubro', 11 => 'Novembro', 12 => 'Dezembro'
+];
+$mesAnterior = (new DateTimeImmutable(sprintf('%04d-%02d-01', $ano, $mes)))->modify('-1 month');
+$mesSeguinte = (new DateTimeImmutable(sprintf('%04d-%02d-01', $ano, $mes)))->modify('+1 month');
 $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
 ?>
 <!-- Cabeçalho e Seletor de Período -->
@@ -26,29 +32,34 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
         </p>
     </div>
 
-    <!-- Filtro de Período Dinâmico -->
-    <form method="GET" action="<?= BASE_URL ?>/dashboard" class="d-flex align-items-center gap-2">
-        <select name="mes" class="form-select form-select-sm bg-white shadow-sm fw-semibold" onchange="this.form.submit()">
-            <?php for ($m = 1; $m <= 12; $m++): ?>
-                <option value="<?= $m ?>" <?= ($mes === $m) ? 'selected' : '' ?>>
-                    <?= $mesesNomes[$m] ?>
-                </option>
-            <?php endfor; ?>
-        </select>
+    <!-- Seletor Unificado de Período (< Mês/Ano > com picker central) + Ação Principal -->
+    <div class="symo-dashboard-actions">
+        <div class="symo-month-nav symo-month-nav-lg" role="group" aria-label="Navegação de período do Dashboard">
+            <a href="<?= BASE_URL ?>/dashboard?mes=<?= $mesAnterior->format('n') ?>&amp;ano=<?= $mesAnterior->format('Y') ?>" aria-label="Mês anterior" title="Mês anterior">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </a>
+            <button type="button"
+                    class="symo-month-nav-trigger"
+                    data-symo-month-picker
+                    data-month="<?= (int) $mes ?>"
+                    data-year="<?= (int) $ano ?>"
+                    data-url-base="<?= BASE_URL ?>/dashboard"
+                    data-picker-title="Período do Dashboard"
+                    aria-label="Selecionar mês e ano: <?= $mesesCompletos[$mes] ?> de <?= $ano ?>"
+                    title="Selecionar mês e ano">
+                <span><?= $mesesCompletos[$mes] ?>/<?= $ano ?></span>
+                <i class="bi bi-chevron-down symo-month-nav-caret" aria-hidden="true"></i>
+            </button>
+            <a href="<?= BASE_URL ?>/dashboard?mes=<?= $mesSeguinte->format('n') ?>&amp;ano=<?= $mesSeguinte->format('Y') ?>" aria-label="Próximo mês" title="Próximo mês">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </div>
 
-        <select name="ano" class="form-select form-select-sm bg-white shadow-sm fw-semibold" onchange="this.form.submit()">
-            <?php for ($a = $anoAtual - 2; $a <= $anoAtual + 2; $a++): ?>
-                <option value="<?= $a ?>" <?= ($ano === $a) ? 'selected' : '' ?>>
-                    <?= $a ?>
-                </option>
-            <?php endfor; ?>
-        </select>
-
-        <button type="button" class="btn-symo-primary d-flex align-items-center gap-2 text-nowrap shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovoLancamento">
+        <button type="button" class="btn-symo-primary d-flex align-items-center justify-content-center gap-2 text-nowrap shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovoLancamento">
             <i class="bi bi-plus-lg"></i>
             <span>Novo Lançamento</span>
         </button>
-    </form>
+    </div>
 </div>
 
 <!-- 1. CARDS DE INDICADORES FINANCEIROS (KPIS) -->
@@ -157,18 +168,33 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
     <!-- Gráfico 1: Evolução Financeira (Últimos 6 Meses) -->
     <div class="col-12 col-lg-8">
         <div class="symo-card h-100">
-            <div class="symo-card-header d-flex justify-content-between align-items-center mb-3">
+            <div class="symo-card-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <h3 class="symo-card-title fs-6 mb-0 d-flex align-items-center gap-2">
                     <i class="bi bi-graph-up-arrow" style="color: var(--symo-primary-brand);"></i>
                     <span>Evolução Financeira (Últimos 6 Meses)</span>
                 </h3>
                 <div class="d-flex align-items-center gap-3 small text-muted">
-                    <span class="d-flex align-items-center gap-1"><span style="width: 12px; height: 12px; background: #10B981; border-radius: 3px; display: inline-block;"></span> Receitas</span>
-                    <span class="d-flex align-items-center gap-1"><span style="width: 12px; height: 12px; background: #EF4444; border-radius: 3px; display: inline-block;"></span> Despesas</span>
+                    <span class="d-flex align-items-center gap-1"><span class="symo-chart-dot symo-chart-dot-income"></span> Receitas</span>
+                    <span class="d-flex align-items-center gap-1"><span class="symo-chart-dot symo-chart-dot-expense"></span> Despesas</span>
                 </div>
             </div>
-            <div style="position: relative; height: 280px;">
+            <div class="symo-chart-swipe-area" id="chartEvolucaoSwipeArea">
                 <canvas id="chartEvolucaoMensal"></canvas>
+            </div>
+            <div class="symo-chart-pager d-flex d-md-none" id="chartEvolucaoPager" aria-label="Navegação dos 6 meses no gráfico">
+                <button type="button" class="symo-chart-pager-btn" id="chartEvolucaoPrevBtn" aria-label="Ver 3 meses anteriores">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="symo-chart-pager-center">
+                    <span class="symo-chart-pager-range tabular-nums" id="chartEvolucaoRangeLabel"></span>
+                    <div class="symo-chart-pager-dots" role="tablist" aria-label="Páginas do semestre">
+                        <button type="button" class="symo-chart-pager-dot" data-chart-page="0" role="tab" aria-label="Primeiros 3 meses" aria-selected="false"></button>
+                        <button type="button" class="symo-chart-pager-dot is-active" data-chart-page="1" role="tab" aria-label="Últimos 3 meses" aria-selected="true"></button>
+                    </div>
+                </div>
+                <button type="button" class="symo-chart-pager-btn" id="chartEvolucaoNextBtn" aria-label="Ver 3 meses mais recentes">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
     </div>
@@ -205,12 +231,12 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
                 <!-- Lista de Top Categorias -->
                 <div class="small" style="max-height: 120px; overflow-y: auto;">
                     <?php foreach (array_slice($despesasCategoria, 0, 4) as $cat): ?>
-                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center py-1 symo-top-cat-row">
                             <div class="d-flex align-items-center gap-2 text-truncate">
-                                <span style="width: 10px; height: 10px; background-color: <?= htmlspecialchars($cat['cor'], ENT_QUOTES, 'UTF-8') ?>; border-radius: 50%; display: inline-block;"></span>
+                                <span style="width: 10px; height: 10px; background-color: <?= htmlspecialchars($cat['cor'], ENT_QUOTES, 'UTF-8') ?>; border-radius: 50%; display: inline-block; flex-shrink: 0;"></span>
                                 <span class="fw-semibold text-truncate"><?= htmlspecialchars($cat['nome'], ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
-                            <span class="tabular-nums fw-bold ms-2"><?= FormatHelper::currency((float)$cat['total_valor']) ?> (<?= $cat['percentual'] ?>%)</span>
+                            <span class="tabular-nums fw-bold ms-2 text-nowrap"><?= FormatHelper::currency((float)$cat['total_valor']) ?> (<?= $cat['percentual'] ?>%)</span>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -415,69 +441,233 @@ $balancoPositivo = ((float)$resumoMes['saldo_periodo'] >= 0);
 <!-- 4. SCRIPTS DE RENDERIZAÇÃO DO CHART.JS LOCAL -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const brlFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
     const getChartThemePalette = () => {
         const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
         return {
+            isDark,
             gridColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.06)',
             tickColor: isDark ? '#b4b4bd' : '#6b7280',
+            surfaceBg: isDark ? '#18181b' : '#ffffff',
+            incomeBg: '#10B981',
+            incomeHover: isDark ? '#34D399' : '#059669',
+            expenseBg: '#EF4444',
+            expenseHover: isDark ? '#F87171' : '#DC2626',
+            tooltipBg: isDark ? '#1c1c22' : '#ffffff',
+            tooltipBorder: isDark ? '#35353f' : '#e4e4e7',
+            tooltipTitle: isDark ? '#f4f4f6' : '#18181b',
+            tooltipBody: isDark ? '#d4d4d8' : '#3f3f46',
+            tooltipFooter: isDark ? '#c4b5fd' : '#5300c4',
         };
     };
 
+    const parseColorToRgb = (color) => {
+        if (typeof color !== 'string') return null;
+        const c = color.trim();
+        const hex3 = c.match(/^#([0-9a-f]{3})$/i);
+        if (hex3) {
+            return hex3[1].split('').map(ch => parseInt(ch + ch, 16));
+        }
+        const hex6 = c.match(/^#([0-9a-f]{6})$/i);
+        if (hex6) {
+            return [
+                parseInt(hex6[1].slice(0, 2), 16),
+                parseInt(hex6[1].slice(2, 4), 16),
+                parseInt(hex6[1].slice(4, 6), 16),
+            ];
+        }
+        const rgb = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (rgb) {
+            return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+        }
+        return null;
+    };
+
+    const relativeLuminance = ([r, g, b]) => {
+        const toLinear = (v) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+    };
+
+    const getContrastRatio = (colorA, colorB) => {
+        const rgbA = parseColorToRgb(colorA);
+        const rgbB = parseColorToRgb(colorB);
+        if (!rgbA || !rgbB) return 4.5;
+        const lumA = relativeLuminance(rgbA);
+        const lumB = relativeLuminance(rgbB);
+        return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+    };
+
+    const resolveTooltipSwatchColor = (bgColor) => {
+        const p = getChartThemePalette();
+        const safeBg = (typeof bgColor === 'string' && bgColor.trim() !== '') ? bgColor : '#6F02FF';
+        const needsOutline = getContrastRatio(safeBg, p.tooltipBg) < 2.2;
+        return {
+            backgroundColor: safeBg,
+            borderColor: needsOutline
+                ? (p.isDark ? 'rgba(244, 244, 246, 0.55)' : 'rgba(24, 24, 27, 0.42)')
+                : safeBg,
+            borderWidth: needsOutline ? 1 : 0,
+        };
+    };
+
+    const buildTooltipTheme = (p) => ({
+        backgroundColor: p.tooltipBg,
+        multiKeyBackground: 'transparent',
+        titleColor: p.tooltipTitle,
+        bodyColor: p.tooltipBody,
+        footerColor: p.tooltipFooter,
+        borderColor: p.tooltipBorder,
+        borderWidth: 1,
+        cornerRadius: 10,
+        padding: 12,
+        boxWidth: 9,
+        boxHeight: 9,
+        boxPadding: 6,
+        usePointStyle: true,
+        titleFont: { family: 'Inter', size: 13, weight: '700' },
+        bodyFont: { family: 'Inter', size: 12, weight: '500' },
+        footerFont: { family: 'Inter', size: 12, weight: '700' },
+        footerMarginTop: 8,
+    });
+
+    const formatCompactCurrencyTick = (value, isMobile) => {
+        const num = Number(value) || 0;
+        if (!isMobile) {
+            return 'R$ ' + num.toLocaleString('pt-BR');
+        }
+        const abs = Math.abs(num);
+        if (abs >= 1000000) {
+            return 'R$ ' + (num / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'M';
+        }
+        if (abs >= 1000) {
+            return 'R$ ' + (num / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k';
+        }
+        return 'R$ ' + num.toLocaleString('pt-BR');
+    };
+
     let chartEvolucaoInstance = null;
+    let chartCategoriasInstance = null;
 
     // -------------------------------------------------------------------------
-    // GRÁFICO 1: EVOLUÇÃO MENSAL (BARRAS AGRUPADAS)
+    // GRÁFICO 1: EVOLUÇÃO MENSAL (6 MESES NO DESKTOP / 3 MESES PAGINADOS NO MOBILE)
     // -------------------------------------------------------------------------
     const ctxEvolucao = document.getElementById('chartEvolucaoMensal');
     if (ctxEvolucao) {
         const evolucaoDados = <?= json_encode($evolucaoMensal, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
         const chartPalette = getChartThemePalette();
-        
-        const labels = evolucaoDados.map(item => item.label);
-        const dataReceitas = evolucaoDados.map(item => item.total_receitas);
-        const dataDespesas = evolucaoDados.map(item => item.total_despesas);
+        const mobileMedia = window.matchMedia('(max-width: 767.98px)');
+        const pagerEl = document.getElementById('chartEvolucaoPager');
+        const prevBtn = document.getElementById('chartEvolucaoPrevBtn');
+        const nextBtn = document.getElementById('chartEvolucaoNextBtn');
+        const rangeLabel = document.getElementById('chartEvolucaoRangeLabel');
+        const pagerDots = pagerEl ? Array.from(pagerEl.querySelectorAll('[data-chart-page]')) : [];
+        const swipeArea = document.getElementById('chartEvolucaoSwipeArea');
 
+        const PAGE_SIZE = 3;
+        const totalPages = Math.max(1, Math.ceil(evolucaoDados.length / PAGE_SIZE));
+        let mobilePage = totalPages - 1; // Abre nos 3 meses mais recentes no mobile
+
+        // Teto do eixo Y do semestre para manter proporção justa entre as 2 páginas no mobile
+        const maxSemestre = evolucaoDados.reduce((acc, item) => {
+            return Math.max(acc, Number(item.total_receitas) || 0, Number(item.total_despesas) || 0);
+        }, 0);
+
+        const getVisibleEvolucao = () => {
+            if (!mobileMedia.matches || evolucaoDados.length <= PAGE_SIZE) {
+                return evolucaoDados;
+            }
+            const start = mobilePage * PAGE_SIZE;
+            return evolucaoDados.slice(start, start + PAGE_SIZE);
+        };
+
+        const syncPagerUI = (slice) => {
+            if (!pagerEl) return;
+            if (evolucaoDados.length <= PAGE_SIZE) {
+                pagerEl.classList.add('d-none');
+                return;
+            }
+            if (rangeLabel && slice.length > 0) {
+                const first = slice[0].label || '';
+                const last = slice[slice.length - 1].label || '';
+                rangeLabel.textContent = first === last ? first : `${first} – ${last}`;
+            }
+            if (prevBtn) prevBtn.disabled = mobilePage <= 0;
+            if (nextBtn) nextBtn.disabled = mobilePage >= totalPages - 1;
+            pagerDots.forEach((dot) => {
+                const idx = Number(dot.getAttribute('data-chart-page'));
+                const active = idx === mobilePage;
+                dot.classList.toggle('is-active', active);
+                dot.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+        };
+
+        const initialSlice = getVisibleEvolucao();
+        syncPagerUI(initialSlice);
+
+        const isMobileInit = mobileMedia.matches;
         chartEvolucaoInstance = new Chart(ctxEvolucao, {
             type: 'bar',
             data: {
-                labels: labels,
+                labels: initialSlice.map(item => item.label),
                 datasets: [
                     {
                         label: 'Receitas',
-                        data: dataReceitas,
-                        backgroundColor: '#10B981',
-                        borderRadius: 6,
-                        barPercentage: 0.6,
-                        categoryPercentage: 0.7
+                        data: initialSlice.map(item => Number(item.total_receitas) || 0),
+                        backgroundColor: chartPalette.incomeBg,
+                        hoverBackgroundColor: chartPalette.incomeHover,
+                        borderRadius: isMobileInit ? 4 : 6,
+                        borderSkipped: 'bottom',
+                        barPercentage: isMobileInit ? 0.74 : 0.65,
+                        categoryPercentage: isMobileInit ? 0.76 : 0.72,
+                        maxBarThickness: isMobileInit ? 34 : 28
                     },
                     {
                         label: 'Despesas',
-                        data: dataDespesas,
-                        backgroundColor: '#EF4444',
-                        borderRadius: 6,
-                        barPercentage: 0.6,
-                        categoryPercentage: 0.7
+                        data: initialSlice.map(item => Number(item.total_despesas) || 0),
+                        backgroundColor: chartPalette.expenseBg,
+                        hoverBackgroundColor: chartPalette.expenseHover,
+                        borderRadius: isMobileInit ? 4 : 6,
+                        borderSkipped: 'bottom',
+                        barPercentage: isMobileInit ? 0.74 : 0.65,
+                        categoryPercentage: isMobileInit ? 0.76 : 0.72,
+                        maxBarThickness: isMobileInit ? 34 : 28
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
                 plugins: {
                     legend: {
                         display: false
                     },
                     tooltip: {
+                        ...buildTooltipTheme(chartPalette),
                         callbacks: {
+                            labelColor: function(context) {
+                                const bg = context.dataset?.backgroundColor;
+                                return resolveTooltipSwatchColor(Array.isArray(bg) ? bg[context.dataIndex] : bg);
+                            },
                             label: function(context) {
-                                let label = context.dataset.label || '';
-                                if (label) {
-                                    label += ': ';
-                                }
-                                if (context.parsed.y !== null) {
-                                    label += new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(context.parsed.y);
-                                }
-                                return label;
+                                const label = context.dataset.label || '';
+                                const val = context.parsed.y !== null ? brlFormatter.format(context.parsed.y) : '';
+                                return ` ${label}: ${val}`;
+                            },
+                            footer: function(items) {
+                                if (!items || items.length === 0) return '';
+                                const rec = Number(items.find(i => i.datasetIndex === 0)?.parsed?.y || 0);
+                                const desp = Number(items.find(i => i.datasetIndex === 1)?.parsed?.y || 0);
+                                const balanco = rec - desp;
+                                const sinal = balanco > 0 ? '+' : '';
+                                return `Balanço: ${sinal}${brlFormatter.format(balanco)}`;
                             }
                         }
                     }
@@ -494,12 +684,14 @@ document.addEventListener('DOMContentLoaded', () => {
                             color: chartPalette.tickColor,
                             font: {
                                 family: 'Inter',
-                                size: 12
+                                size: 12,
+                                weight: '500'
                             }
                         }
                     },
                     y: {
                         beginAtZero: true,
+                        suggestedMax: (isMobileInit && maxSemestre > 0) ? maxSemestre : undefined,
                         border: {
                             display: false
                         },
@@ -508,18 +700,84 @@ document.addEventListener('DOMContentLoaded', () => {
                         },
                         ticks: {
                             color: chartPalette.tickColor,
+                            maxTicksLimit: isMobileInit ? 5 : 6,
                             font: {
                                 family: 'Inter',
                                 size: 11
                             },
                             callback: function(value) {
-                                return 'R$ ' + value.toLocaleString('pt-BR');
+                                return formatCompactCurrencyTick(value, mobileMedia.matches);
                             }
                         }
                     }
                 }
             }
         });
+
+        const updateEvolucaoView = (animate = true) => {
+            if (!chartEvolucaoInstance) return;
+            const isMobile = mobileMedia.matches;
+            const slice = getVisibleEvolucao();
+            syncPagerUI(slice);
+
+            chartEvolucaoInstance.data.labels = slice.map(item => item.label);
+            chartEvolucaoInstance.data.datasets[0].data = slice.map(item => Number(item.total_receitas) || 0);
+            chartEvolucaoInstance.data.datasets[1].data = slice.map(item => Number(item.total_despesas) || 0);
+            chartEvolucaoInstance.data.datasets.forEach((ds) => {
+                ds.borderRadius = isMobile ? 4 : 6;
+                ds.barPercentage = isMobile ? 0.74 : 0.65;
+                ds.categoryPercentage = isMobile ? 0.76 : 0.72;
+                ds.maxBarThickness = isMobile ? 34 : 28;
+            });
+            chartEvolucaoInstance.options.scales.y.suggestedMax = (isMobile && maxSemestre > 0) ? maxSemestre : undefined;
+            chartEvolucaoInstance.options.scales.y.ticks.maxTicksLimit = isMobile ? 5 : 6;
+            chartEvolucaoInstance.update(animate ? 'active' : 'none');
+        };
+
+        const setMobilePage = (nextPage) => {
+            const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+            if (clamped === mobilePage) return;
+            mobilePage = clamped;
+            updateEvolucaoView(true);
+        };
+
+        prevBtn?.addEventListener('click', () => setMobilePage(mobilePage - 1));
+        nextBtn?.addEventListener('click', () => setMobilePage(mobilePage + 1));
+        pagerDots.forEach((dot) => {
+            dot.addEventListener('click', () => setMobilePage(Number(dot.getAttribute('data-chart-page'))));
+        });
+
+        // Suporte a arraste/swipe horizontal no mobile para alternar entre os 3 meses
+        if (swipeArea) {
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let touchTracking = false;
+
+            swipeArea.addEventListener('touchstart', (e) => {
+                if (!mobileMedia.matches || e.touches.length !== 1) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                touchTracking = true;
+            }, { passive: true });
+
+            swipeArea.addEventListener('touchend', (e) => {
+                if (!touchTracking || !mobileMedia.matches || e.changedTouches.length !== 1) return;
+                touchTracking = false;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    if (dx > 0) {
+                        setMobilePage(mobilePage - 1);
+                    } else {
+                        setMobilePage(mobilePage + 1);
+                    }
+                }
+            }, { passive: true });
+        }
+
+        if (typeof mobileMedia.addEventListener === 'function') {
+            mobileMedia.addEventListener('change', () => updateEvolucaoView(false));
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -528,36 +786,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctxCategorias = document.getElementById('chartCategorias');
     if (ctxCategorias) {
         const categoriasDados = <?= json_encode($despesasCategoria, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
-        
-        if (categoriasDados && categoriasDados.length > 0) {
-            const catLabels = categoriasDados.map(item => item.nome);
-            const catValues = categoriasDados.map(item => item.total_valor);
-            const catColors = categoriasDados.map(item => item.cor || '#6F02FF');
 
-            new Chart(ctxCategorias, {
+        if (categoriasDados && categoriasDados.length > 0) {
+            const chartPalette = getChartThemePalette();
+            const catLabels = categoriasDados.map(item => item.nome);
+            const catValues = categoriasDados.map(item => Number(item.total_valor) || 0);
+            const catColors = categoriasDados.map(item => item.cor || '#6F02FF');
+            const catPercentuais = categoriasDados.map(item => item.percentual);
+            const donutBorderWidth = categoriasDados.length > 1 ? 2 : 0;
+
+            chartCategoriasInstance = new Chart(ctxCategorias, {
                 type: 'doughnut',
                 data: {
                     labels: catLabels,
                     datasets: [{
                         data: catValues,
                         backgroundColor: catColors,
-                        borderWidth: 0
+                        borderColor: chartPalette.surfaceBg,
+                        borderWidth: donutBorderWidth,
+                        hoverOffset: 6
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     cutout: '70%',
+                    layout: {
+                        padding: 6
+                    },
                     plugins: {
                         legend: {
                             display: false
                         },
                         tooltip: {
+                            ...buildTooltipTheme(chartPalette),
                             callbacks: {
+                                labelColor: function(context) {
+                                    const bg = catColors[context.dataIndex] || '#6F02FF';
+                                    return resolveTooltipSwatchColor(bg);
+                                },
                                 label: function(context) {
-                                    const value = context.parsed;
-                                    const formatted = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-                                    return ` ${context.label}: ${formatted}`;
+                                    const value = Number(context.parsed) || 0;
+                                    const pct = catPercentuais[context.dataIndex];
+                                    const formatted = brlFormatter.format(value);
+                                    return pct !== undefined ? ` ${formatted} (${pct}%)` : ` ${formatted}`;
                                 }
                             }
                         }
@@ -567,14 +839,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Atualiza cores de grade e rótulos dos gráficos ao vivo ao trocar de tema
+    // Atualiza cores de grade, rótulos, bordas e tooltips de ambos os gráficos ao vivo ao trocar de tema
     window.addEventListener('symo:themechange', () => {
-        if (!chartEvolucaoInstance) return;
         const p = getChartThemePalette();
-        chartEvolucaoInstance.options.scales.x.ticks.color = p.tickColor;
-        chartEvolucaoInstance.options.scales.y.ticks.color = p.tickColor;
-        chartEvolucaoInstance.options.scales.y.grid.color = p.gridColor;
-        chartEvolucaoInstance.update('none');
+        const tooltipTheme = buildTooltipTheme(p);
+
+        if (chartEvolucaoInstance) {
+            chartEvolucaoInstance.options.scales.x.ticks.color = p.tickColor;
+            chartEvolucaoInstance.options.scales.y.ticks.color = p.tickColor;
+            chartEvolucaoInstance.options.scales.y.grid.color = p.gridColor;
+            chartEvolucaoInstance.data.datasets[0].hoverBackgroundColor = p.incomeHover;
+            chartEvolucaoInstance.data.datasets[1].hoverBackgroundColor = p.expenseHover;
+            Object.assign(chartEvolucaoInstance.options.plugins.tooltip, tooltipTheme);
+            chartEvolucaoInstance.update('none');
+        }
+
+        if (chartCategoriasInstance) {
+            chartCategoriasInstance.data.datasets[0].borderColor = p.surfaceBg;
+            Object.assign(chartCategoriasInstance.options.plugins.tooltip, tooltipTheme);
+            chartCategoriasInstance.update('none');
+        }
     });
 
     // -------------------------------------------------------------------------
